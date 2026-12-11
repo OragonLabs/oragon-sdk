@@ -13,7 +13,12 @@ readme = "README-pypi.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
 authors = [{ name = "Oragon Labs", email = "hello@oragonlabs.com" }]
-keywords = ["llm", "local", "inference", "offline", "openai-compatible", "rag", "on-premise", "speech-to-text"]
+keywords = [
+    "llm", "local-llm", "local-ai", "llm-inference", "inference", "inference-server",
+    "offline", "on-premise", "self-hosted", "air-gapped", "privacy",
+    "openai-compatible", "rag", "structured-output", "function-calling", "ai-agents",
+    "speech-to-text", "speech-recognition", "gguf", "langchain",
+]
 classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: Apache Software License",
