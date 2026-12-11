@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security issue
+    url: mailto:hello@oragonlabs.com
+    about: Please report security issues by email, not as a public issue.
+  - name: Paid plans and licensing
+    url: https://www.oragonlabs.com
+    about: Plans, production licences and support contracts.

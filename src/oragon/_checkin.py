@@ -1,0 +1,445 @@
+"""The free tier's check-in, on the client: carry bytes between engine and server.
+
+The engine makes the request and reads the reply (`serve --checkin-request` /
+`--checkin-accept`), so this module decides nothing. It only chooses *when* to
+check in, posts what the engine made (with the account key it runs with, to
+the server that issued it), and hands back what the server said.
+"""
+
+import hashlib
+import json
+import os
+import random
+import subprocess
+import threading
+import time
+import typing
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from . import _licensing
+from ._licensing import (
+    ORAGON_SERVER,
+    SERVER_TIMEOUT_S,
+    LicenseKey,
+    OnePerKey,
+    _config_dir,
+    engine_env,
+    license_path,
+    run_engine,
+    upload_in_background,
+)
+from ._core.api_error import ApiError
+from ._logging import logger as _root_logger
+from ._messages import warn
+
+log = _root_logger.getChild("checkin")
+
+# Where free check-ins go: the Oragon server (`POST /v1/free/checkin`), the
+# same service that issues licences. `_server()` reads the override.
+FREE_CHECKIN_SERVER = ORAGON_SERVER
+
+_WEEK_S = 7 * 24 * 3600
+# A failed check-in waits this long, doubling to the ceiling, with jitter, so
+# a server having a bad day is never hit in a tight loop.
+_BACKOFF_S = 60
+_BACKOFF_MAX_S = 6 * 3600
+# While a process runs: how often it looks at the schedule and relays the
+# engine's warnings (free chat nearly used up, for example), so a server never
+# stops without notice.
+_WATCH_S = 3600
+
+UNKNOWN_KEY = (
+    "the Oragon server does not know this licence key ($ORAGON_LICENSE_KEY, or the one "
+    "`activate` stored), so this computer is not connected to an account. Copy the key "
+    "from the Devices page of your dashboard."
+)
+UNKNOWN_KEY_IN_CODE = (
+    "the Oragon server does not know the license_key given to this client, so this "
+    "computer is not connected to an account. Copy the key from the Devices page of "
+    "your dashboard."
+)
+
+NOTICE = (
+    "Oragon's free tier checks in with Oragon Labs about once a week. It sends "
+    "this device's ID (a one-way hash of its machine ID), usage counts (chat requests "
+    "and tokens, which Oragon catalogue models were used, minutes of speech and words "
+    "transcribed) and what kind of machine it "
+    "is (container, cloud or virtual machine, battery or not, processor cores, and how "
+    "busy chat was). It never sends prompts, replies, audio or transcripts. Free chat "
+    "and speech need these check-ins, and work offline between them. A paid licence "
+    "does not check in for this."
+)
+
+# Per licence: the machine's (None) and each key given in code have their own
+# background check-in and watcher, so two clients with different keys in one
+# process never hold each other up.
+_running = OnePerKey()
+_watching = OnePerKey()
+# One check-in at a time in this process. Two at once (the weekly one in the
+# background, and one for speech a caller is waiting on) would send the same
+# request, and whichever reply came second would be turned away.
+_one_at_a_time = threading.Lock()
+
+
+def _state_path(key: typing.Optional[LicenseKey] = None) -> Path:
+    # A key given in code keeps its schedule in its own folder, beside its
+    # licence: other Oragon SDKs read the same file for the same key.
+    return (key.folder if key is not None else _config_dir()) / "free-checkin.json"
+
+
+def _read_state(key: typing.Optional[LicenseKey] = None) -> typing.Dict[str, typing.Any]:
+    # Our own cache, but on a disk the user controls: wrong-typed content is
+    # "nothing recorded", never an exception.
+    try:
+        state = json.loads(_state_path(key).read_text())
+    except (OSError, ValueError):
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+def _write_state(state: typing.Dict[str, typing.Any], key: typing.Optional[LicenseKey] = None) -> None:
+    path = _state_path(key)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        scratch = path.with_suffix(".tmp")
+        scratch.write_text(json.dumps(state))
+        os.replace(scratch, path)
+    except OSError:
+        log.debug("could not record the check-in schedule at %s", path)
+
+
+def _number(state: typing.Dict[str, typing.Any], key: str) -> float:
+    value = state.get(key)
+    return float(value) if isinstance(value, (int, float)) else 0.0
+
+
+def _announce_once(state: typing.Dict[str, typing.Any]) -> None:
+    """The first-run notice, logged once per machine before the first check-in."""
+    if not state.get("noticed"):
+        warn(log, "first_run_notice", NOTICE)
+        state["noticed"] = True
+
+
+def _engine_json(binary: Path, args: typing.List[str], stdin: typing.Optional[str] = None,
+                 env: typing.Optional[typing.Dict[str, str]] = None) -> typing.Any:
+    return json.loads(run_engine(args, binary=binary, stdin=stdin, env=env))
+
+
+def _engine_step(binary: Path, args: typing.List[str], key: typing.Optional[LicenseKey],
+                 stdin: typing.Optional[str] = None) -> typing.Any:
+    """One check-in step run as its own engine process, on this client's
+    licence: with a key given in code, the key's licence file, named, and
+    none of the application's licence variables (as the client's engine is
+    started). Without one, exactly as the engine always ran."""
+    if key is None:
+        return _engine_json(binary, args, stdin=stdin)
+    return _engine_json(binary, ["--license", str(license_path(key)), *args], stdin=stdin, env=engine_env(key))
+
+
+def _server() -> str:
+    return os.environ.get("ORAGON_CHECKIN_SERVER") or FREE_CHECKIN_SERVER
+
+
+def _origin(url: str) -> typing.Tuple[str, str, typing.Optional[int]]:
+    parsed = urllib.parse.urlparse(url)
+    return parsed.scheme, (parsed.hostname or "").lower(), parsed.port
+
+
+def _account_key(server: str, key: typing.Optional[LicenseKey] = None) -> typing.Optional[str]:
+    """The account key this check-in may bring: only to the server that
+    issued it, and never over plain HTTP to another machine. A key from some
+    other licence server stays with that server. `key`, a key given in code,
+    comes before every other."""
+    # Looked up on the module each call, never bound at import: the key is
+    # whatever the licensing module answers now.
+    credentials = _licensing.load_credentials(key=key)
+    if credentials is None or _origin(credentials["server"]) != _origin(server):
+        return None
+    try:
+        _licensing._require_transport_security(server)
+    except Exception:  # an ApiError: plain HTTP to a remote host
+        return None
+    return credentials["license_key"]
+
+
+def _tag(key: str) -> str:
+    """Which key a check-in connected, without keeping the key itself."""
+    return hashlib.sha256(key.encode()).hexdigest()[:16]
+
+
+def _back_off(state: typing.Dict[str, typing.Any], now: float, retry_after: typing.Optional[float]) -> None:
+    failures = int(_number(state, "failures")) + 1
+    state["failures"] = failures
+    wait = retry_after if retry_after else min(_BACKOFF_S * 2 ** (failures - 1), _BACKOFF_MAX_S)
+    state["retry_at"] = now + wait * random.uniform(1.0, 1.25)
+
+
+#: A running engine's control channel (`LocalEngine.control`): one message
+#: in, its one answering event out, an error event raised.
+Control = typing.Callable[[typing.Dict[str, typing.Any]], typing.Dict[str, typing.Any]]
+
+
+def check_in(
+    binary: Path,
+    reason: typing.Optional[str] = None,
+    now_please: bool = False,
+    control: typing.Optional[Control] = None,
+    key: typing.Optional[LicenseKey] = None,
+) -> bool:
+    """Check in now. True when the engine now holds a fresh answer.
+
+    `reason="speech"` is for speech a caller is waiting on: it goes even inside
+    a back-off, because the server still serves those when it sheds load.
+    `now_please` goes inside a back-off too, for a person waiting on the
+    answer (`activate`, so a newly connected computer chats at once).
+    Never raises: a check-in that cannot happen leaves things as they were.
+
+    A request the server no longer answers (one retried after its window) is
+    dropped by the engine, which says so (`stale`); a new request then goes
+    at once, once.
+
+    `control` sends the engine's two steps through a running engine instead
+    of `binary` run on its own: a free sealed model's key (speech) is held by
+    the engine that asked for it, so speech checks in through that engine.
+    Either way this only carries the bytes.
+
+    `key` is a key given in code: it connects this check-in, and its
+    schedule is kept in the key's folder.
+    """
+    with _one_at_a_time:
+        answered = _check_in(binary, reason, now_please, control, key)
+        if answered is _STALE:
+            answered = _check_in(binary, reason, now_please=True, control=control, key=key)
+        return answered is True
+
+
+# What `_check_in` answers when the engine dropped a stale request.
+_STALE = object()
+
+
+def _engine_request(binary: Path, reason: typing.Optional[str], control: typing.Optional[Control],
+                    key: typing.Optional[LicenseKey] = None) -> typing.Any:
+    """The engine's check-in request, from `control`'s engine or from `binary`."""
+    if control is None:
+        return _engine_step(binary, ["--checkin-request", *([reason] if reason else [])], key)
+    return control({"type": "checkin_request", **({"reason": reason} if reason else {})}).get("request")
+
+
+def _engine_accept(binary: Path, reply: str, control: typing.Optional[Control],
+                   key: typing.Optional[LicenseKey] = None) -> typing.Any:
+    """Hand the server's reply, as received, to `control`'s engine or `binary`."""
+    if control is None:
+        return _engine_step(binary, ["--checkin-accept"], key, stdin=reply)
+    return control({"type": "checkin_accept", "reply": reply}).get("result")
+
+
+#: What an engine step can fail with: the engine run on its own, or a running
+#: engine's error event (an `ApiError`, e.g. `checkin_failed`).
+_STEP_FAILED = (OSError, RuntimeError, ValueError, subprocess.SubprocessError, ApiError)
+
+
+def _check_in(
+    binary: Path,
+    reason: typing.Optional[str],
+    now_please: bool = False,
+    control: typing.Optional[Control] = None,
+    key: typing.Optional[LicenseKey] = None,
+) -> typing.Any:
+    state = _read_state(key)
+    now = time.time()
+    if reason != "speech" and not now_please and now < _number(state, "retry_at"):
+        return False
+    try:
+        request = _engine_request(binary, reason, control, key)
+    except _STEP_FAILED as exc:
+        log.debug("the engine could not make a check-in request: %s", exc)
+        return False
+    if not isinstance(request, dict) or request.get("metered") is False:
+        # A licence covers this machine: nothing to check in for this week,
+        # and nothing for a key to connect.
+        state["last_ok"] = now
+        account_key = _account_key(_server(), key)
+        if account_key:
+            state["connected_key"] = _tag(account_key)
+        _write_state(state, key)
+        return False
+
+    _announce_once(state)
+    server = _server()
+    account_key = _account_key(server, key)
+    post = urllib.request.Request(
+        f"{server.rstrip('/')}/v1/free/checkin",
+        data=json.dumps({**request, "license_key": account_key} if account_key else request).encode(),
+        headers={"content-type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(post, timeout=SERVER_TIMEOUT_S) as response:
+            reply = response.read().decode()
+    except urllib.error.HTTPError as exc:
+        retry_after = exc.headers.get("retry-after") if exc.headers else None
+        log.debug("check-in declined (%s); trying again later", exc.code)
+        _back_off(state, now, float(retry_after) if retry_after and retry_after.isdigit() else None)
+        _write_state(state, key)
+        return False
+    except (OSError, ValueError) as exc:
+        log.debug("check-in could not reach the server: %s", exc)
+        _back_off(state, now, None)
+        _write_state(state, key)
+        return False
+
+    try:
+        held = _engine_accept(binary, reply, control, key)
+    except _STEP_FAILED as exc:
+        warn(log, "checkin_reply_refused", "the engine did not accept the check-in reply: %s", exc)
+        _back_off(state, now, None)
+        _write_state(state, key)
+        return False
+    if isinstance(held, dict) and held.get("stale") is True:
+        # The engine decided: the request was dropped, nothing held changed.
+        log.debug("the server no longer answers that check-in request; asking afresh")
+        return _STALE
+    state.update(last_ok=now, failures=0, retry_at=0)
+    account = _reply_field(reply, "account")
+    if account_key and account == "connected":
+        state["connected_key"] = _tag(account_key)
+    elif account == "unknown":
+        state.pop("connected_key", None)
+        warn(log, "unknown_account_key", UNKNOWN_KEY_IN_CODE if key is not None else UNKNOWN_KEY)
+    _write_state(state, key)
+    log.debug("checked in; free speech held: %s ms", held.get("speech_ms") if isinstance(held, dict) else "?")
+    return True
+
+
+def _reply_field(reply: str, name: str) -> typing.Any:
+    try:
+        parsed = json.loads(reply)
+    except ValueError:
+        return None
+    return parsed.get(name) if isinstance(parsed, dict) else None
+
+
+def on_engine_start(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = None) -> None:
+    """What every engine start does for the free tier.
+
+    A key this machine has not checked in with yet (`ORAGON_LICENSE_KEY` on a
+    new server or container, or a key just set on a computer past its free
+    chat) is connected now, before the first request, so chat works from it:
+    one round trip, once per key per machine, and skipped inside a back-off.
+    So is a machine whose chat needs a check-in first (a first start, or one
+    back from a long time offline): chat waits for it. Otherwise the weekly
+    check-in runs in the background and never delays the start. Either way, a
+    watcher keeps the schedule while the process runs and warns as the free
+    chat tokens run out. A speech-only engine (`chat=False`) never waits on a
+    check-in for chat. `key`, a key given in code, is connected the same way,
+    on its own schedule.
+    """
+    account_key = _account_key(_server(), key)
+    if ((account_key and _read_state(key).get("connected_key") != _tag(account_key))
+            or (chat and _needs_lease(binary, key))):
+        check_in(binary, now_please=True, key=key)
+    else:
+        check_in_if_due(binary, key)
+    _watch(binary, chat, key)
+
+
+def _needs_lease(binary: Path, key: typing.Optional[LicenseKey] = None) -> bool:
+    """Whether chat must wait for a check-in before it can run."""
+    try:
+        return status(binary, key).get("chat_needs_checkin") is True
+    except Exception as exc:  # a status that cannot be read asks for nothing
+        log.debug("could not read the free-tier status: %s", exc)
+        return False
+
+
+def _watch(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = None) -> None:
+    """One thread per process (and per key given in code): say once what
+    the engine warns of (chat without an account nearly spent, a slowdown),
+    then keep the weekly check-in for a process that runs for weeks, as
+    servers do."""
+    if not _watching.claim(key):
+        return
+
+    def run() -> None:
+        told: typing.Dict[str, str] = {}
+        while True:
+            state = _read_status(binary, key)
+            if state is not None:
+                told = _relay_warnings(state, told)
+            time.sleep(_WATCH_S)
+            if chat and _needs_lease(binary, key):
+                # Chat needs a check-in again while this process runs (a
+                # server up for weeks offline): do it before a request waits.
+                check_in(binary, key=key)
+            else:
+                check_in_if_due(binary, key)
+            # A licensed server runs for weeks: its records go up daily too.
+            upload_in_background(key=key)
+
+    threading.Thread(target=run, name="oragon-checkin-watch", daemon=True).start()
+
+
+def _read_status(binary: Path, key: typing.Optional[LicenseKey] = None) -> typing.Optional[typing.Dict[str, typing.Any]]:
+    """The engine's free-tier status, or None when it cannot be read: a
+    status that cannot be read warns of nothing."""
+    try:
+        state = status(binary, key)
+    except Exception as exc:
+        log.debug("could not read the free-tier status: %s", exc)
+        return None
+    return state if isinstance(state, dict) else None
+
+
+def _relay_warnings(state: typing.Dict[str, typing.Any], told: typing.Dict[str, str]) -> typing.Dict[str, str]:
+    """Log each warning the engine words for this status (`warnings`) once,
+    and again only when its text changes. Returns what has been said."""
+    said = dict(told)
+    for warning in state.get("warnings") or []:
+        if not isinstance(warning, dict):
+            continue
+        kind, text = warning.get("kind"), warning.get("text")
+        if isinstance(kind, str) and isinstance(text, str) and said.get(kind) != text:
+            warn(log, kind, "%s", text)
+            said[kind] = text
+    return said
+
+
+def check_in_if_due(binary: Path, key: typing.Optional[LicenseKey] = None) -> None:
+    """Check in in the background if a week has passed. Never blocks the caller."""
+    state = _read_state(key)
+    now = time.time()
+    if now - _number(state, "last_ok") < _WEEK_S or now < _number(state, "retry_at"):
+        return
+    if not _running.claim(key):
+        return
+
+    def run() -> None:
+        try:
+            check_in(binary, key=key)
+        finally:
+            _running.release(key)
+
+    threading.Thread(target=run, name="oragon-checkin", daemon=True).start()
+
+
+# --- what this machine has used (`python -m oragon status`) ----------------------
+
+def status(binary: Path, key: typing.Optional[LicenseKey] = None) -> typing.Dict[str, typing.Any]:
+    """This machine's free-tier status, as the engine reads it: speech held,
+    chat and speech counted, whether a check-in is due. Reads only; changes
+    nothing a check-in will report. `{"metered": False}` under a licence."""
+    answer = _engine_step(binary, ["--checkin-status"], key)
+    if not isinstance(answer, dict):
+        raise ValueError("the engine gave no status")
+    return answer
+
+
+def describe_status(state: typing.Dict[str, typing.Any]) -> typing.List[str]:
+    """`status()` as lines a person reads, as the engine words them."""
+    lines = state.get("lines")
+    if not isinstance(lines, list):
+        return ["The engine gave no description of this machine's free tier."]
+    return [line for line in lines if isinstance(line, str)]

@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+benchmarks/results/*.local.json
+examples/05-documents/handbook.md
+.DS_Store
+dist/
+build/
+*.egg-info/
+src/oragon/_bin/

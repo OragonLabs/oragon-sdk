@@ -1,0 +1,87 @@
+# The `oragon` Python package: one plain wheel (py3-none-any), Apache 2.0.
+# The engine it runs is not in it: the package downloads the engine for this
+# machine the first time it is needed, under the Oragon licence.
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "oragon"
+dynamic = ["version"]
+description = "Local-first LLM serving for software that has to work: a resident engine, typed errors, validated extraction and an OpenAI-compatible API, on hardware you control: prompts and answers never leave the machine."
+readme = "README-pypi.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Oragon Labs", email = "hello@oragonlabs.com" }]
+keywords = ["llm", "local", "inference", "offline", "openai-compatible", "rag", "on-premise", "speech-to-text"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+    # A range, not a pin: an exact pin is unsatisfiable next to anything
+    # modern that wants a newer release.
+    "httpx>=0.27,<1.0",
+    "pydantic-settings>=2.0,<3.0",
+]
+
+[project.optional-dependencies]
+# The LangChain adapter (oragon.llm).
+langchain = ["langchain-core>=0.2,<0.3", "requests>=2.31,<3.0"]
+# The GPU backend for NVIDIA servers: Linux, Python 3.10 and newer only.
+gpu = [
+    "vllm>=0.8; sys_platform == 'linux' and python_version >= '3.10'",
+    "pynacl>=1.5",
+]
+# Reads PDFs for oragon.rag.
+pdf = ["pypdf>=6.21.2"]
+# NVIDIA's CUDA runtime, for machines without it installed.
+cuda = [
+    "nvidia-cuda-runtime-cu12>=12.4,<13; platform_machine == 'x86_64' or platform_machine == 'AMD64'",
+    "nvidia-cublas-cu12>=12.4,<13; platform_machine == 'x86_64' or platform_machine == 'AMD64'",
+]
+dev = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+oragon = "oragon.__main__:main"
+
+[project.urls]
+Homepage = "https://www.oragonlabs.com"
+Documentation = "https://github.com/OragonLabs/oragon-sdk/tree/main/docs"
+Source = "https://github.com/OragonLabs/oragon-sdk"
+Issues = "https://github.com/OragonLabs/oragon-sdk/issues"
+
+[tool.hatch.version]
+path = "src/oragon/_version.py"
+pattern = '__version__: str = "(?P<version>[^"]+)"'
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oragon"]
+# Only the Python package: never an engine, even one left in a checkout.
+exclude = ["src/oragon/_bin", "**/__pycache__", "**/*.so", "**/*.pyd", "**/*.c"]
+
+[tool.pytest.ini_options]
+# The tests import the working tree (`from src.oragon import ...`).
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["F", "E4", "E7", "E9", "W", "B", "C4", "PIE", "PLE"]
+ignore = ["E741", "B008", "B011", "B017", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]
+"tests/test_public_api.py" = ["B018"]

@@ -1,0 +1,34 @@
+# FAQ
+
+**Is Oragon open source?**
+The Python package and this repository are (Apache 2.0). The engine is free
+to use and closed source.
+See [LICENSING.md](../LICENSING.md).
+
+**Is it really free?**
+Yes, to try, to build with, and in production for organisations up to US$1M a
+year in revenue, money raised or budget, with no limit on users or servers.
+
+**Do I need an account?**
+Not to start. Chat needs a free account only after a computer's first 10
+million tokens. Speech gives every computer a 50-hour free trial, then needs a
+free account (10 hours a month free).
+
+**How is it different from Ollama?**
+Ollama is great for one person chatting with a model. Oragon is built for many
+users at once, in production: batching, shared prompts, a bounded queue,
+validated output, cited answers and typed errors. For a single request on a
+Mac GPU, Ollama is faster today. See [the benchmarks](../benchmarks/).
+
+**Does it need a GPU?**
+No. It uses one automatically when there is one, and CPU is a first-class path.
+
+**Does it work offline?**
+Yes, once models are downloaded. Free chat and speech need the internet about
+once a week; paid licences work offline for their whole validity.
+
+**Windows? Intel Macs? RHEL?**
+Coming. Today: macOS on Apple silicon, and Linux on x86-64 and arm64.
+
+**Where do I report a bug?**
+[GitHub Issues](../../../issues). Include the output of `oragon doctor`.

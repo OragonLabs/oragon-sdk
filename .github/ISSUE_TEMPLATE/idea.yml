@@ -1,0 +1,14 @@
+name: Idea or request
+description: A feature, a model, a platform or an example you would like.
+labels: [idea]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What it would let you build

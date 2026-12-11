@@ -1,0 +1,76 @@
+name: release
+
+# Publishing a GitHub release named vX.Y.Z puts `oragon` X.Y.Z on PyPI: one
+# plain wheel, no source archive. The engine is not in it; the package fetches
+# the engine of its own version on first use, so this version's engines must
+# already be published (the `engines` check refuses otherwise).
+#
+# PyPI side, once: add a trusted publisher for project `oragon` with
+# repository OragonLabs/oragon-sdk, workflow release.yml, environment pypi.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  # Never cancel a run that may be uploading: a half-published release cannot
+  # be finished by another run.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: The tag names this version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: python .github/scripts/check_release.py tag "$TAG"
+      - name: This version's engines are published
+        run: python .github/scripts/check_release.py engines "${GITHUB_REF_NAME#v}"
+      - run: pip install -e ".[dev]" build
+      - run: ruff check src tests
+      - run: python -m pytest -q
+      - run: python -m build --wheel
+      - name: One plain wheel, Python files only
+        run: python .github/scripts/check_release.py wheel dist/*.whl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist/*.whl
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  attach:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - name: Attach the wheel to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/*.whl --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Runs `oragon serve` on a Mac at login and keeps it running.
+
+  Install (after `pip install oragon`):
+    1. Run `which oragon` in the environment you installed Oragon into, and
+       put the path it prints on the first ProgramArguments line below.
+       launchd does not read your shell's PATH, so it needs the full path.
+    2. Put your user name in place of YOU in the two log paths at the end
+       (`whoami` prints it). The log stays in your own Library, where other
+       users cannot read it.
+    3. cp com.oragonlabs.oragon.plist ~/Library/LaunchAgents/
+    4. launchctl load ~/Library/LaunchAgents/com.oragonlabs.oragon.plist
+
+  Change the model on the last ProgramArguments line. It serves this Mac only
+  (127.0.0.1:8080); to serve other machines, add the expose option and a token.
+  Logs: ~/Library/Logs/oragon.log. Stop it with launchctl unload and the same path.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.oragonlabs.oragon</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/full/path/to/oragon</string>
+    <string>serve</string>
+    <string>qwen2.5-1.5b</string>
+  </array>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOU/Library/Logs/oragon.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOU/Library/Logs/oragon.log</string>
+</dict>
+</plist>

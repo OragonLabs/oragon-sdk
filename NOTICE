@@ -1,0 +1,6 @@
+Oragon SDK
+Copyright 2024-2026 Oragon Labs
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+The Oragon engine, which this package downloads on first use, is not part of
+it: it is licensed separately under the Oragon licence (see LICENSING.md).

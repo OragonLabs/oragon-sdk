@@ -1,0 +1,47 @@
+# Licensing, in plain words
+
+Two licences cover Oragon. Which one applies depends on what you are using.
+
+## This repository and the `oragon` package: Apache 2.0
+
+Everything here (the Python package in `src/oragon`, docs, examples,
+benchmark scripts, deploy files) is under the [Apache License 2.0](LICENSE).
+Read it, change it, ship it in your own software, commercial or not. Keep the
+licence notice if you copy whole files.
+
+## The engine: the Oragon licence
+
+The `oragon` package downloads the engine the first time it is needed. The
+engine is **free to use, but not open source**: its source is not published,
+and it comes under the Oragon licence, in a LICENSE file beside the engine.
+
+In short, the free tier lets you:
+
+- try Oragon and build with it, always free;
+- use it in production, commercial use included, while your organisation's
+  revenue, money raised and (for public bodies and non-profits) budget are
+  each up to US$1M a year, with no limit on users, machines or servers;
+- run up to 4 lanes (requests generating at once) per machine; more than 4
+  needs a paid plan.
+
+It does not let you copy, modify or redistribute the engine itself, reverse
+engineer it, or get around its limits. Above the production limit, a paid
+plan starts with Starter.
+
+The licence that comes with the engine is the one that counts. This page is
+a summary, not the licence.
+
+## Questions from legal teams
+
+**Is Oragon open source?** The Python package and this repository are
+(Apache 2.0). The engine is free to use and closed source.
+
+**Can our auditors review the engine's source?** Yes, under a
+confidentiality agreement, as part of a paid contract.
+
+**Do you have a standard commercial agreement?** Yes. Ask at
+[hello@oragonlabs.com](mailto:hello@oragonlabs.com).
+
+**Does anything we send leave our machines?** Prompts, answers and audio
+never do. See [docs/your-data.md](docs/your-data.md) for the full list of what
+the package sends.

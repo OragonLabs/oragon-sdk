@@ -1,0 +1,69 @@
+# `oragon serve` on Kubernetes: a Deployment and a Service.
+#
+# 1. Build the image from deploy/docker and push it to a registry your
+#    cluster can pull from, then put its name on the `image:` line below:
+#      docker build -t registry.example.com/oragon:1 deploy/docker
+#      docker push registry.example.com/oragon:1
+# 2. Pods have no stable machine identity, so they need your account key (a
+#    free account works: https://sdk-app.oragonlabs.com/):
+#      kubectl create secret generic oragon \
+#        --from-literal=auth-token=change-me --from-literal=license-key=your-account-key
+# 3. kubectl apply -f deploy/kubernetes/oragon.yaml
+#
+# Other pods reach it at http://oragon:8080/v1, sending the token as a bearer
+# token. Try it from your machine with: kubectl port-forward svc/oragon 8080
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oragon
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: oragon}
+  template:
+    metadata:
+      labels: {app: oragon}
+    spec:
+      containers:
+        - name: oragon
+          image: registry.example.com/oragon:1   # your image, from step 1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ORAGON_MODEL
+              value: qwen2.5-1.5b
+            - name: ORAGON_AUTH_TOKEN
+              valueFrom: {secretKeyRef: {name: oragon, key: auth-token}}
+            - name: ORAGON_LICENSE_KEY
+              valueFrom: {secretKeyRef: {name: oragon, key: license-key}}
+          # Enough for the default model (qwen2.5-1.5b). For a larger one, run
+          # `oragon doctor` on a node and size from what it reports.
+          resources:
+            requests: {cpu: "2", memory: 3Gi}
+          volumeMounts:
+            - {name: models, mountPath: /models}
+          # The first start downloads the model before it answers.
+          startupProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 10
+            failureThreshold: 90
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 30
+      volumes:
+        - name: models
+          emptyDir: {}   # use a PersistentVolumeClaim to keep models across restarts
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: oragon
+spec:
+  selector: {app: oragon}
+  ports:
+    - port: 8080
+      targetPort: 8080

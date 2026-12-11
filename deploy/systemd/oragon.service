@@ -1,0 +1,38 @@
+# systemd service for `oragon serve` on a Linux server.
+#
+# Install:
+#   sudo useradd --system --home /var/lib/oragon --create-home oragon
+#   sudo -u oragon python3 -m venv /var/lib/oragon/venv
+#   sudo -u oragon /var/lib/oragon/venv/bin/pip install oragon
+#   sudo cp oragon.env.example /etc/oragon.env      # then set the token in it
+#   sudo cp oragon.service /etc/systemd/system/
+#   sudo systemctl enable --now oragon
+#
+# Change the model and port on the ExecStart line.
+
+[Unit]
+Description=Oragon model server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=oragon
+EnvironmentFile=/etc/oragon.env
+Environment=HOME=/var/lib/oragon
+Environment=ORAGON_MODEL_DIR=/var/lib/oragon/models
+ExecStart=/var/lib/oragon/venv/bin/oragon serve qwen2.5-1.5b --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=2
+
+# The first start downloads the model; a large one takes a while.
+TimeoutStartSec=900
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/oragon
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,25 @@
+name: Bug report
+description: Something does not work as the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The smallest code or commands that show it.
+      render: python
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `oragon doctor`
+      description: Platform, memory, engine and models in one paste.
+      render: text
+    validations:
+      required: true

@@ -1,0 +1,71 @@
+# Speech to text
+
+English speech to text, from recordings or a live microphone, on the same
+engine. The audio never leaves the machine.
+
+```python
+from oragon import Oragon
+
+with Oragon(engine="embedded") as client:      # no chat model needed for speech
+    transcript = client.audio.transcribe("voice-note.opus")
+    print(transcript.text)
+    for segment in transcript.segments:
+        print(segment.start, segment.end, segment.text)
+```
+
+Recordings in WAV, MP3, M4A, FLAC, Ogg or Opus, or raw 16-bit audio. Every
+transcript has timed segments for captions, and says how much speech it
+counted (`speech_seconds`).
+
+## Live
+
+```python
+with client.audio.live(sample_rate=16000) as session:
+    for chunk in microphone_chunks():       # raw 16-bit mono audio
+        session.send(chunk)
+        for event in session.poll():
+            if event.type == "final":
+                print(event.text)
+```
+
+Live sessions give partial captions (`partials=True`), an early transcript the
+moment the speaker pauses, and each final in the order spoken. For voice
+agents, `session.pause()` and `session.resume()` stop listening while your
+agent speaks. `AsyncOragon` has the same calls with `await`.
+
+## Over HTTP
+
+Once the speech model is on disk (`oragon download oragon-speech-english-v2`),
+`oragon serve` answers OpenAI's `/v1/audio/transcriptions`, so code written for
+OpenAI's speech API works by changing the address:
+
+```sh
+curl http://127.0.0.1:8080/v1/audio/transcriptions \
+  -F file=@meeting.wav -F model=oragon-speech-english-v2
+curl http://127.0.0.1:8080/v1/audio/transcriptions \
+  -F file=@meeting.wav -F model=oragon-speech-english-v2 -F response_format=srt   # or vtt
+```
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="local")
+with open("meeting.wav", "rb") as audio:
+    print(client.audio.transcriptions.create(model="oragon-speech-english-v2", file=audio).text)
+```
+
+Live sessions run over a WebSocket at `/v1/audio/live`.
+
+## Free speech
+
+- **Every computer gets a 50-hour free trial**, with no account.
+- After that, a free account gives your connected computers 10 hours a month.
+- Up to 4 speech lanes free; more than 4 needs a paid plan. Paid plans add
+  more hours.
+- Speech needs internet to start; once started, it keeps working offline.
+- Only speech is counted, never silence.
+
+`oragon status` shows how much free speech is left on this computer.
+
+See [examples/06-speech](../examples/06-speech/): a recording, live transcription from a file or
+microphone, and speech over HTTP.

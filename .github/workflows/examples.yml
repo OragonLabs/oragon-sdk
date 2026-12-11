@@ -1,0 +1,25 @@
+name: examples
+
+# Runs examples against the released `oragon` package. Manual, because each
+# run downloads a model. Set the ORAGON_LICENSE_KEY secret (an account key) so
+# fresh CI machines are connected to an account.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    env:
+      ORAGON_LICENSE_KEY: ${{ secrets.ORAGON_LICENSE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install oragon
+      - run: python examples/01-chat/chat.py
+      - run: python examples/03-decisions/classify.py
+      - run: python examples/08-concurrency/many_requests.py

@@ -1,0 +1,311 @@
+"""Question answering over documents: cited answers, or an honest refusal.
+
+Configure once, ask many times:
+
+    qa = DocumentQA(client, model=MODEL, retriever=retriever,
+                    system="You are the HR assistant. Answer briefly.")
+    result = qa.ask("How many vacation days do new hires get?")
+
+    if result.refused:
+        ...                      # the documents don't answer it; say so
+    else:
+        print(result.text)       # cites sources like [1]
+        result.sources           # the exact spans that were on the table
+        result.citations         # which of them the answer actually cited
+
+Every collaborator is injected, none is assumed: the client (any engine,
+sync or async-wrapped), the retriever (engine-side index, pure-Python BM25,
+or a vector-database adapter: anything with `search(query, k)`), the
+system prompt, and even the grounding instruction itself. The one thing
+that is not configurable is the honesty contract: the model answers only
+from retrieved sources or refuses, fabricated citation markers are flagged
+and never repaired, and when retrieval comes back empty no generation runs
+at all, because a model shown zero sources answers anyway.
+"""
+
+import re
+import typing
+
+from .._core.api_error import ApiError
+from .._logging import logger as _root_logger
+from .._messages import warn
+from ..types.settings import Settings
+from .store import Retriever, ScoredChunk
+
+log = _root_logger.getChild("rag")
+
+_CITATION_RE = re.compile(r"\[(\d{1,2})\]")
+
+# The exact string the model is told to emit when the sources do not answer
+# the question. Chosen to never occur in natural prose.
+_NO_ANSWER = "NO_ANSWER"
+
+# On local engines the grounding instruction is not assembled here at all:
+# the SDK sends a structured intent ({"kind": "grounded", ...}) and the
+# engine renders the wording from its built-in template, the same way
+# choice and JSON directives work.
+#
+# This scaffold is the fallback for clients that have no engine to render
+# for them: a remote API and third-party stand-ins. It is the bare contract
+# any implementation of this feature would state (numbered sources only,
+# cite like the exemplar, the refusal sentinel) and deliberately nothing
+# more.
+_PORTABLE_INSTRUCTION = (
+    "Answer using ONLY the numbered sources below, citing the sources you "
+    f"used like {{example}}. If the sources do not contain the answer, "
+    f"reply with exactly {_NO_ANSWER}.\n\n{{sources}}"
+)
+
+
+class Answer(typing.NamedTuple):
+    """What `DocumentQA.ask` returns, refusal included.
+
+    `refused` is the honesty bit: True means there is no answer, either
+    retrieval found nothing above the bar (`text is None`, no generation
+    happened) or the model looked at the sources and declined. `sources`
+    are the spans that were on the table either way, so even a refusal is
+    reviewable.
+
+    `citations` are the `[n]` markers in the text that name a source that
+    actually exists, as 1-based indices into `sources`, in order of first
+    mention. Markers pointing at sources that were never provided are *not*
+    in this list; they are logged as fabricated and left visible in the
+    text, never silently repaired into looking legitimate.
+    """
+
+    text: typing.Optional[str]
+    sources: typing.List[ScoredChunk]
+    refused: bool
+    # A tuple default: NamedTuple defaults are shared class-wide, and a
+    # shared mutable list is a bug waiting for its first .append().
+    citations: typing.Sequence[int] = ()
+
+
+def _parse_citations(
+    text: str, source_count: int
+) -> typing.Tuple[typing.List[int], typing.List[int]]:
+    """(valid, fabricated) citation numbers found in `text`, each deduped
+    and in order of first mention."""
+    valid: typing.List[int] = []
+    fabricated: typing.List[int] = []
+    for match in _CITATION_RE.finditer(text):
+        number = int(match.group(1))
+        bucket = valid if 1 <= number <= source_count else fabricated
+        if number not in bucket:
+            bucket.append(number)
+    return valid, fabricated
+
+
+def _render_sources(hits: typing.Sequence[ScoredChunk]) -> str:
+    blocks = []
+    for number, hit in enumerate(hits, start=1):
+        chunk = hit.chunk
+        where = (
+            f"{chunk.source}:{chunk.start}-{chunk.end}"
+            if chunk.source
+            else f"{chunk.start}-{chunk.end}"
+        )
+        blocks.append(f"[{number}] ({where})\n{chunk.text}")
+    return "\n\n".join(blocks)
+
+
+#: How close, in meaning, the nearest passage must be before an answer is
+#: generated at all. A cosine similarity: questions the documents answer
+#: score above it, questions they do not answer score below. The floor sits
+#: nearer the uncovered side, because a question wrongly refused is rephrased
+#: in seconds while a wrong answer carrying a citation is believed.
+#:
+#: It applies only where the retriever can rank by meaning. Word-matching
+#: scores say nothing comparable across questions, and the fused scores of a
+#: hybrid ranking are built from positions rather than distances, so they
+#: read the same for a question the documents answer and one they have never
+#: heard of. That is why this is a separate probe rather than a threshold on
+#: the hits already in hand.
+_MEANING_FLOOR = 0.47
+
+
+def _close_enough(retriever: typing.Any, question: str) -> bool:
+    """Is anything retrievable actually about this question?
+
+    True when the retriever cannot rank by meaning: there is then no distance
+    to judge, and refusing on word overlap alone would turn every question
+    phrased differently into "not covered".
+    """
+    try:
+        hits = retriever.search(question, k=1, mode="semantic")
+    except Exception:  # noqa: BLE001 - no embeddings, or a retriever without modes
+        return True
+    if not hits:
+        return False
+    score = getattr(hits[0], "score", None)
+    if not isinstance(score, (int, float)):
+        return True
+    return float(score) >= _MEANING_FLOOR
+
+
+class DocumentQA:
+    """Ask questions of a document collection; get cited answers or refusals.
+
+    Arguments, all set once and reusable across every `ask`:
+
+    - `client`: an `Oragon` instance, any engine.
+    - `model`: passed through to `generate`.
+    - `retriever`: anything with `search(query, k)`: `EngineRetriever`
+      (index in the engine), `BM25Store` (pure Python), or a
+      vector-database adapter.
+    - `system`: your own system prompt, if you want one. It travels as the
+      conversation's system turn; the grounding instruction is appended to
+      it, so persona and honesty contract compose instead of competing.
+    - `k`: how many chunks to retrieve per question.
+    - `min_score`: your own retrieval floor, compared against the scores
+      your retriever returns. Those are backend-specific, so setting it
+      replaces the default check rather than adding to it. Left unset, a
+      question that is not close in meaning to anything retrieved is refused
+      before generation, which is what keeps a citation from appearing
+      beside an answer the sources do not support.
+    - `settings`: sampling settings; defaults to greedy (temperature 0),
+      which is what a factual answer wants.
+    - `instruction`: replace the grounding instruction entirely (advanced).
+      Must contain `{sources}`, where the numbered spans are rendered. Keep
+      the `NO_ANSWER` escape hatch if you replace it, or refusal stops
+      working and `DocumentQA` cannot keep its contract for you.
+    """
+
+    def __init__(
+        self,
+        client: typing.Any,
+        *,
+        model: typing.Any,
+        retriever: Retriever,
+        system: typing.Optional[str] = None,
+        k: int = 4,
+        min_score: typing.Optional[float] = None,
+        settings: typing.Optional[Settings] = None,
+        instruction: typing.Optional[str] = None,
+    ):
+        if instruction is not None and "{sources}" not in instruction:
+            raise ApiError(
+                body="a custom instruction must contain '{sources}': that is "
+                "where the retrieved spans are rendered"
+            )
+        self._client = client
+        self._model = model
+        self._retriever = retriever
+        self._system = system
+        self._k = k
+        self._min_score = min_score
+        self._settings = settings
+        # None means the default contract; kept as None rather than resolved
+        # here because *where* the default is rendered depends on the client:
+        # a local engine renders it from its compiled-in template.
+        self._instruction = instruction
+
+    def ask(
+        self,
+        question: str,
+        *,
+        k: typing.Optional[int] = None,
+        settings: typing.Optional[Settings] = None,
+    ) -> Answer:
+        """One question in, one `Answer` out: cited, or refused."""
+        hits = list(self._retriever.search(question, k=k or self._k))
+        if self._min_score is not None:
+            hits = [hit for hit in hits if hit.score >= self._min_score]
+        elif hits and not _close_enough(self._retriever, question):
+            # Retrieval returns its best few passages however poor they are,
+            # so "something came back" is not evidence that the documents
+            # cover the question. For example, asked "who won the 2018 World
+            # Cup?" of a staff handbook, retrieval returns the handbook, the
+            # model answers France from memory, and the answer carries a
+            # citation to a page that says nothing of the sort. A wrong
+            # answer wearing a citation is worse than no answer, because the
+            # citation is what makes it look checked.
+            log.info(
+                "qa: nothing close enough to %r; refusing without generating",
+                question[:80],
+            )
+            return Answer(text=None, sources=[], refused=True)
+        if not hits:
+            # Nothing to ground on: refusing without generating is the point.
+            log.info(
+                "qa: retrieval empty for %r; refusing without generating",
+                question[:80],
+            )
+            return Answer(text=None, sources=[], refused=True)
+
+        messages: typing.List[typing.Dict[str, typing.Any]] = []
+        if self._system:
+            messages.append({"role": "system", "content": self._system})
+        messages.append({"role": "user", "content": question})
+
+        # The citation exemplar matches the real source count: a literal
+        # "like [1] or [2]" teaches the model to write [2] against a single
+        # source.
+        example = "[1]" if len(hits) == 1 else "[1] or [2]"
+        if self._instruction is None and getattr(self._client, "_local_engine", None):
+            # A local engine renders the grounding instruction itself, from
+            # its built-in template; the SDK sends only the intent and
+            # the data. The engine folds the rendered text into the system
+            # turn after any system prompt of yours: persona first, honesty
+            # contract second.
+            grounding = {
+                "directive": {
+                    "kind": "grounded",
+                    "sources": _render_sources(hits),
+                    "example": example,
+                }
+            }
+        else:
+            # No engine to render for us (hosted, or a third-party client),
+            # or the caller supplied their own wording. As `context` rather
+            # than inline, so it lands in the same system-turn position.
+            instruction = self._instruction or _PORTABLE_INSTRUCTION
+            grounding = {
+                "context": instruction.format(
+                    sources=_render_sources(hits), example=example
+                )
+            }
+        response = self._client.chat.generate(
+            model=self._model,
+            messages=messages,
+            settings=settings or self._settings or Settings(temperature=0.0),
+            **grounding,
+        )
+        text = (response.choices[0].message.content or "").strip()
+        # Case-insensitive: models emit "No_ANSWER" and friends, and a refusal
+        # that goes unrecognised over letter case becomes a nonsense "answer".
+        # A reply that *ends* with the sentinel counts too: small models
+        # write a sentence and then invoke the escape hatch ("...does not
+        # answer this. [NO_ANSWER]"), and treating that as an answer would
+        # hand the caller text containing an internal marker. The guard
+        # against a reply merely *mentioning* the token stays: mid-text
+        # occurrences are still an answer.
+        upper = text.upper()
+        tail = upper.rstrip(" \t\r\n.!]})\"'*")
+        short = len(text) <= len(_NO_ANSWER) + 16
+        # "No answer." (the sentinel spelled with a space) is only a
+        # refusal when the reply is essentially nothing else; a real answer
+        # can legitimately *end* in those words, so the space spelling never
+        # gets the trailing-sentinel rule.
+        spaced = tail.replace(" ", "_").replace("-", "_")
+        if (
+            tail.endswith(_NO_ANSWER)
+            or (short and _NO_ANSWER in upper)
+            or (short and spaced.endswith(_NO_ANSWER))
+        ):
+            # The model looked and declined. The sources still come back:
+            # "we checked these and they do not answer it" is reviewable too.
+            return Answer(text=None, sources=hits, refused=True)
+
+        citations, fabricated = _parse_citations(text, len(hits))
+        if fabricated:
+            warn(log, "citation_not_in_sources",
+                "answer cites %s but only %d source(s) were provided; "
+                "fabricated citation marker(s), excluded from Answer.citations",
+                ", ".join(f"[{n}]" for n in fabricated),
+                len(hits),
+            )
+        return Answer(text=text, sources=hits, refused=False, citations=citations)
+
+
+__all__ = ["Answer", "DocumentQA"]
