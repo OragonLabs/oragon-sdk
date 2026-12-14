@@ -21,6 +21,7 @@ handled the boring way:
   computed one is recorded beside the model and printed, so it can be pinned.
 """
 
+import base64
 import hashlib
 import json
 import logging
@@ -182,9 +183,83 @@ def full_catalogue() -> Catalogue:
     if not isinstance(answer, dict):
         answer = {}
     _catalogue = Catalogue(oragon=_named(answer.get("oragon"), _oragon_model),
-                           open=_named(answer.get("models"), _catalogue_entry))
+                           open=_signed_open(answer))
     _keep_listing(answer.get("oragon"))
     return _catalogue
+
+
+#: What Oragon's signed pins say they are.
+_CATALOGUE_KIND = "oragon_catalogue"
+_REVISION = re.compile(r"[A-Za-z0-9._-]{1,128}")
+
+
+def _signed_pins(raw: typing.Any) -> typing.Optional[typing.Dict[str, typing.Any]]:
+    """The open models' pins Oragon signed (`catalogue.signed.json`, which the
+    service passes on unchanged), or None for anything not signed by Oragon's
+    key (`oragon._messages.PUBLIC_KEY`, the key that signs the messages; each
+    signed payload names its kind, and only this kind is taken here)."""
+    from .._ed25519 import verify
+    from .._messages import PUBLIC_KEY
+
+    if not isinstance(raw, dict):
+        return None
+    try:
+        payload = base64.b64decode(raw["payload"], validate=True)
+        signature = base64.b64decode(raw["signature"], validate=True)
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not verify(PUBLIC_KEY, payload, signature):
+        return None
+    try:
+        body = json.loads(payload)
+    except ValueError:
+        return None
+    if not (isinstance(body, dict) and body.get("kind") == _CATALOGUE_KIND and isinstance(body.get("open"), dict)):
+        return None
+    return body["open"]
+
+
+def _signed_source(pin: typing.Any, served: ModelSource) -> typing.Optional[ModelSource]:
+    """`served` with its file, link, size and SHA-256 taken from Oragon's pin,
+    the link built here from the pinned revision; None when the pin is not
+    one file this SDK can check."""
+    if not isinstance(pin, dict):
+        return None
+    repo, revision, files = pin.get("repo"), pin.get("revision"), pin.get("files")
+    if not (isinstance(repo, str) and is_repo_ref(repo) and ":" not in repo
+            and isinstance(revision, str) and _REVISION.fullmatch(revision)
+            and isinstance(files, list) and len(files) == 1 and isinstance(files[0], dict)):
+        return None
+    file_name, size, sha = (files[0].get(k) for k in ("name", "bytes", "sha256"))
+    save_as = pin.get("save_as") or file_name
+    if not (isinstance(file_name, str) and _PLAIN_FILE.fullmatch(file_name)
+            and isinstance(save_as, str) and _PLAIN_FILE.fullmatch(save_as) and save_as.endswith(".gguf")
+            and isinstance(size, int) and not isinstance(size, bool) and size >= 0
+            and isinstance(sha, str) and re.fullmatch(r"[0-9a-fA-F]{64}", sha)):
+        return None
+    return served._replace(filename=save_as, url=_pinned(repo, revision, file_name),
+                           size_bytes=size, sha256=sha.lower())
+
+
+def _signed_open(answer: typing.Dict[str, typing.Any]) -> typing.Dict[str, CatalogueEntry]:
+    """The catalogue's open models, each only as Oragon signed it: where its
+    file is and what it must hash to come from the signed pins, never from the
+    unsigned listing, so whoever can change the catalogue or the service in
+    between still cannot send this SDK other bytes. None at all when the pins
+    are missing or not Oragon's."""
+    pins = _signed_pins(answer.get("signed"))
+    if pins is None:
+        log.warning("the model catalogue is not signed by Oragon, so no open model is downloaded from it; "
+                    "models already on this machine, and models named by repository or path, still work")
+        return {}
+    signed: typing.Dict[str, CatalogueEntry] = {}
+    for name, entry in _named(answer.get("models"), _catalogue_entry).items():
+        source = _signed_source(pins.get(name), entry.source)
+        if source is None:
+            log.debug("the model catalogue lists %s, which Oragon did not sign; left out", name)
+            continue
+        signed[name] = entry._replace(source=source)
+    return signed
 
 
 def _saved_listing() -> Path:

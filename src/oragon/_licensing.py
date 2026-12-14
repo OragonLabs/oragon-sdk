@@ -593,6 +593,16 @@ def _telemetry_path(key: typing.Optional[LicenseKey] = None) -> Path:
 #: from renewal: daily, so the dashboard is at most a day behind.
 UPLOAD_EVERY_S = 86_400
 
+#: One check-in carries at most this many usage lines, this many telemetry
+#: periods (the server keeps no more per request), and this many bytes of
+#: each; a busy machine's day goes in several check-ins. The server's body
+#: allowance for /license is sized to these.
+UPLOAD_BATCH_LINES = 5_000
+UPLOAD_BATCH_PERIODS = 2_000
+UPLOAD_BATCH_BYTES = 2 * 1024 * 1024
+#: The server stores no record longer than this, so none is sent.
+UPLOAD_LINE_MAX_BYTES = 8 * 1024
+
 
 class OnePerKey:
     """At most one of a background job running per licence in this process:
@@ -724,18 +734,53 @@ def upload_in_background(key: typing.Optional[LicenseKey] = None) -> None:
     threading.Thread(target=run, name="oragon-usage-upload", daemon=True).start()
 
 
-def _parse_telemetry(lines: typing.List[str]) -> typing.List[dict]:
-    """The engine's per-period figures, parsed leniently: a line that is not
-    a JSON object is skipped, never uploaded."""
-    periods: typing.List[dict] = []
-    for line in lines:
-        try:
-            period = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(period, dict):
-            periods.append(period)
-    return periods
+def _parse_period(line: str) -> typing.Optional[dict]:
+    """One of the engine's per-period figures, parsed leniently: a line that
+    is not a JSON object is None, never uploaded."""
+    try:
+        period = json.loads(line)
+    except ValueError:
+        return None
+    return period if isinstance(period, dict) else None
+
+
+def _batches(lines: typing.List[str], most: int) -> typing.List[typing.Tuple[int, typing.List[str]]]:
+    """`lines` in runs of at most `most` lines and UPLOAD_BATCH_BYTES, each
+    with how many of `lines` are sent once it and every run before it are.
+
+    A line over UPLOAD_LINE_MAX_BYTES is left out, since the server could
+    not store it, and the next line starts a new run: an upload's first line
+    may chain from anything before it, so the gap is no chain break.
+    O(n) over the lines."""
+    runs: typing.List[typing.Tuple[int, typing.List[str]]] = []
+    run: typing.List[str] = []
+    size = 0
+    for index, line in enumerate(lines):
+        length = len(line.encode("utf-8", "surrogatepass"))
+        over = length > UPLOAD_LINE_MAX_BYTES
+        if run and (over or len(run) >= most or size + length > UPLOAD_BATCH_BYTES):
+            runs.append((index, run))
+            run, size = [], 0
+        if not over:
+            run.append(line)
+            size += length
+    if run:
+        runs.append((len(lines), run))
+    elif runs:  # lines left out at the end go with the last run
+        runs[-1] = (len(lines), runs[-1][1])
+    return runs
+
+
+def _keep_unsent(sent: Path, unsent: typing.List[str]) -> None:
+    """Leave only `unsent` aside for the next check-in: what the server took
+    is deleted, never what it did not."""
+    try:
+        if unsent:
+            _write_private(sent, "".join(line + "\n" for line in unsent))
+        else:
+            sent.unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 def check_in(force: bool = False, activating: bool = False,
@@ -776,39 +821,23 @@ def check_in(force: bool = False, activating: bool = False,
         return _renew(path, creds, now, expiry, activating, mine, key=key)
 
 
-def _renew(path: Path, creds: typing.Dict[str, str], now: int, expiry: typing.Optional[int],
-           activating: bool, mine: bool, key: typing.Optional[LicenseKey] = None) -> typing.Optional[Path]:
-    """The check-in itself; `mine` says whether this process sends the records."""
-    ledger_lines = _take_for_sending(_ledger_path(key)) if mine else []
-    # Telemetry rides along with usage: counts and maxima per period, never
-    # content, written by the engine beside the ledger and uploaded on the
-    # same trip. Sent only when there is some; a free deployment writes
-    # none, and the payload is unchanged for it.
-    telemetry = _parse_telemetry(_take_for_sending(_telemetry_path(key))) if mine else []
-    payload: typing.Dict[str, typing.Any] = {
-        "license_key": creds["license_key"],
-        "device_fingerprint": device_fingerprint(),
-        "usage": ledger_lines,
-    }
-    if telemetry:
-        payload["telemetry"] = telemetry
-    body = json.dumps(payload).encode()
+def _post_checkin(creds: typing.Dict[str, str], payload: typing.Dict[str, typing.Any]
+                  ) -> typing.Tuple[typing.Optional[bytes], typing.Optional[str], typing.Optional[str]]:
+    """One POST to /v1/license: (the licence issued, or the server's refusal,
+    or why the server could not be heard). Exactly one is not None.
 
+    A server that *answered* is not an outage, and saying "unreachable"
+    about a rejection sends the reader to their firewall instead of to the
+    sentence that tells them what happened."""
     request = urllib.request.Request(
         creds["server"].rstrip("/") + "/v1/license",
-        data=body,
+        data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    issued = None
-    # Why this check-in produced no license, when it produced none. A server
-    # that *answered* is not an outage, and saying "unreachable" about a
-    # rejection sends the reader to their firewall instead of to the sentence
-    # that tells them what happened.
-    outage = None
     try:
         with urllib.request.urlopen(request, timeout=SERVER_TIMEOUT_S) as response:
-            issued = response.read()
+            return response.read(), None, None
     except urllib.error.HTTPError as exc:
         # The server's sentence is quoted to the customer and the log; the
         # key is never, even if a server repeats it back.
@@ -816,54 +845,97 @@ def _renew(path: Path, creds: typing.Dict[str, str], now: int, expiry: typing.Op
             creds["license_key"], "<device token>" if creds["license_key"].startswith(TOKEN_PREFIX) else "<licence key>")
         if exc.code < 500:
             # A decision about this license: a cap, a revocation, a ledger
-            # that failed verification. The customer can act on it, so it
-            # has to reach them.
-            if expiry is not None and expiry > now and not activating:
-                # ...but not by breaking software that is still inside the
-                # window it already holds. The rejection is about the *next*
-                # window; warn now so the expiry is not the first anyone
-                # hears of it, and keep serving until then.
-                warn(log, "licence_renewal_refused",
-                    "license renewal rejected: %s. This machine keeps working "
-                    "until the current license expires (in %d day(s)); after "
-                    "that it stops until the rejection is resolved.",
-                    said,
-                    max(0, (expiry - now) // 86_400),
-                )
-                return path
-            raise ModelLicenseError(
-                body=f"the license server rejected this: {said}\nserver: {creds['server']}",
-                code="license",
-            ) from None
+            # that failed verification. The customer can act on it.
+            return None, said, None
         # 5xx: the server broke rather than decided. Nothing for the customer
-        # to act on, and the right move is the same as for an outage: carry
-        # on if licensed, and retry at the next check-in.
-        outage = f"the license server failed: {said}"
+        # to act on, and the right move is the same as for an outage.
+        return None, None, f"the license server failed: {said}"
     except (urllib.error.URLError, OSError) as exc:
-        outage = f"the license server is unreachable: {exc}"
+        return None, None, f"the license server is unreachable: {exc}"
 
-    if outage is not None:
-        if expiry is not None and expiry > now and not activating:
-            log.debug("%s; still inside the license window", outage)
-            return path  # offline, but still inside the license window
-        raise ModelLicenseError(
-            body=f"no valid license and {outage}\nserver: {creds['server']}",
-            code="license",
-        ) from None
 
-    _write_private(path, issued.decode())
+def _renew(path: Path, creds: typing.Dict[str, str], now: int, expiry: typing.Optional[int],
+           activating: bool, mine: bool, key: typing.Optional[LicenseKey] = None) -> typing.Optional[Path]:
+    """The check-in itself; `mine` says whether this process sends the records.
 
-    # The server has what was sent; only that is deleted, never the files the
+    The records go in batches (`_batches`), oldest first, one check-in each,
+    so a busy machine's day never makes one request too large to take. Each
+    check-in renews the licence; the first that fails ends the round, and
+    what it and later batches carried waits for the next check-in."""
+    usage = _take_for_sending(_ledger_path(key)) if mine else []
+    # Telemetry rides along with usage: counts and maxima per period, never
+    # content, written by the engine beside the ledger and uploaded on the
+    # same trips. Sent only when there is some; a free deployment writes
+    # none, and the payload is unchanged for it.
+    telemetry = _take_for_sending(_telemetry_path(key)) if mine else []
+    usage_runs = _batches(usage, UPLOAD_BATCH_LINES)
+    telemetry_runs = _batches(telemetry, UPLOAD_BATCH_PERIODS)
+    usage_sent = telemetry_sent = 0
+    renewed = False
+    refused = outage = None
+    for index in range(max(len(usage_runs), len(telemetry_runs), 1)):
+        usage_end, usage_run = usage_runs[index] if index < len(usage_runs) else (len(usage), [])
+        telemetry_end, telemetry_run = (telemetry_runs[index] if index < len(telemetry_runs)
+                                        else (len(telemetry), []))
+        payload: typing.Dict[str, typing.Any] = {
+            "license_key": creds["license_key"],
+            "device_fingerprint": device_fingerprint(),
+            "usage": usage_run,
+        }
+        periods = [period for period in map(_parse_period, telemetry_run) if period is not None]
+        if periods:
+            payload["telemetry"] = periods
+        issued, refused, outage = _post_checkin(creds, payload)
+        if issued is None:
+            break
+        _write_private(path, issued.decode())
+        renewed = True
+        usage_sent, telemetry_sent = usage_end, telemetry_end
+
+    # The server has what it took; only that is deleted, never the files the
     # engine went on writing. Uploading and deleting in this order means a
     # crash between the two double-reports rather than losing records; the
     # server discards duplicates.
-    if mine:
-        for sent in (_aside(_ledger_path(key)), _aside(_telemetry_path(key))):
-            try:
-                sent.unlink(missing_ok=True)
-            except OSError:
-                pass
-    return path
+    if mine and renewed:
+        _keep_unsent(_aside(_ledger_path(key)), usage[usage_sent:])
+        _keep_unsent(_aside(_telemetry_path(key)), telemetry[telemetry_sent:])
+
+    if renewed:
+        if refused is not None:
+            warn(log, "usage_upload_refused",
+                 "the license server refused part of this machine's usage records: %s. "
+                 "The license was renewed; the records are kept and sent again at the next check-in.",
+                 refused)
+        elif outage is not None:
+            log.debug("%s; the rest of the records go at the next check-in", outage)
+        return path
+
+    if refused is not None:
+        if expiry is not None and expiry > now and not activating:
+            # ...but not by breaking software that is still inside the
+            # window it already holds. The rejection is about the *next*
+            # window; warn now so the expiry is not the first anyone
+            # hears of it, and keep serving until then.
+            warn(log, "licence_renewal_refused",
+                "license renewal rejected: %s. This machine keeps working "
+                "until the current license expires (in %d day(s)); after "
+                "that it stops until the rejection is resolved.",
+                refused,
+                max(0, (expiry - now) // 86_400),
+            )
+            return path
+        raise ModelLicenseError(
+            body=f"the license server rejected this: {refused}\nserver: {creds['server']}",
+            code="license",
+        ) from None
+
+    if expiry is not None and expiry > now and not activating:
+        log.debug("%s; still inside the license window", outage)
+        return path  # offline, but still inside the license window
+    raise ModelLicenseError(
+        body=f"no valid license and {outage}\nserver: {creds['server']}",
+        code="license",
+    ) from None
 
 
 #: Where a free model's download links come from: Oragon's model link
