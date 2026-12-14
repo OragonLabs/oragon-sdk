@@ -868,7 +868,7 @@ def _renew(path: Path, creds: typing.Dict[str, str], now: int, expiry: typing.Op
 
 #: Where a free model's download links come from: Oragon's model link
 #: service. $ORAGON_MODELS_SERVER overrides it.
-FREE_MODELS_SERVER = "https://models.oragonlabs.com"
+FREE_MODELS_SERVER = "https://model.oragonlabs.com"
 
 
 def models_server() -> str:
