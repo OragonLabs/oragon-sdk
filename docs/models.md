@@ -37,6 +37,10 @@ chosen by testing for accuracy. A short name also stays stable if the
 publisher reorganises their repository. `oragon models` shows the current
 list.
 
+Oragon signs each entry in this list. The SDK downloads an open model from its
+publisher only at the exact file, size and checksum the signed entry names,
+and refuses any entry without Oragon's signature.
+
 | Name | What it is good at |
 |---|---|
 | `qwen2.5-0.5b`, `qwen2.5-1.5b` | Small and quick. `qwen2.5-1.5b` is the default |

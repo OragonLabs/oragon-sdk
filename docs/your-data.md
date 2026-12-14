@@ -16,7 +16,9 @@ Everything that crosses the network, so you can check it rather than trust it.
 - **The engine download**: once, the first time it is needed, the SDK asks
   Oragon's server for the engine of its own version for this platform, and
   downloads it.
-- **Model downloads**: only the model you asked for, only incoming.
+- **Model downloads**: only the model you asked for, only incoming. An open
+  model comes from its publisher (for example Hugging Face), at the exact
+  file Oragon signed; Oragon's own models come from Oragon.
   `ORAGON_AUTO_DOWNLOAD=0` turns even that off.
 - **Update checks**: at most once a day, in the background, the SDK asks
   whether a newer release of an installed speech model exists, and says so in
@@ -29,7 +31,8 @@ Everything that crosses the network, so you can check it rather than trust it.
   `ORAGON_ANNOUNCEMENTS=0` turns announcements off; `ORAGON_AUTO_DOWNLOAD=0`
   stops the read.
 - **With a paid licence**: a licence check-in with usage counts (never
-  content). Paid licences work offline for their whole validity.
+  content), at most once a day, in batches of up to 5,000 lines. Paid
+  licences work offline for their whole validity.
 
 Every request is also summarized on your own machine (timings, token counts,
 models, error codes), never prompts or answers, and never uploaded:

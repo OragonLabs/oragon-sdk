@@ -766,9 +766,11 @@ than trust it:
 - **The engine download:** once, the first time it is needed, the SDK asks
   Oragon's server for the engine of its own version for this platform, and
   downloads it.
-- **Model downloads:** only the model you asked for, only incoming.
-  `ORAGON_AUTO_DOWNLOAD=0` turns even that off. That includes the speech
-  model; your audio is never sent anywhere.
+- **Model downloads:** only the model you asked for, only incoming. An open
+  model comes from its publisher (for example Hugging Face), at the exact
+  file, size and checksum Oragon signed; an entry without Oragon's signature
+  is refused. `ORAGON_AUTO_DOWNLOAD=0` turns even that off. That includes the
+  speech model; your audio is never sent anywhere.
 - **Update checks:** at most once a day, in the background, the SDK asks
   whether a newer release of an installed speech model exists, and says so in
   the log. It never replaces a model on its own.
@@ -781,7 +783,8 @@ than trust it:
   `ORAGON_AUTO_DOWNLOAD=0` stops the read altogether.
 - **Licence check-in:** only on a machine with an activated licence. It sends
   the licence key, usage counts (token totals, model names, timings; never
-  content) and a device ID. The device ID is a short hash, not the machine's
+  content) and a device ID, at most once a day, in batches of up to 5,000
+  lines. The device ID is a short hash, not the machine's
   own identifier, and `ORAGON_DEVICE_ID` lets you set it yourself. No licence,
   no check-in.
 
