@@ -39,47 +39,37 @@ print(reply.choices[0].message.content)
 
 ## What Oragon supports
 
-✅ available · 🔜 coming · — not on this option
-
-| Feature | Your own server (Ollama, vLLM, LM Studio, llama.cpp server, cloud APIs) | Oragon engine, free | Oragon engine, paid |
+| Feature | Your server¹ | Oragon free | Oragon paid |
 |---|:---:|:---:|:---:|
-| **Models** | | | |
-| Chat with open-source models (Llama, Qwen, Mistral, Phi and more) | ✅ | ✅ | ✅ |
-| Your own fine-tuned model | ✅ | ✅ | ✅ |
-| Oragon's own reasoning model | — | 🔜 | 🔜 |
-| Sealed models (encrypted, for vendors shipping to their customers) | — | — | ✅ |
-| **Speech** | | | |
-| Speech to text from a recording | ✅ | ✅ | ✅ |
-| Live speech to text from a microphone | — | ✅ | ✅ |
-| Speech tidy (takes out "um" and stutters) | — | ✅ | ✅ |
+| Chat with open models | ✅ | ✅ | ✅ |
+| Your fine-tuned models | ✅ | ✅ | ✅ |
+| Oragon reasoning model | — | 🔜 | 🔜 |
+| Sealed models | — | — | ✅ |
+| Speech to text | ✅ | ✅ | ✅ |
+| Live speech | — | ✅ | ✅ |
+| Speech tidy | — | ✅ | ✅ |
 | Text to speech | 🔜 | 🔜 | 🔜 |
-| Voice agents (talk, and interrupt it) | — | 🔜 | 🔜 |
-| **Answers you can trust** | | | |
-| JSON that matches your schema, or a clear error | ✅ checked after | ✅ enforced while writing | ✅ enforced while writing |
-| Exactly one of your labels, or "none" | ✅ | ✅ | ✅ |
-| Answers from your documents, with citations, or "I don't know" | ✅ | ✅ | ✅ |
-| Citation checker for any model's answer | ✅ | ✅ | ✅ |
-| **Tools and agents** | | | |
-| Tool calling, with the loop run for you | ✅ | ✅ | ✅ |
-| MCP tool servers | ✅ | ✅ | ✅ |
-| **Running it** | | | |
-| Many requests at once, batched, with a bounded queue | depends on the server | ✅ up to 4 lanes | ✅ more than 4 lanes |
-| One model shared by every process on a machine | — | — | ✅ |
-| OpenAI-compatible HTTP API and browser playground | ✅ (`oragon proxy`) | ✅ | ✅ |
-| CPU, NVIDIA GPU and Apple GPU | depends on the server | ✅ | ✅ |
-| Works offline and air-gapped | ✅ | ✅ | ✅ |
-| Embeddings and reranking | ✅ | ✅ | ✅ |
-| **Testing and visibility** | | | |
-| `oragon doctor`, `oragon bench`, `oragon eval` | ✅ | ✅ | ✅ |
-| Request log and stats on this machine; OpenTelemetry | ✅ | ✅ | ✅ |
+| Voice agents | — | 🔜 | 🔜 |
+| Checked JSON | ✅ | ✅ | ✅ |
+| JSON enforced while writing | — | ✅ | ✅ |
+| Label decisions | ✅ | ✅ | ✅ |
+| Document answers with citations | ✅ | ✅ | ✅ |
+| Tool calling | ✅ | ✅ | ✅ |
+| MCP tools | ✅ | ✅ | ✅ |
+| Embeddings and rerank | ✅ | ✅ | ✅ |
+| Batching and bounded queue | — | ✅ | ✅ |
+| More than 4 lanes | — | — | ✅ |
+| One model for all processes | — | — | ✅ |
+| OpenAI-compatible API | ✅ | ✅ | ✅ |
+| Works offline | ✅ | ✅ | ✅ |
+| Doctor, bench, eval | ✅ | ✅ | ✅ |
+| Logs and OpenTelemetry | ✅ | ✅ | ✅ |
 | Usage records and audit export | — | — | ✅ |
-| **Languages** | | | |
 | Python SDK | ✅ | ✅ | ✅ |
-| JavaScript and TypeScript SDK | 🔜 | 🔜 | 🔜 |
+| JavaScript SDK | 🔜 | 🔜 | 🔜 |
 
-Up to 4 lanes are free; more than 4 needs a paid plan. Free production use
-covers organisations whose revenue, money raised and budget are each up to
-US$1M a year.
+✅ yes · 🔜 coming · — no. ¹ Ollama, vLLM, LM Studio, llama.cpp server or a cloud API.
+Up to 4 lanes free; more than 4 needs a paid plan.
 
 ## Any model, including your own fine-tunes
 
