@@ -31,6 +31,14 @@ plan starts with Starter.
 The licence that comes with the engine is the one that counts. This page is
 a summary, not the licence.
 
+## Open-source software inside
+
+The engine is built on [llama.cpp](https://github.com/ggml-org/llama.cpp)
+(MIT). Its licence notice ships beside the engine, in
+`THIRD-PARTY-NOTICES-engine.txt`. On NVIDIA GPU servers, `oragon[gpu]`
+installs [vLLM](https://github.com/vllm-project/vllm) (Apache 2.0), which
+comes with its own licence. See [docs/built-on.md](docs/built-on.md).
+
 ## Questions from legal teams
 
 **Is Oragon open source?** The Python package and this repository are
