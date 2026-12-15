@@ -413,6 +413,8 @@ class _Handler(BaseHTTPRequestHandler):
                 raise _Reply(429, f"the proxy is running its limit of {state.concurrency} requests; retry shortly",
                              "rate_limit_exceeded", "proxy_busy", 1.0)
         except _Reply as reply:
+            if method == "POST" and not raw:
+                self._drain()
             self.close_connection = True
             return self._send_error_reply(reply)
         try:
@@ -434,6 +436,20 @@ class _Handler(BaseHTTPRequestHandler):
             self._send_error_reply(_as_reply(exc))
         finally:
             state.slots.release()
+
+    def _drain(self) -> None:
+        """Read a refused request's body before answering. Closing a socket
+        with unread data resets it on Linux, and the client then never sees
+        the answer (a 401 reads as "server disconnected")."""
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            return
+        if 0 < length <= MAX_BODY:
+            try:
+                self.rfile.read(length)
+            except OSError:
+                pass
 
     def _authorise(self, state: _State) -> None:
         if not state.auth_token:
