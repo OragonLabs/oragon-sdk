@@ -86,6 +86,22 @@ curl http://127.0.0.1:8080/v1/audio/transcriptions -F file=@meeting.wav -F model
 Live transcription, voice agents and the free hours are in
 [docs/speech.md](docs/speech.md).
 
+## Already running a model server?
+
+Point Oragon at it: Ollama, the llama.cpp server, vLLM, LM Studio, or any
+server that speaks the OpenAI API. Nothing is downloaded and nothing is sent
+to Oragon.
+
+```python
+client = Oragon(base_url="auto")   # finds the server running on this machine
+```
+
+Checked JSON, label decisions, tools and MCP servers, document answers and
+one set of typed errors work the same there. See
+[docs/any-server.md](docs/any-server.md), and [docs/mcp.md](docs/mcp.md),
+[docs/integrations.md](docs/integrations.md) and
+[docs/bench-and-eval.md](docs/bench-and-eval.md).
+
 ## Coming from Ollama?
 
 If your code talks to Ollama through its OpenAI-compatible endpoint, or

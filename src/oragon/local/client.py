@@ -900,6 +900,11 @@ class LocalChatClient:
                 tools=[get_weather],
             )
 
+        `tools` may also hold MCP servers (`oragon.MCPServer`): each one
+        offers the model its own tools next to your functions, and the SDK
+        runs a call on that server. See `oragon.mcp` for how names that
+        clash are told apart.
+
         `messages` takes a plain string or a message list. Pass a *list*
         and it is extended in place with every round: after the call you
         hold the full transcript, so when the model answers with a

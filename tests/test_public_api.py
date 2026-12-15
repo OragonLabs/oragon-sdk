@@ -15,6 +15,8 @@ from src import oragon
 # here by accident is what these tests exist to catch.
 PUBLIC = {
     "Oragon",
+    "classify",
+    "Classification",
     "AsyncOragon",
     "enable_debug",
     "disable_debug",
@@ -60,6 +62,8 @@ PUBLIC = {
     "user",
     "assistant",
     "tool",
+    # MCP servers as tools for `client.chat.act`.
+    "MCPServer",
     # This machine's id, as Oragon names it, for binding a device token.
     "device_fingerprint",
     "ChatCompletionResponse",

@@ -4,9 +4,15 @@ Text and Markdown need nothing. PDF needs `pypdf` 6.21.2 or newer, imported
 only when a PDF actually arrives, so the SDK's own dependency list stays flat;
 the error when it is missing names the fix rather than the symptom. PDFs are
 read with their layout kept, page by page.
+
+With Docling installed (`pip install "oragon[docling]"`, Python 3.10 or
+newer), PDF, Word (.docx) and HTML files are read through it instead, which
+keeps tables as tables. Without it, reading is exactly as above.
 """
 
+import importlib.util
 import re
+import threading
 import typing
 from dataclasses import dataclass
 from pathlib import Path
@@ -94,18 +100,82 @@ class Page:
     text: str
 
 
+# What Docling reads better than the built-in readers.
+_DOCLING_SUFFIXES = (".pdf", ".docx", ".html", ".htm")
+_docling_lock = threading.Lock()
+_docling_converter: typing.Any = None
+
+
+def _docling_installed() -> bool:
+    try:
+        return importlib.util.find_spec("docling") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def _first_heading(markdown: str) -> str:
+    for line in markdown.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            return stripped.lstrip("#").strip()
+        if stripped:
+            return ""
+    return ""
+
+
+def _read_with_docling(path: Path) -> typing.Optional[typing.List[Page]]:
+    """The document's pages as Docling reads them, or None to read it the
+    built-in way. Docling reads the file where it is; nothing is written
+    beside it."""
+    global _docling_converter
+    try:
+        with _docling_lock:
+            if _docling_converter is None:
+                from docling.document_converter import DocumentConverter
+
+                _docling_converter = DocumentConverter()
+            converter = _docling_converter
+        document = converter.convert(str(path)).document
+        count = 0
+        if path.suffix.lower() == ".pdf" and callable(getattr(document, "num_pages", None)):
+            count = int(document.num_pages() or 0)
+        if count > _MAX_PDF_PAGES:
+            return None  # the built-in reader refuses it by name
+        if count > 0:
+            pages = []
+            for number in range(1, count + 1):
+                text = document.export_to_markdown(page_no=number).strip()
+                pages.append(Page(number, _first_heading(text), text))
+            return pages
+        text = document.export_to_markdown().strip()
+        return [Page(1, _first_heading(text), text)]
+    except Exception as exc:  # noqa: BLE001 - any Docling failure falls back
+        log.warning("could not read %s with Docling (%s); reading it the built-in way", path, exc)
+        return None
+
+
 def read_pages(path: typing.Union[str, Path]) -> typing.List[Page]:
     """A document's text page by page.
 
     A PDF gives one `Page` per page; any other file is read as text and
     gives a single page. Reading never changes, copies or moves the file.
+    With Docling installed, PDF, Word and HTML files are read through it,
+    and keep their tables.
 
         for page in read_pages("report.pdf"):
             if not page.text:
                 print(f"page {page.number} is pictures only")
     """
     path = Path(path)
-    if path.suffix.lower() != ".pdf":
+    suffix = path.suffix.lower()
+    if suffix in _DOCLING_SUFFIXES and _docling_installed():
+        size = path.stat().st_size
+        if size > _MAX_PDF_BYTES:
+            raise _too_large(path, size, _MAX_PDF_BYTES)
+        pages = _read_with_docling(path)
+        if pages is not None:
+            return pages
+    if suffix != ".pdf":
         return [Page(1, "", _read_text(path))]
     size = path.stat().st_size
     if size > _MAX_PDF_BYTES:
@@ -143,8 +213,8 @@ def ingest(
 ) -> int:
     """Read, chunk and add every document to `store`; return chunks added.
 
-    `store` is anything with `add(chunks)`: the built-in `BM25Store` or a
-    vector-database adapter. Each chunk's `source` is the path it came from,
+    `store` is anything with `add(chunks)`: `MemoryRetriever`, the built-in
+    `BM25Store`, `EngineRetriever` or a vector-database adapter. Each chunk's `source` is the path it came from,
     so answers can cite `file:start-end` spans a reviewer can open.
     """
     added = 0
