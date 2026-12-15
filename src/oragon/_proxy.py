@@ -382,6 +382,10 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         for key, value in (headers or {}).items():
             self.send_header(key, value)
+        if self.close_connection:
+            # Say so: a client that keeps the connection for its next request
+            # would otherwise send it into a socket this side has closed.
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(data)
 
