@@ -27,6 +27,24 @@ python benchmarks/concurrency.py --only ollama --json > ollama.json
 
 `--concurrency 16 --requests 1000` sends 1,000 requests, 16 at a time.
 
+## Against llama.cpp's own server
+
+Oragon is built on llama.cpp ([docs/built-on.md](../docs/built-on.md)).
+[vs_llama_cpp.py](vs_llama_cpp.py) shows what the layers on top change: it
+starts Oragon, then llama.cpp's `llama-server`, one at a time, with the same
+GGUF file, the same number of lanes and the same context per request, sends
+each the same requests as `concurrency.py`, and prints both side by side.
+
+```sh
+pip install oragon                   # and install or build llama-server
+python benchmarks/vs_llama_cpp.py --model ./models/qwen2.5-1.5b-instruct-q4_k_m.gguf
+python benchmarks/vs_llama_cpp.py --model ./my.gguf --lanes 4 --json > benchmarks/results/my-machine.local.json
+```
+
+It records both versions and the exact commands it ran. Extra flags go
+through `--oragon-args` and `--llama-args`; say which you used when you share
+a result.
+
 ## Rules we follow when quoting numbers
 
 - **Same model file, same machine, one runtime loaded at a time.**
