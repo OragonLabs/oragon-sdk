@@ -28,6 +28,15 @@
         paste that starts a useful bug report. `--hash` also computes each
         model file's SHA-256 (slow on multi-GB files, so opt-in).
 
+    proxy [--upstream URL|auto] [--host HOST] [--port PORT] [--model NAME] [--auth-token T]
+        Serve an OpenAI-compatible API on this machine (port 11500) that
+        forwards to any model server, Ollama to the Anthropic API, and
+        returns its replies in one shape: reasoning in one field, tool
+        calls recovered from text, input that cannot fit refused with
+        context_length_exceeded, busy answered with Retry-After. For tools
+        that are not Python (VS Code, opencode, Continue). Binding another
+        address than this machine's needs --auth-token.
+
     download <model> [--force]
         Pre-fetch a shipped model into the local cache, with a disk
         pre-check, a progress line and hash verification. The same fetch
@@ -1061,14 +1070,15 @@ def main() -> int:
     commands.add_parser("fingerprint", help="print this machine's device fingerprint")
     status = commands.add_parser("status", help="this machine's free tier: chat counted, speech left")
     status.add_argument("--json", action="store_true", help="print the engine's status as JSON")
-    from . import _bench, _eval
+    from . import _bench, _eval, _proxy
 
     _bench.add_parser(commands)
     _eval.add_parser(commands)
+    _proxy.add_parser(commands)
 
     args = parser.parse_args()
 
-    if args.command in ("bench", "eval"):
+    if args.command in ("bench", "eval", "proxy"):
         return args.handler(args)
 
     if args.command == "try":

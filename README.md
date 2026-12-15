@@ -43,32 +43,32 @@ print(reply.choices[0].message.content)
 |---|:---:|:---:|:---:|
 | Chat with open models | ✅ | ✅ | ✅ |
 | Your fine-tuned models | ✅ | ✅ | ✅ |
-| Oragon reasoning model | — | 🔜 | 🔜 |
-| Sealed models | — | — | ✅ |
+| Oragon reasoning model | ❌ | 🔜 | 🔜 |
+| Sealed models | ❌ | ❌ | ✅ |
 | Speech to text | ✅ | ✅ | ✅ |
-| Live speech | — | ✅ | ✅ |
-| Speech tidy | — | ✅ | ✅ |
-| Text to speech | 🔜 | 🔜 | 🔜 |
-| Voice agents | — | 🔜 | 🔜 |
+| Live speech | ❌ | ✅ | ✅ |
+| Speech tidy | ❌ | ✅ | ✅ |
+| Text to speech | ✅ | 🔜 | 🔜 |
+| Voice agents | ❌ | 🔜 | 🔜 |
 | Checked JSON | ✅ | ✅ | ✅ |
-| JSON enforced while writing | — | ✅ | ✅ |
+| JSON enforced while writing | ❌ | ✅ | ✅ |
 | Label decisions | ✅ | ✅ | ✅ |
 | Document answers with citations | ✅ | ✅ | ✅ |
 | Tool calling | ✅ | ✅ | ✅ |
 | MCP tools | ✅ | ✅ | ✅ |
 | Embeddings and rerank | ✅ | ✅ | ✅ |
-| Batching and bounded queue | — | ✅ | ✅ |
-| More than 4 lanes | — | — | ✅ |
-| One model for all processes | — | — | ✅ |
+| Batching and bounded queue | ❌ | ✅ | ✅ |
+| More than 4 lanes | ❌ | ❌ | ✅ |
+| One model for all processes | ❌ | ❌ | ✅ |
 | OpenAI-compatible API | ✅ | ✅ | ✅ |
 | Works offline | ✅ | ✅ | ✅ |
 | Doctor, bench, eval | ✅ | ✅ | ✅ |
 | Logs and OpenTelemetry | ✅ | ✅ | ✅ |
-| Usage records and audit export | — | — | ✅ |
+| Usage records and audit export | ❌ | ❌ | ✅ |
 | Python SDK | ✅ | ✅ | ✅ |
 | JavaScript SDK | 🔜 | 🔜 | 🔜 |
 
-✅ yes · 🔜 coming · — no. ¹ Ollama, vLLM, LM Studio, llama.cpp server or a cloud API.
+✅ yes · 🔜 coming · ❌ no. ¹ Ollama, vLLM, LM Studio, llama.cpp server or a cloud API.
 Up to 4 lanes free; more than 4 needs a paid plan.
 
 ## Any model, including your own fine-tunes

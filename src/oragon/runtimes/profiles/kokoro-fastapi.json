@@ -1,0 +1,35 @@
+{
+  "id": "kokoro-fastapi",
+  "name": "Kokoro-FastAPI",
+  "ports": [
+    8880
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/v1/audio/voices",
+      "has_key": "voices"
+    },
+    {
+      "path": "/v1/models",
+      "owned_by": "kokoro"
+    }
+  ],
+  "features": {
+    "chat": false,
+    "json_schema": null,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": false,
+    "transcription": false,
+    "speech_out": true,
+    "embeddings": false,
+    "rerank": false,
+    "tokenize": false
+  },
+  "speech_format": "pcm",
+  "context_source": "none",
+  "notes": "Text to speech only, with the Kokoro voices: no chat or speech to text."
+}

@@ -12,6 +12,7 @@
     "stream_usage": null,
     "responses": null,
     "transcription": null,
+    "speech_out": null,
     "embeddings": null,
     "rerank": null,
     "tokenize": null

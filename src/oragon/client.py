@@ -318,6 +318,33 @@ def _renamed(values: typing.Dict[str, typing.Any]) -> typing.Dict[str, typing.An
     return out
 
 
+class _DefaultEngine(str):
+    """The engine a caller gets by naming none: "embedded", told apart from
+    an explicit `engine="embedded"` so ORAGON_SERVER_URL can apply."""
+
+
+_ENGINE_NOT_GIVEN = typing.cast(Engines, _DefaultEngine(Engine.EMBEDDED))
+#: A model server for clients that name neither `base_url` nor `engine`.
+#: Not ORAGON_BASE_URL, which addresses the hosted engine.
+SERVER_URL_ENV = "ORAGON_SERVER_URL"
+
+
+def _server_from_env(base_url: typing.Optional[str], engine: typing.Any) -> typing.Tuple[typing.Optional[str], typing.Any]:
+    """(base_url, engine) once ORAGON_SERVER_URL has had its say.
+
+    The variable points a client at any OpenAI-compatible server (or "auto")
+    without a code change, as `base_url=` would. It applies only when the
+    caller passed no `base_url` and no `engine`: anything the code says wins.
+    """
+    if engine is not _ENGINE_NOT_GIVEN:
+        return base_url, engine
+    if base_url is None:
+        named = os.environ.get(SERVER_URL_ENV, "").strip()
+        if named:
+            return named, Engine.EMBEDDED
+    return base_url, Engine.EMBEDDED
+
+
 def _remote_parts(
     *,
     base_url: str,
@@ -326,6 +353,7 @@ def _remote_parts(
     timeout: typing.Optional[float],
     max_concurrency: typing.Optional[int],
     httpx_client: typing.Any,
+    fallback_urls: typing.Optional[typing.Sequence[str]] = None,
 ) -> typing.Any:
     """The transport and chat client for a client built with `base_url=`.
 
@@ -336,14 +364,35 @@ def _remote_parts(
 
     if callable(api_key):
         api_key = api_key()
-    transport = Transport(
-        base_url,
-        api_key=api_key,
-        timeout=timeout,
-        max_concurrency=max_concurrency,
-        httpx_client=httpx_client if isinstance(httpx_client, httpx.Client) else None,
-    )
+    options: typing.Dict[str, typing.Any] = {
+        "api_key": api_key,
+        "timeout": timeout,
+        "max_concurrency": max_concurrency,
+        "httpx_client": httpx_client if isinstance(httpx_client, httpx.Client) else None,
+    }
+    fallbacks = _fallback_list(fallback_urls)
+    if fallbacks:
+        from .remote._fallback import FallbackTransport
+
+        transport: typing.Any = FallbackTransport(base_url, fallbacks, **options)
+    else:
+        transport = Transport(base_url, **options)
     return transport, RemoteChatClient(transport, model=str(model) if model else None)
+
+
+def _fallback_list(fallback_urls: typing.Any) -> typing.List[str]:
+    """`fallback_urls=` as a list of addresses, checked."""
+    if fallback_urls is None:
+        return []
+    if isinstance(fallback_urls, str):
+        fallback_urls = [fallback_urls]
+    try:
+        urls = list(fallback_urls)
+    except TypeError:
+        raise ApiError(body="fallback_urls takes a list of server addresses") from None
+    if not all(isinstance(url, str) and url.strip() for url in urls):
+        raise ApiError(body="fallback_urls takes a list of server addresses, each a non-empty string")
+    return [url.strip() for url in urls]
 
 
 def _engine_capabilities() -> typing.Any:
@@ -442,13 +491,23 @@ class Oragon:
     same typed errors; `client.capabilities` says what that server cannot
     guarantee that the engine does (output enforced while the model writes,
     a bounded queue, speech).
+
+    `fallback_urls=` (off by default) lists servers to use, in order, when
+    the `base_url` server is not running, stays busy after retries, or fails
+    with a server error. A request the server refused as invalid is never
+    sent elsewhere. Every switch is logged as a warning, and `client.server`
+    is the server that answered last. Give servers that hold the same models.
+
+    Set `ORAGON_SERVER_URL` (an address, or "auto") to do the same without
+    a code change: a client built with neither `base_url=` nor `engine=`
+    then uses that server. Code that names either is never redirected.
     """
 
     def __init__(
         self,
         *,
         base_url: typing.Optional[str] = None,
-        engine: Engines = Engine.EMBEDDED,
+        engine: Engines = _ENGINE_NOT_GIVEN,
         environment: OragonEnvironment = OragonEnvironment.DEFAULT_SERVER,
         api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
         model: typing.Optional[LocalModels] = None,
@@ -498,13 +557,17 @@ class Oragon:
         context_size: typing.Optional[int] = None,
         shared_cache: typing.Optional[typing.Union[int, str]] = None,
         cache_precision: typing.Optional[str] = None,
+        fallback_urls: typing.Optional[typing.Sequence[str]] = None,
     ):
+        base_url, engine = _server_from_env(base_url, engine)
+        if fallback_urls is not None and base_url is None:
+            raise ApiError(body="fallback_urls needs base_url: it lists servers to use when that one fails")
         if base_url is not None:
             self.engine = "remote"
             self._local_engine = self._speech_engine = None
             self._transport, self.chat = _remote_parts(
                 base_url=base_url, model=model, api_key=api_key, timeout=timeout,
-                max_concurrency=max_concurrency, httpx_client=httpx_client,
+                max_concurrency=max_concurrency, httpx_client=httpx_client, fallback_urls=fallback_urls,
             )
             from .remote.audio import RemoteAudioClient
             from .remote.embeddings import RemoteEmbeddingsClient
@@ -695,7 +758,7 @@ class AsyncOragon:
         self,
         *,
         base_url: typing.Optional[str] = None,
-        engine: Engines = Engine.EMBEDDED,
+        engine: Engines = _ENGINE_NOT_GIVEN,
         environment: OragonEnvironment = OragonEnvironment.DEFAULT_SERVER,
         api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
         model: typing.Optional[LocalModels] = None,
@@ -745,14 +808,18 @@ class AsyncOragon:
         context_size: typing.Optional[int] = None,
         shared_cache: typing.Optional[typing.Union[int, str]] = None,
         cache_precision: typing.Optional[str] = None,
+        fallback_urls: typing.Optional[typing.Sequence[str]] = None,
     ):
+        base_url, engine = _server_from_env(base_url, engine)
+        if fallback_urls is not None and base_url is None:
+            raise ApiError(body="fallback_urls needs base_url: it lists servers to use when that one fails")
         if base_url is not None:
             self.engine = "remote"
             self._local_engine = self._speech_engine = None
             self._httpx = None
             self._transport, sync_chat = _remote_parts(
                 base_url=base_url, model=model, api_key=api_key, timeout=timeout,
-                max_concurrency=max_concurrency, httpx_client=None,
+                max_concurrency=max_concurrency, httpx_client=None, fallback_urls=fallback_urls,
             )
             from .remote.audio import RemoteAudioClient
             from .remote.embeddings import RemoteEmbeddingsClient

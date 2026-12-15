@@ -23,6 +23,7 @@
     "stream_usage": null,
     "responses": null,
     "transcription": true,
+    "speech_out": true,
     "embeddings": true,
     "rerank": true,
     "tokenize": null

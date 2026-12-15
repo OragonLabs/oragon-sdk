@@ -1,0 +1,86 @@
+{
+  "description": "Before 0.32.6 Ollama says finish_reason stop for an answer cut at max_tokens. The SDK reads the budget and reports it cut, without a retry.",
+  "server": {
+    "runtime": "ollama",
+    "version": "0.30.0",
+    "routes": {
+      "GET /api/version": {
+        "version": "0.30.0"
+      },
+      "POST /api/show": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "model_info": {}
+      },
+      "GET /api/ps": {
+        "models": [
+          {
+            "name": "tiny-model",
+            "model": "tiny-model",
+            "context_length": 8192
+          }
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    },
+    "settings": {
+      "max_tokens": 8,
+      "temperature": 0
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "max_tokens": 8
+        }
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"total\": 12"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": 8
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "error": "TruncatedError"
+  }
+}

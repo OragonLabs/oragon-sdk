@@ -1,0 +1,54 @@
+{
+  "description": "llama.cpp's server returns reasoning as reasoning_content.",
+  "server": {
+    "runtime": "llamacpp",
+    "routes": {
+      "GET /props": {
+        "default_generation_settings": {
+          "n_ctx": 2048
+        }
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ]
+  },
+  "exchanges": [
+    {
+      "expect": {},
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "4",
+                "reasoning_content": "two and two"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "content": "4",
+    "reasoning": "two and two"
+  }
+}

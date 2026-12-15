@@ -15,6 +15,7 @@
     "stream_usage": true,
     "responses": true,
     "transcription": true,
+    "speech_out": true,
     "embeddings": true,
     "rerank": false,
     "tokenize": null
@@ -23,5 +24,6 @@
     "reasoning"
   ],
   "context_source": "none",
+  "speech_format": "pcm",
   "notes": "A cloud API: prompts and answers leave the machine."
 }
