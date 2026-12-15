@@ -11,11 +11,11 @@ has room for. Use it before choosing a model.
 
 ## CPU servers
 
-CPU is a first-class path. `--kv-pool auto` sizes one shared cache from free
+CPU is a first-class path. `--shared-cache auto` sizes one shared cache from free
 memory, so requests that share a prompt store it once and more lanes fit.
 
 ```sh
-ORAGON_AUTH_TOKEN="$TOKEN" oragon serve qwen2.5-1.5b --host 0.0.0.0 --kv-pool auto
+ORAGON_AUTH_TOKEN="$TOKEN" oragon serve qwen2.5-1.5b --host 0.0.0.0 --shared-cache auto
 ```
 
 Keep the server on a private network, or put a TLS proxy (Caddy, nginx) in

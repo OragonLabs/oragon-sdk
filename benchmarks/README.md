@@ -62,3 +62,9 @@ a result.
 Open a pull request adding your `--json` output to [results/](results/),
 named after your machine (for example `m4-macbook-16gb.json`). Results you
 keep for yourself can end in `.local.json`; git ignores them.
+
+## SDK overhead
+
+`sdk_overhead.py` measures how much time the SDK adds to a request compared
+with a raw HTTP call, against a stand-in server that answers at once, so no
+model runs. On an Apple M4 (December 2026): 0.09 ms at the median.
