@@ -1,0 +1,67 @@
+# The engine download
+
+The `oragon` wheel holds Python files only. Oragon's engine, the native
+program that runs models on this machine, is fetched separately, and only
+when you use it. This page is for reviewers who approve the package and the
+engine as two separate things.
+
+## In short
+
+| Question | Answer |
+|---|---|
+| What is it? | `oragon-serve`, a native program for this operating system and processor, of the same version as the `oragon` package |
+| When is it downloaded? | The first time code on this machine starts Oragon's engine (for example `Oragon(engine="embedded")`, `oragon serve`, `oragon try`), and only if none is installed |
+| When is it never downloaded? | With `Oragon(base_url=...)`, on importing `oragon`, on `pip install`, and with `ORAGON_AUTO_DOWNLOAD=0` |
+| From where? | The SDK asks Oragon's server (`https://sdk-licensing.oragonlabs.com`) for this version's engine; the answer names an HTTPS download link, the file's SHA-256 and its size |
+| What is sent? | The package name (for example `oragon-engine-free-linux-x86_64`) and the version. Nothing about you, your code or your data. Only the paid engine's request carries the account key (and, for a key tied to one device, that device's ID) |
+| How is it checked? | HTTPS only; the file must match the SHA-256 the server gave; the unpacked engine must report the expected version; it is installed whole or not at all |
+| Where does it go? | `~/.local/share/oragon/engines/<version>-<tier>/` (or under `$XDG_DATA_HOME`), shared by every Oragon SDK on the machine |
+| Under what terms? | The Oragon licence, not Apache 2.0: free to use, closed source. See [LICENSING.md](../LICENSING.md) |
+
+## Its terms are separate
+
+The `oragon` package and this repository are Apache 2.0. The engine is not:
+it comes under the Oragon licence, in a LICENSE file beside the engine.
+Using the package with your own server (`base_url=`) never downloads the
+engine, so then only Apache 2.0 applies. [LICENSING.md](../LICENSING.md)
+summarises the engine's terms.
+
+## Once installed, what the engine contacts
+
+Covered in [your-data.md](your-data.md): the free tier's weekly check-in
+(usage counts, never content), the models you ask for, and a daily check
+for Oragon's messages. Prompts, answers and audio never leave the machine.
+
+## Fetch it ahead of time
+
+For an image build, or a machine about to go offline:
+
+```sh
+python -m oragon download engine     # this version's engine; prints its path
+python -m oragon download cuda       # NVIDIA support, on NVIDIA machines
+```
+
+## Give it by hand (offline drop-in)
+
+On a machine with no internet, the SDK looks for an engine before it ever
+tries to download one, in this order:
+
+| Order | Where |
+|---|---|
+| 1 | `$ORAGON_SERVE_BIN`: the path to an engine you copied in |
+| 2 | `oragon-serve` on `PATH` |
+| 3 | An install under `/opt/oragon`, `/usr/local` or `/usr` |
+| 4 | The fetched copy in the data folder above |
+
+Copy the engine's folder (every file in it) from a connected machine with
+the same operating system, processor and `oragon` version, then set
+`ORAGON_SERVE_BIN` and `ORAGON_AUTO_DOWNLOAD=0`. The full steps are in
+[air-gapped.md](air-gapped.md). An engine is only used after it identifies
+itself as Oragon's engine.
+
+## Firewalls
+
+Allow `sdk-licensing.oragonlabs.com` and the download link it names, or
+fetch the engine on another machine and copy it in. With
+`ORAGON_AUTO_DOWNLOAD=0` nothing is attempted, and a missing engine is an
+error that lists every place looked.

@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llama-index-llms-oragon"
+version = "0.1.0"
+description = "llama-index llms oragon integration: Ollama, LM Studio, vLLM, llama.cpp and any OpenAI-compatible server"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Oragon Labs", email = "hello@oragonlabs.com" }]
+keywords = ["llama-index", "ollama", "vllm", "lm-studio", "llama-cpp", "local-llm", "openai-compatible", "oragon"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "oragon[llama-index]>=0.1.9",
+    "llama-index-core>=0.12",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/OragonLabs/oragon-sdk/tree/main/packages/llama-index-llms-oragon"
+Documentation = "https://github.com/OragonLabs/oragon-sdk/blob/main/docs/integrations.md"
+Source = "https://github.com/OragonLabs/oragon-sdk"
+Issues = "https://github.com/OragonLabs/oragon-sdk/issues"
+
+[tool.hatch.build.targets.sdist]
+include = ["llama_index/"]
+
+[tool.hatch.build.targets.wheel]
+include = ["llama_index/"]
+
+[tool.llamahub]
+contains_example = false
+import_path = "llama_index.llms.oragon"
+
+[tool.llamahub.class_authors]
+OragonLLM = "OragonLabs"

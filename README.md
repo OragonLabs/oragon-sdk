@@ -1,5 +1,7 @@
 # Oragon
 
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge)](https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk)
+
 **Run AI models inside your own software, for many users at once.** On a
 laptop, your own server or your own datacenter, CPU or GPU. Your data never
 leaves the machine.
@@ -136,6 +138,17 @@ one set of typed errors work the same there. See
 [docs/integrations.md](docs/integrations.md) and
 [docs/bench-and-eval.md](docs/bench-and-eval.md).
 
+| Problem | Guide |
+|---|---|
+| Ollama answers ignore the start of my prompt | [docs/fixes/ollama-ignores-start-of-prompt.md](docs/fixes/ollama-ignores-start-of-prompt.md) |
+| Ollama returns JSON that does not match my schema | [docs/fixes/ollama-json-does-not-match-schema.md](docs/fixes/ollama-json-does-not-match-schema.md) |
+| Move from Ollama to vLLM without changing code | [docs/fixes/ollama-to-vllm.md](docs/fixes/ollama-to-vllm.md) |
+| Run N-ATLaS, a Nigerian open model, locally | [docs/recipes/n-atlas-local.md](docs/recipes/n-atlas-local.md) |
+
+LangChain, LlamaIndex and the `llm` tool get their own packages:
+`langchain-oragon`, `llama-index-llms-oragon` and `llm-oragon`
+([packages/](packages/)).
+
 ## Coming from Ollama?
 
 If your code talks to Ollama through its OpenAI-compatible endpoint, or
@@ -224,6 +237,7 @@ python benchmarks/concurrency.py
 | [Many requests at once](examples/08-concurrency/) | Fire 16 requests and watch them share the work |
 | [LangChain](examples/09-langchain/) | Oragon behind LangChain's OpenAI chat model |
 | [Any model](examples/10-any-model/) | Llama from Hugging Face, a file on disk, and your own fine-tune |
+| [Invoices on any server](examples/12-any-server-invoice/) | A small app on Ollama or vLLM: checked JSON, offline tests |
 
 ## Servers, GPUs and offline sites
 
@@ -235,6 +249,18 @@ The same engine runs on a laptop, a server or a datacenter GPU, and works
 fully offline once models are downloaded. Ready-made service files for
 systemd, launchd, Docker and Kubernetes are in [deploy/](deploy/), and
 [docs/deploy.md](docs/deploy.md) covers sizing, GPUs and air-gapped installs.
+
+For security and procurement reviews:
+
+| Topic | Guide |
+|---|---|
+| Install with no internet (wheelhouse, hashes) | [docs/air-gapped.md](docs/air-gapped.md) |
+| The engine download: what, from where, when, its terms | [docs/engine-download.md](docs/engine-download.md) |
+| Everything that crosses the network | [docs/your-data.md](docs/your-data.md) |
+
+**Check a release:** every wheel carries a build attestation and a bill of
+materials, and a daily job checks PyPI's file against its tag. See
+[docs/verify-a-release.md](docs/verify-a-release.md).
 
 ## Platforms
 
@@ -249,6 +275,9 @@ Python 3.9 to 3.13.
 | Windows, Intel Macs | Coming soon | |
 
 No GPU needed. If one is there, it is used automatically.
+
+The Python package on its own, with your own server (`base_url`), is tested
+on every change on RHEL 9 (Red Hat's UBI 9 image, Python 3.9) as well.
 
 ## Pricing
 
@@ -292,7 +321,11 @@ models are ours. See [docs/built-on.md](docs/built-on.md).
 ## Community
 
 - Questions and bug reports: [GitHub Issues](../../issues)
-- Want to add an example? See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Want to add an example or teach the SDK a new server? See
+  [CONTRIBUTING.md](CONTRIBUTING.md) and the
+  [first issues](docs/contributing/first-issues.md).
+- Running a workshop with no mobile data? See
+  [docs/workshops/nigeria.md](docs/workshops/nigeria.md).
 - Security issues: please email [hello@oragonlabs.com](mailto:hello@oragonlabs.com)
   rather than opening an issue. See [SECURITY.md](SECURITY.md).
 

@@ -1,0 +1,35 @@
+name: Runtime report
+description: How a model server behaves with the SDK, from `oragon doctor --report`.
+labels: [runtime-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Run `oragon doctor --base-url URL --report report.json --deep` against your server
+        with a small model loaded, and attach `report.json` below. The command sends nothing
+        anywhere, and the file holds no prompts, answers or keys. We turn reports into
+        recorded tests and the public matrix.
+  - type: input
+    id: runtime
+    attributes:
+      label: Server and version
+      placeholder: "SGLang 0.5.4"
+    validations:
+      required: true
+  - type: input
+    id: started
+    attributes:
+      label: How you started it
+      description: The command line, with flags (remove any keys).
+      placeholder: "python -m sglang.launch_server --model-path Qwen/Qwen2.5-1.5B-Instruct --tool-call-parser qwen25"
+  - type: textarea
+    id: report
+    attributes:
+      label: The report file
+      description: Drag `report.json` here, or paste it.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that surprised you

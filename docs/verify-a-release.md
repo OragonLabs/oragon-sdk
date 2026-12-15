@@ -26,6 +26,22 @@ unzip -p check/oragon-0.1.10-py3-none-any.whl 'oragon-0.1.10.dist-info/sboms/ora
 The same file is attached to the release on GitHub as `oragon-0.1.10.cdx.json`.
 Tools that read CycloneDX (Dependency-Track, Grype, Trivy) take it as it is.
 
+## The file on PyPI is the file the tag builds
+
+Every day, and after each release, the
+[verify-published](../.github/workflows/verify-published.yml) workflow
+downloads the newest wheel from PyPI, builds the wheel again from the
+release's tag, and compares them: every file in the package byte for byte,
+plus the name, version, dependencies and entry points. Any difference fails
+the run and names the file. To do the same yourself:
+
+```sh
+pip download oragon==0.1.10 --no-deps -d check/
+git clone --depth 1 --branch v0.1.10 https://github.com/OragonLabs/oragon-sdk tagged
+python -m build --wheel --outdir rebuilt tagged
+python tagged/.github/scripts/verify_published.py compare check/*.whl rebuilt/*.whl
+```
+
 ## What the package does when installed
 
 Importing `oragon` opens no network connection, starts no process or
