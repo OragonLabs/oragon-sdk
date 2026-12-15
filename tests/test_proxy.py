@@ -283,6 +283,12 @@ def test_a_token_is_checked_on_every_route(proxy):
     assert ok.status_code == 200
 
 
+@pytest.mark.parametrize("proxy", [{"proxy": {"auth_token": "s3cret"}}], indirect=True)
+def test_a_refusal_says_the_connection_closes(proxy):
+    reply = proxy.post("/chat/completions", {"messages": HI}, headers={"Authorization": "Bearer wrong"})
+    assert reply.status_code == 401 and reply.headers.get("connection", "").lower() == "close"
+
+
 @pytest.mark.parametrize("proxy", [{"proxy": {"concurrency": 1}}], indirect=True)
 def test_past_the_request_limit_the_answer_is_429_at_once(proxy):
     proxy.fake.delay = 1.0
