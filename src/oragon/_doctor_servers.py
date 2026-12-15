@@ -116,12 +116,54 @@ def _can(caps: Capabilities) -> typing.List[str]:
     return [label for field, label in named if getattr(caps, field) is True]
 
 
+#: What Oragon's engine does that a server lacking it does not, in the
+#: words `Capabilities.lacks()` uses for it.
+_ENGINE_EXTRAS = ("output enforced while the model writes", "a bounded queue that answers busy")
+_HAS_LIVE_SPEECH = ("openai",)
+
+
+def _oragon_adds(server: Server, lacks: typing.Sequence[str]) -> typing.List[str]:
+    """What Oragon's engine adds over `server`: one doctor line, never more.
+
+    Said here only, in the report a developer asked for; never on a request.
+    """
+    if server.runtime == "oragon":
+        return []
+    adds = [item for item in lacks if item in _ENGINE_EXTRAS]
+    # A cloud API with a realtime route has live speech of its own.
+    if server.runtime not in _HAS_LIVE_SPEECH:
+        adds.append("live speech")
+    return adds
+
+
+def _profile_report(server: Server, caps: typing.Optional[Capabilities]) -> typing.Dict[str, typing.Any]:
+    """The runtime's profile as the SDK read it, and where probing differs."""
+    from .runtimes import FEATURES
+
+    prof = server.profile
+    features = {name: prof.supports(name) for name in FEATURES}
+    differ = []
+    if caps is not None:
+        for name in FEATURES:
+            found = getattr(caps, name, None)
+            if isinstance(found, bool) and features[name] is not None and found != features[name]:
+                differ.append({"feature": name, "profile": features[name], "observed": found, "check": "probe"})
+    return {
+        "profile": {
+            "id": prof.id, "name": prof.name, "openai_path": prof.openai_path, "features": features,
+            "reasoning_fields": list(prof.reasoning_fields), "context_source": prof.context_source,
+        },
+        "disagreements": differ,
+    }
+
+
 def _has(server: Server, model: str) -> bool:
     return model in server.models or f"{model}:latest" in server.models
 
 
 def check_server(
-    server: Server, *, model: typing.Optional[str] = None, api_key: typing.Optional[str] = None
+    server: Server, *, model: typing.Optional[str] = None, api_key: typing.Optional[str] = None,
+    deep: bool = False,
 ) -> typing.Dict[str, typing.Any]:
     """Everything doctor says about one server, as plain data."""
     entry: typing.Dict[str, typing.Any] = {
@@ -133,6 +175,7 @@ def check_server(
         "capabilities": None,
         "can": [],
         "lacks": [],
+        "oragon_adds": [],
         "placement": [],
         "exposed_without_key": None,
         "warnings": [],
@@ -157,14 +200,17 @@ def check_server(
         entry["fixes"].append(_hint(server, "get_model", model))
 
     probe_model = model if model and _has(server, model) else None
+    caps: typing.Optional[Capabilities] = None
     if server.models:
         try:
-            caps = probe(server, probe_model, api_key=api_key)
+            caps = probe(server, probe_model, api_key=api_key, deep=deep)
             entry["capabilities"] = caps.to_dict()
             entry["can"] = _can(caps)
             entry["lacks"] = caps.lacks()
+            entry["oragon_adds"] = _oragon_adds(server, entry["lacks"])
         except Exception as exc:  # a report, never a failure
             log.debug("capability check failed: %s", exc)
+    entry.update(_profile_report(server, caps))
 
     placement = _PLACEMENT.get(server.runtime)
     if placement is not None:
@@ -216,6 +262,7 @@ def check(
     *,
     model: typing.Optional[str] = None,
     api_key: typing.Optional[str] = None,
+    deep: bool = False,
 ) -> typing.Dict[str, typing.Any]:
     """The servers section: every server found, or the one at `base_url`."""
     report: typing.Dict[str, typing.Any] = {
@@ -240,7 +287,7 @@ def check(
         except Exception as exc:
             log.debug("looking for servers failed: %s", exc)
             found = []
-    report["found"] = [check_server(server, model=model, api_key=api_key) for server in found]
+    report["found"] = [check_server(server, model=model, api_key=api_key, deep=deep) for server in found]
     if not found:
         report["problem"] = "no model server found on this machine"
         report["fixes"] = [
@@ -286,8 +333,11 @@ def lines(report: typing.Mapping[str, typing.Any]) -> typing.List[str]:
             out.append(f"           models: {_short(entry['models'])}")
         if entry["can"] or entry.get("capabilities"):
             out.append("           can: " + (", ".join(entry["can"]) or "plain chat") + _context(entry.get("capabilities")))
-        if entry["lacks"]:
-            out.append("           cannot: " + "; ".join(entry["lacks"]))
+        own_gaps = [item for item in entry["lacks"] if item not in _ENGINE_EXTRAS]
+        if own_gaps:
+            out.append("           cannot: " + "; ".join(own_gaps))
+        if entry.get("oragon_adds"):
+            out.append("           Oragon's engine adds: " + ", ".join(entry["oragon_adds"]))
         # Where models run is said once, in the hardware readout.
         out.extend(f"           WARNING: {warning}" for warning in entry["warnings"])
         out.extend(f"           fix: {fix}" for fix in entry["fixes"])

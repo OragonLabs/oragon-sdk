@@ -1,18 +1,40 @@
 """A stand-in model server for testing the SDK against other runtimes.
 
 It answers like one runtime (`flavor`: "ollama", "vllm", "lmstudio",
-"oragon" or "generic") on its identifying routes, and serves
+"oragon", "kokoro" or "generic") on its identifying routes, and serves
 `/v1/chat/completions` from a script: each test queues the replies it wants
 (a message, an error status, a stream of chunks) and reads back what the SDK
 sent. No model, no network beyond 127.0.0.1.
+
+`speech=True` adds `/v1/audio/speech`: it answers `SPEECH_SAMPLES` as raw
+PCM when asked for "pcm", as a WAV file (with the streamed form's unknown
+size, `speech_rate` per second) when asked for "wav", in pieces of odd sizes.
 """
 
 from __future__ import annotations
 
+import io
 import json
+import struct
 import threading
+import time
 import typing
+import wave
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+
+#: What the fake speaks: 16-bit mono samples.
+SPEECH_SAMPLES = struct.pack("<8h", 0, 1000, -1000, 32767, -32768, 5, -5, 0)
+
+
+def wav_bytes(samples: bytes, rate: int) -> bytes:
+    out = io.BytesIO()
+    with wave.open(out, "wb") as writer:
+        writer.setnchannels(1)
+        writer.setsampwidth(2)
+        writer.setframerate(rate)
+        writer.writeframes(samples)
+    return out.getvalue()
 
 
 class FakeServer:
@@ -23,6 +45,9 @@ class FakeServer:
         self.requests: typing.List[typing.Dict[str, typing.Any]] = []
         self.replies: typing.List[typing.Any] = []
         self.files: typing.List[typing.Dict[str, typing.Any]] = []
+        #: Seconds each chat reply waits before it is sent, for tests of
+        #: what a caller does while a request is in flight.
+        self.delay = 0.0
         self._lock = threading.Lock()
         handler = self._handler()
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -56,7 +81,7 @@ class FakeServer:
     # -- the server ------------------------------------------------------
 
     def _models_body(self) -> typing.Dict[str, typing.Any]:
-        owner = {"vllm": "vllm", "oragon": "oragon"}.get(self.flavor, "organization")
+        owner = {"vllm": "vllm", "oragon": "oragon", "kokoro": "kokoro"}.get(self.flavor, "organization")
         data = []
         for name in self.models:
             entry: typing.Dict[str, typing.Any] = {"id": name, "object": "model", "owned_by": owner}
@@ -92,6 +117,9 @@ class FakeServer:
                     return self._json(200, {"models": fake.extra.get("loaded", [])})
                 if flavor == "llamacpp" and path == "/props":
                     return self._json(200, {"default_generation_settings": {"n_ctx": fake.extra.get("n_ctx", 4096)}})
+                if flavor == "kokoro" and path == "/v1/audio/voices":
+                    return self._json(200, {"voices": [{"id": "af_heart", "name": "af_heart"}, "am_adam"],
+                                            "default_voice": "af_heart"})
                 if flavor == "vllm" and path == "/version":
                     return self._json(200, {"version": "0.11.0"})
                 if flavor == "lmstudio" and path.startswith("/api/v0/models"):
@@ -114,6 +142,29 @@ class FakeServer:
                     body = {}
                 with fake._lock:
                     fake.requests.append({"path": self.path, "body": body})
+                if self.path.endswith("/audio/speech"):
+                    if not fake.extra.get("speech"):
+                        return self._json(404, {"error": "not found"})
+                    with fake._lock:
+                        script = fake.replies.pop(0) if fake.replies else None
+                    if script is not None and "status" in script:
+                        return self._json(script["status"], script["body"], script["headers"])
+                    kind = body.get("response_format")
+                    if kind == "pcm":
+                        data = SPEECH_SAMPLES
+                    elif kind == "wav":
+                        data = bytearray(wav_bytes(SPEECH_SAMPLES, fake.extra.get("speech_rate", 24000)))
+                        data[4:8] = data[40:44] = b"\xff\xff\xff\xff"  # streamed: size unknown
+                        data = bytes(data)
+                    else:
+                        data = b"ID3-not-really-mp3"
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/octet-stream")
+                    self.end_headers()
+                    for at in range(0, len(data), 5):  # odd pieces: samples split across them
+                        self.wfile.write(data[at:at + 5])
+                        self.wfile.flush()
+                    return None
                 if self.path.endswith("/embeddings"):
                     texts = body.get("input") or []
                     data = [{"index": i, "embedding": [float(len(t)), 1.0, float(i)]} for i, t in enumerate(texts)]
@@ -124,6 +175,10 @@ class FakeServer:
                     docs = body.get("documents") or []
                     results = [{"index": i, "relevance_score": 1.0 / (i + 1)} for i in reversed(range(len(docs)))]
                     return self._json(200, {"results": results})
+                if fake.delay:
+                    time.sleep(fake.delay)
+                if fake.extra.get("strict_models") and body.get("model") not in fake.models:
+                    return self._json(404, {"error": {"message": f"model '{body.get('model')}' not found"}})
                 with fake._lock:
                     script = fake.replies.pop(0) if fake.replies else {"message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop", "usage": {"prompt_tokens": 5, "completion_tokens": 1}}
                 if "status" in script:

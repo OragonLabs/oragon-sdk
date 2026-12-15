@@ -1,0 +1,117 @@
+{
+  "description": "LM Studio reads max_tokens; small models often miss a schema, so the SDK asks once more with the errors.",
+  "server": {
+    "runtime": "lmstudio",
+    "routes": {
+      "GET /api/v0/models": {
+        "data": [
+          {
+            "id": "tiny-model",
+            "type": "llm"
+          }
+        ]
+      },
+      "GET /api/v0/models/tiny-model": {
+        "id": "tiny-model",
+        "type": "llm",
+        "max_context_length": 8192,
+        "capabilities": [
+          "tool_use"
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    },
+    "settings": {
+      "max_tokens": 64
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "max_tokens": 64,
+          "response_format.type": "json_schema"
+        },
+        "lacks": [
+          "max_completion_tokens"
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"amount\": 3}"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "contains": {
+          "messages.-1.content": "did not match"
+        }
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"total\": 3}"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "data": {
+      "total": 3
+    }
+  }
+}

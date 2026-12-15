@@ -1,7 +1,8 @@
 """Find model servers and tell which runtime each one is.
 
-`discover()` checks the usual local addresses of every known runtime at once
-and returns what answered. `resolve()` turns one address, or "auto", into a
+`discover()` checks the usual local addresses of every known runtime at once,
+plus the addresses runtimes report themselves (`OLLAMA_HOST`, Foundry
+Local's `foundry service status`), and returns what answered. `resolve()` turns one address, or "auto", into a
 `Server`: which runtime it is, its OpenAI-compatible base URL and the models
 it lists.
 
@@ -24,6 +25,7 @@ import httpx
 from .._logging import logger as _root_logger
 from ..local.errors import ServerNotRunningError
 from ._profiles import Profile, profile, profiles
+from ._reported import claimed_ports, env_roots, reported_roots
 
 log = _root_logger.getChild("runtimes")
 
@@ -50,7 +52,8 @@ class Server:
 
     @property
     def profile(self) -> Profile:
-        return profile(self.runtime)
+        """The runtime's profile, as it holds for this server's version."""
+        return profile(self.runtime).for_version(self.version)
 
     @property
     def local(self) -> bool:
@@ -63,15 +66,25 @@ def _in_container() -> bool:
     return os.path.exists("/.dockerenv") or os.path.exists("/run/.containerenv")
 
 
-def _headers(api_key: typing.Optional[str]) -> typing.Dict[str, str]:
+#: The Messages API version the SDK's translation is written against.
+ANTHROPIC_VERSION = "2023-06-01"
+
+
+def _headers(api_key: typing.Optional[str], api_style: str = "openai") -> typing.Dict[str, str]:
+    """The headers that carry `api_key` in the server's own way."""
+    if api_style == "anthropic":
+        headers = {"anthropic-version": ANTHROPIC_VERSION}
+        if api_key:
+            headers["x-api-key"] = api_key
+        return headers
     return {"Authorization": f"Bearer {api_key}"} if api_key else {}
 
 
 def _get_json(
-    client: httpx.Client, url: str, api_key: typing.Optional[str] = None
+    client: httpx.Client, url: str, api_key: typing.Optional[str] = None, api_style: str = "openai"
 ) -> typing.Tuple[typing.Optional[int], typing.Any]:
     try:
-        reply = client.get(url, headers=_headers(api_key))
+        reply = client.get(url, headers=_headers(api_key, api_style))
     except httpx.HTTPError:
         return None, None
     try:
@@ -113,8 +126,8 @@ def _identify(
     # then every other fingerprinted runtime: a server is often moved to a
     # port that is not its own.
     ordered = sorted(
-        (p for p in known.values() if p.fingerprint and (not p.port_only or port in p.ports)),
-        key=lambda p: (port not in p.ports, -len(p.fingerprint), p.id != "oragon"),
+        (p for p in known.values() if p.fingerprint and (not p.port_only or port in claimed_ports(p))),
+        key=lambda p: (port not in claimed_ports(p), -len(p.fingerprint), p.id != "oragon"),
     )
     for candidate in ordered:
         if all(_rule_matches(client, root, rule, api_key) for rule in candidate.fingerprint):
@@ -125,8 +138,10 @@ def _identify(
     return None
 
 
-def _models(client: httpx.Client, base_url: str, api_key: typing.Optional[str]) -> typing.Tuple[str, ...]:
-    status, body = _get_json(client, base_url.rstrip("/") + "/models", api_key)
+def _models(
+    client: httpx.Client, base_url: str, api_key: typing.Optional[str], api_style: str = "openai"
+) -> typing.Tuple[str, ...]:
+    status, body = _get_json(client, base_url.rstrip("/") + "/models", api_key, api_style)
     if status is None or status >= 400 or not isinstance(body, dict):
         return ()
     data = body.get("data")
@@ -181,7 +196,7 @@ def identify(
             # and, on some, an authentication error for nothing.
             base = root + (path or known.openai_path)
             with _client(timeout) as client:
-                return Server(known.id, known.name, base, root, _models(client, base, api_key))
+                return Server(known.id, known.name, base, root, _models(client, base, api_key, known.api_style))
     with _client(timeout) as client:
         found = _identify(client, root, port, api_key)
         if found is None:
@@ -223,20 +238,51 @@ def discover(timeout: float = _READ_TIMEOUT) -> typing.List[Server]:
         except ServerNotRunningError:
             return None
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(candidates))) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, len(candidates)) + 1) as pool:
+        # Reported addresses can take a command's start-up time (Foundry
+        # Local); read them beside the port checks, not after.
+        reported = pool.submit(reported_roots)
         found = [s for s in pool.map(check, candidates) if s is not None]
+        found += _check_reported(reported.result(), found, timeout)
     return sorted(found, key=lambda s: not s.models)
+
+
+def _check_reported(
+    roots: typing.Sequence[typing.Tuple[str, str]], found: typing.Sequence[Server], timeout: float
+) -> typing.List[Server]:
+    """The servers at reported addresses that the port checks did not find."""
+    seen = {_same_place(s.root) for s in found}
+    more = []
+    for root, _runtime in roots:
+        if _same_place(root) in seen:
+            continue
+        seen.add(_same_place(root))
+        parts = urllib.parse.urlsplit(root)
+        if parts.scheme == "http" and parts.hostname and parts.port and not _port_open(parts.hostname, parts.port):
+            continue
+        try:
+            more.append(identify(root, timeout=timeout))
+        except ServerNotRunningError:
+            continue
+    return more
+
+
+def _same_place(root: str) -> str:
+    # localhost and 127.0.0.1 are one server.
+    return root.replace("://localhost", "://127.0.0.1").rstrip("/")
 
 
 def resolve(base_url: str, api_key: typing.Optional[str] = None) -> Server:
     """A `Server` for `base_url`; "auto" picks the first local one with a model."""
     if base_url != "auto":
         return identify(base_url, api_key)
-    found = discover()
+    # A server that only speaks (no chat) is picked last, so one running
+    # beside a chat server never takes its place.
+    found = sorted(discover(), key=lambda s: (not s.models, s.profile.supports("chat") is False))
     if found and found[0].models:
         log.info("using %s at %s", found[0].name, found[0].base_url)
         return found[0]
-    checked = ", ".join(f"{h}:{p}" for h, p in _candidates())
+    checked = ", ".join([f"{h}:{p}" for h, p in _candidates()] + [root for root, _ in env_roots()])
     if found:
         raise ServerNotRunningError(
             body=f"{found[0].name} is running at {found[0].base_url} but lists no model; "

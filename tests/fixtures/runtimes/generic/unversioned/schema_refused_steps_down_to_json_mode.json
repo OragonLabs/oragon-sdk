@@ -1,0 +1,78 @@
+{
+  "description": "A server that refuses json_schema with a 400 is asked again with json_object.",
+  "server": {
+    "runtime": "generic",
+    "routes": {}
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "response_format.type": "json_schema"
+        }
+      },
+      "reply": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "response_format type json_schema is not supported"
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "has": {
+          "response_format.type": "json_object"
+        }
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"total\": 5}"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "data": {
+      "total": 5
+    }
+  }
+}

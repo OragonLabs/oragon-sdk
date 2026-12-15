@@ -53,3 +53,24 @@ Open a pull request with the profile and a line in the table in
 [any-server.md](any-server.md). Tests run against a stand-in server
 (`tests/fake_openai_server.py`); add your runtime's quirk there if it needs
 one.
+
+## More profile fields
+
+| Field | Meaning |
+|---|---|
+| `versions` | A list of `{"from", "until", "features", "reasoning_fields", "notes"}` applied on top of the profile when the server reports a version in range |
+| `address_env` | An environment variable holding the runtime's address, such as `OLLAMA_HOST` |
+| `api_style` | `"openai"` (default) or `"anthropic"` |
+| `speech_format` | `"pcm"` where the runtime sends raw 24 kHz audio, else `"wav"` |
+
+## Test a profile
+
+```sh
+python -m oragon doctor --base-url http://localhost:11434/v1 --report report.json --deep
+```
+
+Eight standard checks run (models, chat, streaming, JSON schema, tools,
+reasoning, context size, unknown model). Aim for every check PASS or SKIP. Attach
+`report.json` to your pull request: it holds no key, prompt or answer, and
+nothing is sent anywhere. Recorded exchanges live in `tests/fixtures/runtimes/`
+and are replayed by `tests/test_runtime_fixtures.py`.

@@ -19,8 +19,11 @@ import typing
 from pathlib import Path
 
 from ._logging import emit
+from ._logging import logger as _root_logger
 from ._version import PROTOCOL_VERSION, __version__, _installed_version
 from .config import config
+
+log = _root_logger.getChild("doctor")
 
 
 def _ram_bytes() -> typing.Tuple[typing.Optional[int], typing.Optional[int]]:
@@ -599,12 +602,14 @@ def collect(
     base_url: typing.Optional[str] = None,
     model: typing.Optional[str] = None,
     api_key: typing.Optional[str] = None,
+    deep: bool = False,
 ) -> typing.Dict[str, typing.Any]:
     """Every diagnostic as one JSON-serialisable dict.
 
     `base_url` checks the model server at that address instead of looking
     for servers on this machine; `model` also checks the servers have it;
-    `api_key` is sent to that server only.
+    `api_key` is sent to that server only; `deep` adds one-token test
+    requests to what each server is asked.
     """
     from . import _doctor_servers
 
@@ -612,7 +617,7 @@ def collect(
     models = _models(hash_files)
     capacity = _capacity(models, available)
     nvidia = _nvidia()
-    servers = _doctor_servers.check(base_url, model=model, api_key=api_key)
+    servers = _doctor_servers.check(base_url, model=model, api_key=api_key, **({"deep": True} if deep else {}))
     return {
         "sdk_version": _installed_version() or __version__,
         "protocol_version": PROTOCOL_VERSION,
@@ -646,6 +651,15 @@ def add_arguments(parser: typing.Any) -> None:
         "--model", metavar="NAME", default=None,
         help="also check that the servers have this model",
     )
+    parser.add_argument(
+        "--report", metavar="FILE", default=None,
+        help="also write a JSON report about each server to FILE, to attach to an issue "
+        "(runtime, version, profile, what probing found; nothing is sent anywhere)",
+    )
+    parser.add_argument(
+        "--deep", action="store_true",
+        help="send each server a few one-token test requests, and with --report run the contract checks",
+    )
 
 
 def run_from_args(args: typing.Any) -> int:
@@ -655,7 +669,27 @@ def run_from_args(args: typing.Any) -> int:
         hash_files=getattr(args, "hash", False),
         base_url=getattr(args, "base_url", None),
         model=getattr(args, "model", None),
+        report_path=getattr(args, "report", None),
+        deep=bool(getattr(args, "deep", False)),
     )
+
+
+def _write_report(
+    path: str, report: typing.Mapping[str, typing.Any], *, deep: bool,
+    model: typing.Optional[str], api_key: typing.Optional[str],
+) -> None:
+    """`--report FILE`: the servers part, for an issue. Logged, not emitted,
+    so `--json` output on stdout stays one document."""
+    from . import _doctor_report
+
+    data = _doctor_report.build(report["servers"], sdk_version=report["sdk_version"], deep=deep,
+                                model=model, api_key=api_key)
+    try:
+        where = _doctor_report.write(path, data)
+    except OSError as exc:
+        log.warning("could not write the report to %s: %s", path, exc)
+        return
+    log.info("wrote the server report to %s; nothing was sent anywhere", where)
 
 
 def _emit_hardware(hardware: typing.Mapping[str, typing.Any]) -> None:
@@ -678,13 +712,17 @@ def run(
     base_url: typing.Optional[str] = None,
     model: typing.Optional[str] = None,
     api_key: typing.Optional[str] = None,
+    report_path: typing.Optional[str] = None,
+    deep: bool = False,
 ) -> int:
     from . import _doctor_servers
 
     # The server options only when given, so a caller (or a test) built
     # around the older `collect(hash_files=...)` keeps working.
-    extra = {k: v for k, v in (("base_url", base_url), ("model", model), ("api_key", api_key)) if v}
+    extra = {k: v for k, v in (("base_url", base_url), ("model", model), ("api_key", api_key), ("deep", deep)) if v}
     report = collect(hash_files=hash_files, **extra)
+    if report_path:
+        _write_report(report_path, report, deep=deep, model=model, api_key=api_key)
     # With an address given, the answer is about that server.
     server_failed = bool(base_url) and not report["servers"]["found"]
     if as_json:

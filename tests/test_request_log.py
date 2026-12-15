@@ -31,8 +31,8 @@ def test_a_named_file_gets_one_line_per_request_without_content(tmp_path, monkey
     lines = [json.loads(line) for line in log.read_text().splitlines()]
     assert [line["id"] for line in lines] == ["a", "b"]
     assert lines[1]["error_code"] == "overloaded"
-    assert set(lines[0]) == {"ts", "id", "engine", "model", "prompt_tokens", "completion_tokens",
-                             "ttft_ms", "total_ms", "finish", "error_code"}
+    assert set(lines[0]) == {"ts", "id", "engine", "runtime", "server", "model", "runtime_version",
+                             "prompt_tokens", "completion_tokens", "ttft_ms", "total_ms", "finish", "error_code"}
 
 
 def test_the_log_is_bounded(tmp_path, monkeypatch):

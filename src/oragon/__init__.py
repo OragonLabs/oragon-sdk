@@ -22,6 +22,7 @@ exposes its plumbing cannot be changed without breaking somebody.
 from ._core.api_error import ApiError
 from ._licensing import device_fingerprint
 from ._logging import enable_debug, disable_debug
+from ._observability import set_request_filter
 from ._version import __version__, PROTOCOL_VERSION
 from .client import Oragon, AsyncOragon
 from .local.errors import (
@@ -49,6 +50,7 @@ from .local.errors import (
     TrialOfflineError,
     TrialRefusedError,
     SpeechUnavailableError,
+    SpeechOutUnavailableError,
     TidyUnavailableError,
     ModelNotFoundError,
     EngineNotFoundError,
@@ -60,7 +62,7 @@ from .schema.decision import Decision
 from .schema.message import MessageRequest
 from .local.audio import CancelToken
 from .mcp import MCPServer
-from .schema.speech import LiveEvent, Segment, SpeechUpdate, TranscribeProgress, Transcript
+from .schema.speech import LiveEvent, Segment, Speech, SpeechUpdate, TranscribeProgress, Transcript
 from .schema.toolcall import ToolCall, ToolCallFunction
 from .types.engines import Engine, Engines
 from .types.local_models import (
@@ -83,6 +85,9 @@ __all__ = [
     # Seeing what the SDK is doing, when it misbehaves.
     "enable_debug",
     "disable_debug",
+    # Your own drop-or-mask hook over request events (the JSONL request log
+    # and the `oragon.requests` logger).
+    "set_request_filter",
     # This machine's id, as Oragon names it: what an application's backend
     # binds a device token to.
     "device_fingerprint",
@@ -117,6 +122,7 @@ __all__ = [
     "Transcript",
     "Segment",
     "LiveEvent",
+    "Speech",
     # Failures worth catching. `ApiError` is the base of all of them, so
     # `except ApiError` still catches everything this SDK raises.
     "ApiError",
@@ -136,6 +142,7 @@ __all__ = [
     "EngineNotFoundError",
     "SpeechUnavailableError",
     "TidyUnavailableError",
+    "SpeechOutUnavailableError",
     "SpeechAllowanceError",
     "CheckinRequiredError",
     "SignupRequiredError",

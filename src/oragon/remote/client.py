@@ -33,7 +33,7 @@ from ..local.tools import StreamThinkFilter, StreamToolParser
 from ..runtimes import Capabilities, probe
 from ..schema.chatresponse import ChatCompletionResponse
 from ..types.settings import Settings
-from . import _schema, _wire
+from . import _anthropic, _json_strategy, _schema, _wire
 from ._transport import Transport
 
 log = _root_logger.getChild("remote")
@@ -57,7 +57,7 @@ class RemoteChatClient:
     def __init__(self, transport: Transport, model: typing.Optional[str] = None):
         self._transport = transport
         self._default_model = model
-        self._caps: typing.Dict[typing.Optional[str], Capabilities] = {}
+        self._caps: typing.Dict[typing.Tuple[str, typing.Optional[str]], Capabilities] = {}
         # The JSON mode that worked last, so a server that refused a schema is
         # not asked again on every call.
         self._json_mode: typing.Optional[str] = None
@@ -72,9 +72,13 @@ class RemoteChatClient:
     def capabilities(self, model: typing.Optional[str] = None, *, deep: bool = False) -> Capabilities:
         """What the server can do with `model` (the client's model by default)."""
         name = self._model(model)
-        if name not in self._caps or deep:
-            self._caps[name] = probe(self._transport.server, name, api_key=self._transport._api_key, deep=deep)
-        return self._caps[name]
+        server = self._transport.server
+        # Per server as well as per model: a client with fallback servers
+        # may be on another one by the next call.
+        key = (server.base_url, name)
+        if key not in self._caps or deep:
+            self._caps[key] = probe(server, name, api_key=self._transport._api_key, deep=deep)
+        return self._caps[key]
 
     def _model(self, model: typing.Optional[str]) -> str:
         name = model or self._default_model
@@ -179,7 +183,7 @@ class RemoteChatClient:
             )
 
         wire = _wire.to_openai_messages(messages, context=context, directive=directive)
-        payload = self._payload(name, wire, settings, directive, caps)
+        payload = self._payload(name, wire, settings, directive, caps, tool_channel=not stream and not active_tools)
         if passthrough_format is not None:
             payload["response_format"] = passthrough_format
         forced: typing.Optional[str] = None
@@ -201,7 +205,7 @@ class RemoteChatClient:
 
         started = time.monotonic()
         try:
-            body = self._complete(payload, name, directive)
+            body = self._send(payload, name, directive)
             response, raw_text = self._read(body, name, active_tools, started)
             calls = response.choices[0].message.tool_calls if response.choices else None
             if active_tools and not calls and raw_text and "<tool_call>" in raw_text:
@@ -230,6 +234,7 @@ class RemoteChatClient:
         settings: typing.Any,
         directive: typing.Optional[typing.Dict[str, typing.Any]],
         caps: Capabilities,
+        tool_channel: bool = False,
     ) -> typing.Dict[str, typing.Any]:
         prof = self.server.profile
         values = _settings_payload(settings)
@@ -251,19 +256,10 @@ class RemoteChatClient:
         if (structured or values.get("thinking") is False) and prof.disable_thinking:
             payload.update(prof.disable_thinking)
         if isinstance(directive, dict) and directive.get("kind") == "json":
+            # The best way this server takes a document; see _json_strategy.
             schema = directive.get("schema")
-            mode = self._json_mode or (
-                "json_schema" if schema and caps.json_schema is not False
-                else "json_object" if caps.json_object is not False
-                else "prompt"
-            )
-            if mode == "json_schema" and schema:
-                payload["response_format"] = {
-                    "type": "json_schema",
-                    "json_schema": {"name": "response", "schema": schema},
-                }
-            elif mode in ("json_schema", "json_object") and caps.json_object is not False:
-                payload["response_format"] = {"type": "json_object"}
+            mode = _json_strategy.choose(schema, caps, self._json_mode, tool_channel)
+            _json_strategy.apply(payload, mode, schema, caps)
         return payload
 
     def _guard_length(
@@ -314,22 +310,37 @@ class RemoteChatClient:
 
     def _complete(self, payload: typing.Dict[str, typing.Any], model: str, directive: typing.Any) -> typing.Any:
         try:
-            return self._transport.post_json("/chat/completions", payload, model)
+            return self._post_chat(payload, model)
         except FeatureUnsupportedError:
-            # A server that refused the JSON mode: step down once, keep the
-            # step for later calls, and rely on the check afterwards.
-            fmt = payload.get("response_format")
-            if not (isinstance(directive, dict) and directive.get("kind") == "json" and isinstance(fmt, dict)):
+            # A server that refused the way a document was asked for: step
+            # down once, keep the step for later calls, and rely on the check
+            # afterwards.
+            if not (isinstance(directive, dict) and directive.get("kind") == "json"):
                 raise
-            lower = dict(payload)
-            if fmt.get("type") == "json_schema":
-                lower["response_format"] = {"type": "json_object"}
-                self._json_mode = "json_object"
-            else:
-                lower.pop("response_format")
-                self._json_mode = "prompt"
-            log.debug("%s refused %s; using %s", self.server.name, fmt.get("type"), self._json_mode)
-            return self._complete(lower, model, directive)
+            lower, mode = _json_strategy.step_down(payload, self.capabilities(model))
+            if lower is None:
+                raise
+            log.debug("%s refused %s; using %s", self.server.name, _json_strategy.mode_of(payload), mode)
+            self._json_mode = mode
+            return self._send(lower, model, directive)
+
+    def _send(self, payload: typing.Dict[str, typing.Any], model: str, directive: typing.Any) -> typing.Any:
+        """`_complete`, with the reply read the way the request asked for it."""
+        body = self._complete(payload, model, directive)
+        return _json_strategy.read_reply(body, payload, self.server.profile)
+
+    def _post_chat(self, payload: typing.Dict[str, typing.Any], model: str) -> typing.Any:
+        """One chat request in the OpenAI shape, whatever API the server
+        speaks; the reply comes back in the OpenAI shape too."""
+        if self.server.profile.api_style == "anthropic":
+            return _anthropic.complete(self._transport, payload, model)
+        return self._transport.post_json("/chat/completions", payload, model)
+
+    def _chat_events(self, payload: typing.Dict[str, typing.Any], model: str) -> typing.Iterator[typing.Dict[str, typing.Any]]:
+        """`_post_chat` for a streamed request: OpenAI-shaped chunks."""
+        if self.server.profile.api_style == "anthropic":
+            return _anthropic.stream(self._transport, payload, model)
+        return self._transport.stream_events("/chat/completions", payload, model)
 
     def _read(
         self,
@@ -367,7 +378,7 @@ class RemoteChatClient:
             [*payload["messages"], {"role": "assistant", "content": previous or ""}, {"role": "user", "directive": follow_up}]
         )
         try:
-            response, _ = self._read(self._complete(again, model, directive), model, tools, started)
+            response, _ = self._read(self._send(again, model, directive), model, tools, started)
         except LocalEngineError as exc:
             log.debug("corrective round failed: %s", exc)
             return None
@@ -429,7 +440,7 @@ class RemoteChatClient:
             return text
 
         try:
-            for event in self._transport.stream_events("/chat/completions", payload, model):
+            for event in self._chat_events(payload, model):
                 last = event
                 if isinstance(event.get("usage"), dict):
                     usage = event["usage"]
@@ -559,11 +570,14 @@ class RemoteChatClient:
     ) -> None:
         usage = response.usage if response is not None else None
         try:
+            server = self._transport.server
             _observability.record_request(
                 # A record of our own: servers reuse response ids, and a reused
                 # id would overwrite an earlier record.
                 request_id=f"remote-{uuid.uuid4().hex}",
-                engine=f"remote:{self._transport.server.runtime}",
+                engine=f"remote:{server.runtime}",
+                server=server.base_url,
+                runtime_version=server.version,
                 model=model,
                 prompt_tokens=usage.get("prompt_tokens") if usage else None,
                 completion_tokens=usage.get("completion_tokens") if usage else None,
