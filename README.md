@@ -224,6 +224,13 @@ tier that carries usage counts (never content), and a daily look, in the
 background, for Oragon's messages and newer speech model releases. The full
 list is in [docs/your-data.md](docs/your-data.md).
 
+## Built on
+
+Oragon runs models with [llama.cpp](https://github.com/ggml-org/llama.cpp)
+and, on NVIDIA GPU servers, [vLLM](https://github.com/vllm-project/vllm). The
+scheduler, queue, shared-prompt cache, enforced output, licensing and sealed
+models are ours. See [docs/built-on.md](docs/built-on.md).
+
 ## Licences
 
 - **This repository** (docs, examples, benchmarks, deploy files) is under

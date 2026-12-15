@@ -115,14 +115,16 @@ Speech to text uses `oragon-speech-english-v2`, downloaded on first use. See
 
 ## On an NVIDIA GPU server
 
-`pip install "oragon[gpu]"` adds a GPU model server for NVIDIA cards, which
-serves Hugging Face models in their original format:
+`pip install "oragon[gpu]"` adds a GPU model server for NVIDIA cards
+([vLLM](https://github.com/vllm-project/vllm), Apache 2.0, used as it ships),
+which serves Hugging Face models in their original format:
 
 ```sh
 oragon serve Qwen/Qwen2.5-1.5B-Instruct --gpu auto --expose
 ```
 
-See [deploy.md](deploy.md) for GPU sizing and profiles.
+See [deploy.md](deploy.md) for GPU sizing and profiles, and
+[built-on.md](built-on.md) for what runs underneath.
 
 A runnable version of this page is in
 [examples/10-any-model](../examples/10-any-model/).
