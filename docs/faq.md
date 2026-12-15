@@ -20,6 +20,12 @@ users at once, in production: batching, shared prompts, a bounded queue,
 validated output, cited answers and typed errors. For a single request on a
 Mac GPU, Ollama is faster today. See [the benchmarks](../benchmarks/).
 
+**Is this just llama.cpp?**
+No, but it is built on it, and on vLLM for NVIDIA GPU servers. They run the
+model. Oragon adds the scheduler, a bounded queue, a shared-prompt cache,
+enforced output, licensing and sealed models, behind one API. See
+[built-on.md](built-on.md).
+
 **Does it need a GPU?**
 No. It uses one automatically when there is one, and CPU is a first-class path.
 
