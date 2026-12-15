@@ -111,3 +111,5 @@ Inside a container, `localhost` is the container: use `host.docker.internal`.
 
 A server not on this list works too; its features are checked when first
 used. To teach the SDK about a runtime, see [runtimes.md](runtimes.md).
+
+Common problems, step by step: [fixes/](fixes/).

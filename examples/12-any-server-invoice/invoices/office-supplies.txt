@@ -1,0 +1,8 @@
+INVOICE 2026-0412            Bright Office Supplies Ltd
+Date: 3 November 2026        Customer: Lagoon Clinic
+
+2 x Ergonomic chair            @ 180.00   = 360.00
+5 x Printer paper (box)        @  12.50   =  62.50
+1 x Desk lamp                  @  45.00   =  45.00
+
+Total due: 467.50 USD

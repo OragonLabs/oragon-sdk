@@ -1,0 +1,64 @@
+name: verify-published
+
+# Checks that the newest `oragon` wheel on PyPI is exactly what its tag in
+# this repository builds: every file in the package byte for byte, plus its
+# name, version, dependencies and entry points. Runs daily, after each
+# release, and by hand (optionally for one version). It only reads: nothing
+# here can publish, tag or change anything.
+#
+# The build is the release workflow's own (`python -m build --wheel` with
+# hatchling), whose file contents do not depend on the machine or the time.
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to check (default: the newest on PyPI)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-published
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Download the wheel from PyPI
+        id: pypi
+        env:
+          # After a release, its tag names the version; PyPI may take a few
+          # minutes to list it.
+          WANTED: ${{ github.event.inputs.version || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch) || '' }}
+        run: |
+          WANTED="${WANTED#v}"
+          WAIT=0
+          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then WAIT=600; fi
+          python .github/scripts/verify_published.py resolve --version "$WANTED" --wait "$WAIT" --out published | tee -a "$GITHUB_OUTPUT"
+      - name: Check out the tag it was released from
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: v${{ steps.pypi.outputs.version }}
+          path: tagged
+          persist-credentials: false
+      - name: Build the wheel from the tag
+        run: |
+          pip install build
+          python -m build --wheel --outdir rebuilt tagged
+      - name: Compare
+        run: python .github/scripts/verify_published.py compare published/*.whl rebuilt/*.whl
