@@ -1,0 +1,44 @@
+name: js
+
+on:
+  push:
+    paths:
+      - "js/**"
+      - "src/oragon/runtimes/profiles/**"
+      - ".github/workflows/js.yml"
+  pull_request:
+    paths:
+      - "js/**"
+      - "src/oragon/runtimes/profiles/**"
+      - ".github/workflows/js.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: js-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18", "20", "22", "24"]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci
+      - name: The vendored profiles match the Python SDK's
+        run: |
+          if [ -d ../src/oragon/runtimes/profiles ]; then
+            npm run sync-profiles
+            git diff --exit-code -- profiles src/profiles.generated.ts
+          fi
+      - run: npm test
