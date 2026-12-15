@@ -1,0 +1,34 @@
+{
+  "id": "docker-model-runner",
+  "name": "Docker Model Runner",
+  "ports": [
+    12434
+  ],
+  "openai_path": "/engines/v1",
+  "fingerprint": [
+    {
+      "path": "/engines/v1/models",
+      "has_key": "data"
+    }
+  ],
+  "features": {
+    "json_schema": null,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": null,
+    "embeddings": true,
+    "rerank": null,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning_content",
+    "reasoning"
+  ],
+  "context_source": "none",
+  "hints": {
+    "get_model": "docker model pull {model}"
+  }
+}

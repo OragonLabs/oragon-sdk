@@ -26,6 +26,10 @@ class LocalEngineError(ApiError):
     #: instead of maintaining its own list of exception types.
     retryable: typing.ClassVar[bool] = False
 
+    #: Seconds to wait before retrying, when the server said (a 429 or 503
+    #: with `Retry-After`); None when it did not.
+    retry_after: typing.Optional[float] = None
+
     def __init__(self, body: typing.Any = None, code: typing.Optional[str] = None):
         self.error_code = code or type(self).code
         # What a person reads is Oragon's current wording for the code
@@ -398,6 +402,74 @@ class TrialRefusedError(TrialError):
     retryable = True
 
 
+class ServerNotRunningError(LocalEngineError):
+    """Nothing answered at the server's address.
+
+    The server is not running, is on another port, or (inside a container)
+    `localhost` is the container rather than the machine: use
+    `host.docker.internal` there. `python -m oragon doctor` checks every
+    usual address. Safe to retry once the server is up.
+    """
+
+    code = "not_running"
+    retryable = True
+
+
+class FeatureUnsupportedError(LocalEngineError):
+    """The server cannot do what this request asks, and no fallback applies.
+
+    Raised before anything is sent where the SDK already knows (from
+    `client.capabilities`), so no tokens are spent finding out. Retrying the
+    same request will not help; change the request or the server.
+    """
+
+    code = "unsupported"
+
+
+class ServerError(LocalEngineError):
+    """The server failed while handling the request.
+
+    `retryable` is True for a 5xx answer, where the same request may succeed
+    next time, and False for anything the server says was wrong with it.
+    """
+
+    code = "server_error"
+
+
+class TruncatedError(LocalEngineError):
+    """The answer stopped at its token limit before it was complete.
+
+    Raised where a partial answer is worse than none: structured output that
+    could not be finished. Raise `max_tokens` and ask again. Free-form chat
+    is returned with `finish_reason="length"` instead.
+    """
+
+    code = "truncated"
+
+
+class MCPError(LocalEngineError):
+    """An MCP server could not be started, reached or understood.
+
+    The message names the server and what went wrong: a command that is not
+    installed, an address nothing answers at, a request it did not answer in
+    time, or a reply that does not follow the protocol. A server's tool that
+    ran and reported a failure is `MCPToolError` instead.
+    """
+
+    code = "mcp_failed"
+
+
+class MCPToolError(MCPError):
+    """A tool of an MCP server ran and reported a failure.
+
+    The message is what the tool said. Inside `client.chat.act` this is not
+    raised to you: the model receives it as the tool's result, so it can
+    retry with other arguments or explain.
+    """
+
+    code = "mcp_tool_error"
+
+
 _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
     cls.code: cls
     for cls in (
@@ -429,6 +501,12 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
         TrialAllowanceError,
         TrialOfflineError,
         TrialRefusedError,
+        ServerNotRunningError,
+        FeatureUnsupportedError,
+        ServerError,
+        TruncatedError,
+        MCPError,
+        MCPToolError,
     )
     if cls.code is not None
 }
@@ -479,5 +557,11 @@ __all__ = [
     "SpeechError",
     "LiveSessionEndedError",
     "TranscriptionCancelledError",
+    "ServerNotRunningError",
+    "FeatureUnsupportedError",
+    "ServerError",
+    "TruncatedError",
+    "MCPError",
+    "MCPToolError",
     "error_for",
 ]

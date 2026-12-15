@@ -129,8 +129,13 @@ def _close_enough(retriever: typing.Any, question: str) -> bool:
 
     True when the retriever cannot rank by meaning: there is then no distance
     to judge, and refusing on word overlap alone would turn every question
-    phrased differently into "not covered".
+    phrased differently into "not covered". Also True when the retriever says
+    it has no measured floor (`meaning_floor = None`): a cosine from an
+    embedding model nobody measured cannot be read against this one's.
     """
+    floor = getattr(retriever, "meaning_floor", _MEANING_FLOOR)
+    if floor is None:
+        return True
     try:
         hits = retriever.search(question, k=1, mode="semantic")
     except Exception:  # noqa: BLE001 - no embeddings, or a retriever without modes
@@ -140,7 +145,7 @@ def _close_enough(retriever: typing.Any, question: str) -> bool:
     score = getattr(hits[0], "score", None)
     if not isinstance(score, (int, float)):
         return True
-    return float(score) >= _MEANING_FLOOR
+    return float(score) >= float(floor)
 
 
 class DocumentQA:
@@ -148,11 +153,12 @@ class DocumentQA:
 
     Arguments, all set once and reusable across every `ask`:
 
-    - `client`: an `Oragon` instance, any engine.
-    - `model`: passed through to `generate`.
+    - `client`: an `Oragon` instance, any engine, or one built with
+      `base_url=` for any server that speaks the OpenAI API.
+    - `model`: passed through to `generate`; None uses the client's model.
     - `retriever`: anything with `search(query, k)`: `EngineRetriever`
-      (index in the engine), `BM25Store` (pure Python), or a
-      vector-database adapter.
+      (index in the engine), `MemoryRetriever` (in this process, any
+      server), `BM25Store` (pure Python), or a vector-database adapter.
     - `system`: your own system prompt, if you want one. It travels as the
       conversation's system turn; the grounding instruction is appended to
       it, so persona and honesty contract compose instead of competing.
@@ -175,7 +181,7 @@ class DocumentQA:
         self,
         client: typing.Any,
         *,
-        model: typing.Any,
+        model: typing.Any = None,
         retriever: Retriever,
         system: typing.Optional[str] = None,
         k: int = 4,

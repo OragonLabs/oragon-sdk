@@ -50,6 +50,24 @@ and more than four on a paid plan. When more arrive than can run, they wait
 in a queue instead of failing.
 [How that works](#many-requests-at-once).
 
+## Already running Ollama, vLLM or LM Studio?
+
+Point Oragon at it. Nothing is downloaded and nothing is sent to Oragon.
+
+```python
+client = Oragon(base_url="auto")   # finds the server running on this machine
+client = Oragon(base_url="http://localhost:11434/v1", model="qwen2.5:1.5b")
+```
+
+You get the same calls on any server that speaks the OpenAI API: checked
+JSON, label decisions, tools and MCP servers, document answers with
+citations, one set of typed errors, and a warning instead of a silently cut
+prompt. `oragon doctor` lists every server on the machine and what each one
+can do, and `oragon bench` and `oragon eval` test any of them.
+`client.capabilities` says what that server cannot guarantee that Oragon's
+engine does: output enforced while the model writes, many requests at once,
+and live speech.
+
 ## Why Oragon
 
 - **It tells you when it doesn't know.** You get valid data or a clear error,
@@ -161,7 +179,7 @@ fills, while running requests finish, so there is no out-of-memory crash to
 recover from. A request whose prompt and answer would not fit the cache waits
 for room instead of being started and pushed out halfway.
 
-You can change all of it. On the free tier, `slots` goes up to 4: asking
+You can change all of it. On the free tier, `lanes` goes up to 4: asking
 for more runs with 4 and says so. It is not an error, and nothing else
 changes. A paid plan raises the limit.
 
@@ -169,7 +187,7 @@ changes. A paid plan raises the limit.
 client = Oragon(
     engine=Engine.EMBEDDED,
     model=LocalModel.QWEN2_5_1_5B,
-    slots=4,             # lanes: 1-4 free; more than 4 needs a paid plan
+    lanes=4,             # up to 4 lanes free; more than 4 needs a paid plan
     max_queue=512,       # how many may wait for a lane
     max_queue_wait=10,   # seconds a caller will wait; 0 = always wait, never turn away
 )
@@ -413,8 +431,8 @@ from oragon import Oragon, Engine, user
 # Any GGUF model on Hugging Face. Downloaded the first time, checked, then reused.
 client = Oragon(engine=Engine.EMBEDDED, model="bartowski/Llama-3.2-1B-Instruct-GGUF")
 
-# Pick the quantization after a colon (q4_k_m is the default).
-client = Oragon(engine=Engine.EMBEDDED, model="bartowski/Llama-3.2-1B-Instruct-GGUF:q8_0")
+# Pick a size after a colon: compact (the default), balanced or accurate.
+client = Oragon(engine=Engine.EMBEDDED, model="bartowski/Llama-3.2-1B-Instruct-GGUF:accurate")
 
 # A model file you already have.
 client = Oragon(engine=Engine.EMBEDDED, model="./models/my-model.gguf")
@@ -448,7 +466,7 @@ oragon serve my-finetune           # the same model behind the OpenAI-compatible
 
 It is converted and optimized for you, and your original file is never
 changed. Full-precision weights are made smaller for serving; pass
-`--quant q4_k_m`, `q5_k_m` or `q8_0` to choose, or `--quant none` to keep the
+`--quant compact`, `balanced` or `accurate` to choose, or `--quant none` to keep the
 file as it is. If a model cannot be converted correctly, it is refused with
 the reason. Converting the original keeps the model's own tokenizer and chat
 format, so a fine-tune is prompted the way it was trained;
@@ -550,8 +568,9 @@ pip install "oragon[gpu]"          # Linux, Python 3.10+, an NVIDIA driver
 oragon serve Qwen/Qwen2.5-1.5B-Instruct --gpu auto --expose
 ```
 
-The engine starts a GPU model server, waits for it to load, and serves the
-API in front of it. Typed errors, the queue, licensing and document search all
+The engine starts a GPU model server ([vLLM](https://github.com/vllm-project/vllm),
+Apache 2.0, used as it ships), waits for it to load, and serves the API in
+front of it. Typed errors, the queue, licensing and document search all
 stay the same.
 
 - **Tuned to the card.** `--gpu-profile auto` (the default) reads the card's
@@ -564,7 +583,7 @@ stay the same.
 - **It restarts itself.** If the model server crashes, it is replaced, and
   queued requests wait for it.
 
-**On CPU servers**, `--kv-pool auto` sizes one shared cache from the free
+**On CPU servers**, `--shared-cache auto` sizes one shared cache from the free
 memory. Requests that share a prompt store it once, so more lanes fit in the
 same memory, and requests that do not fit wait instead of failing. None of
 this changes an answer.
@@ -806,6 +825,10 @@ read it, change it and ship it in your own software. The engine it downloads
 is free to use under the Oragon licence and is not open source. Its LICENSE
 and third-party notices are in the engine's folder, which
 `python -m oragon download engine` prints.
+
+The engine is built on [llama.cpp](https://github.com/ggml-org/llama.cpp)
+(MIT) and, on NVIDIA GPU servers, vLLM (Apache 2.0). The scheduler, queue,
+shared-prompt cache, enforced output, licensing and sealed models are ours.
 
 ## Who builds this
 

@@ -23,7 +23,7 @@
         token is generated for the run, so the API is never reachable
         without a token by accident (only --insecure does that, on purpose).
 
-    doctor [--json] [--hash]
+    doctor [--json] [--hash] [--base-url URL] [--model NAME]
         Print platform, memory, engine, model and config diagnostics: the
         paste that starts a useful bug report. `--hash` also computes each
         model file's SHA-256 (slow on multi-GB files, so opt-in).
@@ -294,7 +294,9 @@ def _import_model(args) -> int:
             # suffix replaces it), keep the level in the filename so what the
             # file is stays readable, and resolution still finds the short name.
             stripped = re.sub(r"-(f16|f32|bf16|fp16|fp32)$", "", base, flags=re.IGNORECASE)
-            level = args.quant
+            from .local.download import QUANT_PRESETS
+
+            level = QUANT_PRESETS.get(args.quant, args.quant)
             rationale = ""
             if level == "auto":
                 # ~2 bytes/parameter at full precision, 4 for F32: reliable
@@ -503,7 +505,7 @@ def _serve_command(binary, model, args) -> list:
         # quality, and it needs flash attention. A precision change, so it
         # is never the default and is said out loud.
         command += ["--kv-type", "q8_0", "--flash-attn", "on"]
-        log.info("profile memory: q8_0 cache with flash attention: half the cache memory per "
+        log.info("profile memory: a half-precision cache: half the cache memory per "
                  "token; a precision setting, record it beside any score")
     gpu = getattr(args, "gpu", None)
     if gpu:
@@ -795,38 +797,6 @@ def _serve(args) -> int:
             tunnel_proc.wait()
 
 
-def _print_stats(data: dict) -> None:
-    """The stats report: command output, so it goes to stdout via `emit`."""
-    window = f"last {data['days']:g} day(s)"
-    if not data.get("requests"):
-        emit(f"no recorded requests in the {window}.")
-        if not data.get("enabled"):
-            emit("recording is disabled (ORAGON_OBSERVABILITY=0).")
-        return
-    emit(f"{data['requests']} requests in the {window}   [{data['db']}]")
-    emit("")
-    emit("by model:")
-    for name, row in data["by_model"].items():
-        emit(
-            f"  {name}: {row['requests']} requests, "
-            f"{row['prompt_tokens']} prompt / {row['completion_tokens']} completion tokens"
-        )
-    latency = data["latency_ms"]
-    line = f"latency p50 {latency['p50']:.0f} ms, p95 {latency['p95']:.0f} ms"
-    ttft = data["ttft_ms"]
-    if ttft["p50"] is not None:
-        line += f"   first token p50 {ttft['p50']:.0f} ms, p95 {ttft['p95']:.0f} ms"
-    emit("")
-    emit(line)
-    emit(f"finish reasons: {data['finish_reasons']}   error rate: {data['error_rate']:.1%}")
-    if data.get("top_errors"):
-        emit(f"errors: {data['top_errors']}")
-    if data.get("tools"):
-        emit("tools:")
-        for name, row in data["tools"].items():
-            emit(f"  {name}: {row['calls']} calls, {row['failures']} failures")
-
-
 def _key_to_activate(given: "str | None") -> str:
     """The key `activate` stores: the one given, else $ORAGON_LICENSE_KEY,
     else asked for without showing it. One typed on the command line is kept
@@ -896,7 +866,7 @@ def main() -> int:
         "--port", type=int, default=8080,
         help="chat only: port to bind (default: 8080, or a free one)",
     )
-    guided.add_argument("--ctx", type=int, default=4096, help=argparse.SUPPRESS)
+    guided.add_argument("--context", "--ctx", dest="ctx", type=int, default=4096, help=argparse.SUPPRESS)
 
     serve = commands.add_parser(
         "serve", help="run the engine as a server with an OpenAI-compatible API"
@@ -936,10 +906,11 @@ def main() -> int:
         choices=["default", "memory"],
         default="default",
         help="CPU/standard engine profile: 'memory' halves the cache's memory per token "
-        "(q8_0 cache with flash attention) so more lanes fit the same RAM; a precision "
+        "(a half-precision cache) so more lanes fit the same RAM; a precision "
         "setting, so it is opt-in and printed at start",
     )
-    serve.add_argument("--ctx", type=int, default=4096, help="context window in tokens")
+    serve.add_argument("--context", dest="ctx", type=int, default=4096, metavar="TOKENS", help="context size in tokens")
+    serve.add_argument("--ctx", dest="ctx", type=int, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     serve.add_argument(
         "--ubatch",
         type=int,
@@ -949,20 +920,25 @@ def main() -> int:
         "uses less memory for work buffers at some prefill speed; changes no answers",
     )
     serve.add_argument(
-        "--kv-pool",
+        "--shared-cache",
+        dest="kv_pool",
         default=None,
         metavar="TOKENS|auto",
-        help="size of the shared cache pool in tokens, or 'auto' to size it from this machine's "
-        "free memory (default: ctx × slots). Lanes sharing a prompt prefix share its cells, so a "
-        "smaller pool fits the same lanes in less memory; requests that do not fit wait instead "
+        help="size of the cache all lanes share, in tokens, or 'auto' to size it from this machine's "
+        "free memory (default: context × lanes). Lanes sharing a prompt prefix share its cells, so a "
+        "smaller cache fits the same lanes in less memory; requests that do not fit wait instead "
         "of failing",
     )
+    serve.add_argument("--kv-pool", dest="kv_pool", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     serve.add_argument(
-        "--slots",
+        "--lanes",
+        dest="slots",
         type=int,
-        help="concurrent generation lanes (default: sized from this machine and your plan); "
+        metavar="N",
+        help="requests generated at once (default: sized from this machine and your plan); "
         "up to 4 lanes free, more than 4 needs a paid plan",
     )
+    serve.add_argument("--slots", dest="slots", type=int, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     serve.add_argument(
         "--cache",
         choices=["off", "auto", "measure"],
@@ -1016,6 +992,9 @@ def main() -> int:
     doctor.add_argument(
         "--hash", action="store_true", help="also SHA-256 every model file (slow)"
     )
+    from . import _doctor as _doc
+
+    _doc.add_arguments(doctor)
 
     fetch = commands.add_parser("download", help="fetch a shipped model, the engine or NVIDIA support")
     fetch.add_argument("model", help="a model name, `engine` or `cuda`")
@@ -1028,9 +1007,11 @@ def main() -> int:
     imp.add_argument(
         "--quant",
         default="auto",
-        choices=["auto", "q4_k_m", "q5_k_m", "q8_0", "none"],
-        help="optimization for full-precision models (default: auto, the "
-        "engine picks; none imports the file untouched)",
+        choices=["auto", "compact", "balanced", "accurate", "none", "q4_k_m", "q5_k_m", "q8_0"],
+        metavar="{auto,compact,balanced,accurate,none}",
+        help="size of a full-precision model once imported: compact (smallest), balanced, or "
+        "accurate (largest, closest to the original); default auto, the engine picks; none "
+        "imports the file untouched",
     )
 
     template = commands.add_parser(
@@ -1080,8 +1061,15 @@ def main() -> int:
     commands.add_parser("fingerprint", help="print this machine's device fingerprint")
     status = commands.add_parser("status", help="this machine's free tier: chat counted, speech left")
     status.add_argument("--json", action="store_true", help="print the engine's status as JSON")
+    from . import _bench, _eval
+
+    _bench.add_parser(commands)
+    _eval.add_parser(commands)
 
     args = parser.parse_args()
+
+    if args.command in ("bench", "eval"):
+        return args.handler(args)
 
     if args.command == "try":
         from . import _quickstart
@@ -1094,7 +1082,7 @@ def main() -> int:
     if args.command == "doctor":
         from . import _doctor
 
-        return _doctor.run(as_json=args.json, hash_files=args.hash)
+        return _doctor.run_from_args(args)
 
     if args.command == "download":
         from ._core.api_error import ApiError
@@ -1149,7 +1137,7 @@ def main() -> int:
         if args.json:
             emit(_json.dumps(data, indent=2))
             return 0
-        _print_stats(data)
+        _observability.emit_summary(data)
         return 0
 
     if args.command == "obs":

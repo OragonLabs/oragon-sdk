@@ -553,11 +553,66 @@ _NVIDIA_FIX = {
 }
 
 
-def collect(hash_files: bool = False) -> typing.Dict[str, typing.Any]:
-    """Every diagnostic as one JSON-serialisable dict."""
+def _hardware(
+    capacity: typing.Mapping[str, typing.Any],
+    nvidia: typing.Mapping[str, typing.Any],
+    available: typing.Optional[int],
+    servers: typing.Mapping[str, typing.Any],
+) -> typing.Dict[str, typing.Any]:
+    """A short hardware readout: is there a GPU, how much memory is free, and
+    has any model fallen back to the CPU.
+
+    The GPU comes from the engine's own measurement (`local/hardware.py`)
+    where an engine is installed, and otherwise from what the system shows
+    without one: an NVIDIA driver, or Apple silicon.
+    """
+    device = capacity.get("device") if capacity.get("available") else None
+    if device and "cpu" not in str(device).lower():
+        gpu: typing.Optional[str] = str(device)
+    elif nvidia.get("card"):
+        gpu = "NVIDIA card"
+    elif sys.platform == "darwin" and platform.machine() == "arm64":
+        gpu = "Apple GPU"
+    else:
+        gpu = None
+    fallback = []
+    unused = capacity.get("unused_gpu")
+    if unused:
+        fallback.append({"where": "Oragon engine", "model": None, "cpu_share": 1.0, "reason": unused.get("reason")})
+    fallback.extend(
+        {"where": entry["name"], "model": row["model"], "cpu_share": row["cpu_share"]}
+        for entry in servers.get("found") or []
+        for row in entry.get("placement") or []
+        if row.get("cpu_share")
+    )
+    return {
+        "gpu_found": gpu is not None,
+        "gpu": gpu,
+        "device": device,
+        "free_memory_bytes": available,
+        "cpu_fallback": fallback,
+    }
+
+
+def collect(
+    hash_files: bool = False,
+    base_url: typing.Optional[str] = None,
+    model: typing.Optional[str] = None,
+    api_key: typing.Optional[str] = None,
+) -> typing.Dict[str, typing.Any]:
+    """Every diagnostic as one JSON-serialisable dict.
+
+    `base_url` checks the model server at that address instead of looking
+    for servers on this machine; `model` also checks the servers have it;
+    `api_key` is sent to that server only.
+    """
+    from . import _doctor_servers
+
     total, available = _ram_bytes()
     models = _models(hash_files)
     capacity = _capacity(models, available)
+    nvidia = _nvidia()
+    servers = _doctor_servers.check(base_url, model=model, api_key=api_key)
     return {
         "sdk_version": _installed_version() or __version__,
         "protocol_version": PROTOCOL_VERSION,
@@ -571,19 +626,70 @@ def collect(hash_files: bool = False) -> typing.Dict[str, typing.Any]:
         "gpu_memory": capacity.get("gpu_memory", {"applies": False}),
         "capacity": capacity,
         "gpu_backend": _gpu_backend(),
-        "nvidia": _nvidia(),
+        "nvidia": nvidia,
         "shared_engine": _shared_engine(),
         "saved_state": _saved_state(),
         "license": _license_report(),
         "config": _config_report(),
+        "servers": servers,
+        "hardware": _hardware(capacity, nvidia, available, servers),
     }
 
 
-def run(as_json: bool = False, hash_files: bool = False) -> int:
-    report = collect(hash_files=hash_files)
+def add_arguments(parser: typing.Any) -> None:
+    """The `doctor` options beyond --json and --hash, on an argparse parser."""
+    parser.add_argument(
+        "--base-url", metavar="URL", default=None,
+        help="check the model server at this address instead of looking for servers on this machine",
+    )
+    parser.add_argument(
+        "--model", metavar="NAME", default=None,
+        help="also check that the servers have this model",
+    )
+
+
+def run_from_args(args: typing.Any) -> int:
+    """`python -m oragon doctor` with the parsed command line."""
+    return run(
+        as_json=getattr(args, "json", False),
+        hash_files=getattr(args, "hash", False),
+        base_url=getattr(args, "base_url", None),
+        model=getattr(args, "model", None),
+    )
+
+
+def _emit_hardware(hardware: typing.Mapping[str, typing.Any]) -> None:
+    free = hardware.get("free_memory_bytes")
+    gpu = hardware.get("gpu") or "none found, models run on the CPU"
+    emit(f"hardware   GPU: {gpu}; {_gb(free)} memory free")
+    for row in hardware.get("cpu_fallback") or []:
+        if row.get("model") is None:
+            continue  # the engine's unused card is said on its own gpu line
+        if row["cpu_share"] >= 1.0:
+            emit(f"           CPU fallback: {row['model']} on {row['where']} runs entirely on the CPU")
+        else:
+            emit(f"           CPU fallback: {row['model']} on {row['where']} runs {row['cpu_share']:.0%} "
+                 "on the CPU (it did not fit in GPU memory)")
+
+
+def run(
+    as_json: bool = False,
+    hash_files: bool = False,
+    base_url: typing.Optional[str] = None,
+    model: typing.Optional[str] = None,
+    api_key: typing.Optional[str] = None,
+) -> int:
+    from . import _doctor_servers
+
+    # The server options only when given, so a caller (or a test) built
+    # around the older `collect(hash_files=...)` keeps working.
+    extra = {k: v for k, v in (("base_url", base_url), ("model", model), ("api_key", api_key)) if v}
+    report = collect(hash_files=hash_files, **extra)
+    # With an address given, the answer is about that server.
+    server_failed = bool(base_url) and not report["servers"]["found"]
     if as_json:
         emit(json.dumps(report, indent=2))
-        return 0
+        return 1 if server_failed else 0
 
     binary = report["engine_binary"]
     emit(f"oragon {report['sdk_version']}  (wire protocol {report['protocol_version']})")
@@ -606,6 +712,7 @@ def run(as_json: bool = False, hash_files: bool = False) -> int:
         if gpu.get("adjustable") and not gpu.get("configured") and headroom > 2 * 1024**3:
             emit("           a model over that runs on the CPU instead. To raise the ceiling:")
             emit("           sudo sysctl iogpu.wired_limit_mb=<megabytes>   (resets on reboot)")
+    _emit_hardware(report["hardware"])
 
     # The GPU backend, reported only when there is something to say. Silence
     # on an ordinary machine is correct: it is one way to serve, not a
@@ -785,6 +892,9 @@ def run(as_json: bool = False, hash_files: bool = False) -> int:
             for line in shared["log_tail"]:
                 emit(f"             {line}")
 
+    for line in _doctor_servers.lines(report["servers"]):
+        emit(line)
+
     lic = report["license"]
     if lic["present"]:
         if lic.get("expired"):
@@ -804,8 +914,11 @@ def run(as_json: bool = False, hash_files: bool = False) -> int:
         emit("config     " + ", ".join(f"{k}={v}" for k, v in set_vars.items()))
 
     # The one hard failure worth an exit code: nothing to run models with,
-    # and no way to fetch it on first use.
+    # and no way to fetch it on first use. With an address given, the
+    # server at it is what was asked about.
+    if base_url:
+        return 1 if server_failed else 0
     return 0 if binary["found"] or fetchable else 1
 
 
-__all__ = ["collect", "run"]
+__all__ = ["add_arguments", "collect", "run", "run_from_args"]

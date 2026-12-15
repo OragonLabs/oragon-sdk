@@ -101,8 +101,24 @@ class Settings(pydantic_v1.BaseModel):
     repeat_penalty: typing.Optional[float] = None
     """Multiplicative repetition penalty. 1.0 disables."""
 
-    penalty_last_n: typing.Optional[int] = None
+    penalty_window: typing.Optional[int] = None
     """How far back the penalties look, in tokens. -1 means the whole context."""
+
+    penalty_last_n: typing.Optional[int] = None
+    """The earlier name of `penalty_window`; still accepted for one release."""
+
+    @pydantic_v1.root_validator(pre=True, allow_reuse=True)
+    def _penalty_window(cls, values: typing.Dict[str, typing.Any]) -> typing.Dict[str, typing.Any]:
+        if values.get("penalty_last_n") is not None:
+            import warnings
+
+            warnings.warn(
+                "penalty_last_n is renamed penalty_window; the old name goes in a future release",
+                DeprecationWarning, stacklevel=2,
+            )
+        elif values.get("penalty_window") is not None:
+            values = {**values, "penalty_last_n": values["penalty_window"]}
+        return values
 
     def json(self, **kwargs: typing.Any) -> str:
         kwargs_with_defaults: typing.Any = {"by_alias": True, "exclude_unset": True, **kwargs}

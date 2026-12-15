@@ -1,0 +1,26 @@
+{
+  "id": "generic",
+  "name": "OpenAI-compatible server",
+  "ports": [],
+  "openai_path": "/v1",
+  "fingerprint": [],
+  "features": {
+    "json_schema": null,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": null,
+    "embeddings": null,
+    "rerank": null,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning",
+    "reasoning_content",
+    "thinking"
+  ],
+  "context_source": "none",
+  "notes": "Any other server that speaks the OpenAI API. Features are checked at run time."
+}

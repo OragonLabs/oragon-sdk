@@ -2,6 +2,23 @@
 
 Everything that crosses the network, so you can check it rather than trust it.
 
+## With your own server (`base_url=`)
+
+When the client talks to a server you named, **nothing is sent to Oragon**:
+no check-in, no engine download, no update or message checks.
+
+- Requests go only to the server you named. If that is a cloud API, your
+  prompts go to that cloud; with a server on your machine or network, they
+  stay there.
+- To learn what the server can do, the SDK reads its model list and, where the
+  runtime has them, its own information routes (for example Ollama's model
+  details). `oragon doctor` and `base_url="auto"` check the usual local ports
+  on this machine. Nothing else is contacted.
+- What the server can do is kept in Oragon's data folder for a day, so the
+  questions are not asked again on every start.
+
+## With Oragon's engine
+
 - **Your prompts, answers and audio never leave the machine.** There is no
   code path that could send them, and they are never used to train anyone's
   model.
