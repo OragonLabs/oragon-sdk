@@ -1,0 +1,32 @@
+{
+  "id": "jan",
+  "name": "Jan",
+  "ports": [
+    1337
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/v1/models",
+      "has_key": "data"
+    }
+  ],
+  "features": {
+    "json_schema": null,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": null,
+    "embeddings": null,
+    "rerank": null,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning_content",
+    "reasoning"
+  ],
+  "context_source": "none",
+  "port_only": true
+}

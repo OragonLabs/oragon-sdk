@@ -283,6 +283,79 @@ def _fell_back_to_cpu(*engines: typing.Optional[LocalEngine]) -> bool:
     return any(engine is not None and engine.fell_back_to_cpu for engine in engines)
 
 
+#: Settings in Oragon's own words, and the names they replace. The old names
+#: keep working for one release, with a DeprecationWarning that names the new
+#: one, so existing code moves on its own schedule.
+_RENAMED = (
+    ("lanes", "slots"),
+    ("context_size", "n_ctx"),
+    ("shared_cache", "kv_pool"),
+    ("cache_precision", "kv_type"),
+)
+
+#: `cache_precision` presets and the values the engine takes.
+CACHE_PRECISIONS = {"full": None, "half": "q8_0", "quarter": "q4_0"}
+
+
+def _renamed(values: typing.Dict[str, typing.Any]) -> typing.Dict[str, typing.Any]:
+    """The engine's settings from the caller's, new names first."""
+    out = {}
+    for new, old in _RENAMED:
+        if values.get(old) is not None:
+            if values.get(new) is not None and values[new] != values[old]:
+                raise ApiError(body=f"pass {new}= or {old}=, not both ({old} is the old name)")
+            warnings.warn(f"{old}= is renamed {new}=; the old name goes in a future release", DeprecationWarning, stacklevel=4)
+            out[old] = values[old]
+        else:
+            out[old] = values.get(new)
+    precision = out["kv_type"]
+    if precision is not None and precision in CACHE_PRECISIONS:
+        out["kv_type"] = CACHE_PRECISIONS[precision]
+    elif precision is not None and precision not in CACHE_PRECISIONS.values():
+        raise ApiError(body=f"cache_precision={precision!r} is not one of: full, half, quarter")
+    if out["n_ctx"] is None:
+        out["n_ctx"] = 4096
+    return out
+
+
+def _remote_parts(
+    *,
+    base_url: str,
+    model: typing.Any,
+    api_key: typing.Any,
+    timeout: typing.Optional[float],
+    max_concurrency: typing.Optional[int],
+    httpx_client: typing.Any,
+) -> typing.Any:
+    """The transport and chat client for a client built with `base_url=`.
+
+    No engine, no licence, no check-in and no Oragon message fetch: a client
+    pointed at someone else's server talks to that server and nothing else.
+    """
+    from .remote import RemoteChatClient, Transport
+
+    if callable(api_key):
+        api_key = api_key()
+    transport = Transport(
+        base_url,
+        api_key=api_key,
+        timeout=timeout,
+        max_concurrency=max_concurrency,
+        httpx_client=httpx_client if isinstance(httpx_client, httpx.Client) else None,
+    )
+    return transport, RemoteChatClient(transport, model=str(model) if model else None)
+
+
+def _engine_capabilities() -> typing.Any:
+    from .runtimes import Capabilities
+
+    return Capabilities(
+        runtime="oragon", model=None, tools=True, tool_choice=True, json_schema=True,
+        json_object=True, transcription=True, embeddings=True, rerank=False,
+        enforced_schema=True, bounded_queue=True,
+    )
+
+
 class Oragon:
     """Entry point for hosted and on-device inference.
 
@@ -318,12 +391,17 @@ class Oragon:
     and disagree.
 
     On-device engines serve several requests at once. A private (`"embedded"`)
-    engine runs 4 lanes by default; `slots=` changes that. Up to 4 lanes are
+    engine runs 4 lanes by default; `lanes=` changes that. Up to 4 lanes are
     free; more than 4 needs a paid plan, and asking for more than your plan
     serves raises `LaneLimitError` before the engine starts. Each lane holds
-    its own `n_ctx` of context, so memory scales with it; pass `slots=1` to
-    run lean. For `"shared"`, the lane count belongs to whoever started the
-    daemon; `slots=` only applies when this process autostarts it.
+    its own `context_size` tokens of context, so memory scales with it; pass
+    `lanes=1` to run lean. For `"shared"`, the lane count belongs to whoever
+    started the daemon; `lanes=` only applies when this process autostarts it.
+
+    Settings use Oragon's own names. The earlier names still work for one
+    release and warn: `slots` is now `lanes`, `n_ctx` is `context_size`,
+    `kv_pool` is `shared_cache`, and `kv_type` is `cache_precision`
+    ("full", "half" or "quarter").
 
     On-device engines also turn speech into text: `client.audio.transcribe(
     "note.opus")` for a recording, and `client.audio.live()` for audio as it is
@@ -356,12 +434,20 @@ class Oragon:
     ...}`) or a `(token, expires_at)` pair; the SDK calls it whenever it needs
     a token that is not within a minute of expiring, from whatever thread
     needs it. Handled as the key is, and not with `license_key=`.
+
+    `base_url=` points the client at any server that speaks the OpenAI API
+    instead of Oragon's engine: Ollama, vLLM, LM Studio, a cloud API.
+    `base_url="auto"` finds one running on this machine. Nothing is
+    downloaded and nothing is sent to Oragon. The same calls work, with the
+    same typed errors; `client.capabilities` says what that server cannot
+    guarantee that the engine does (output enforced while the model writes,
+    a bounded queue, speech).
     """
 
     def __init__(
         self,
         *,
-        # base_url: typing.Optional[str] = None,
+        base_url: typing.Optional[str] = None,
         engine: Engines = Engine.EMBEDDED,
         environment: OragonEnvironment = OragonEnvironment.DEFAULT_SERVER,
         api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
@@ -375,7 +461,7 @@ class Oragon:
         kv_pool: typing.Optional[typing.Union[int, str]] = None,
         kv_type: typing.Optional[str] = None,
         ubatch: typing.Optional[int] = None,
-        n_ctx: int = 4096,
+        n_ctx: typing.Optional[int] = None,
         slots: typing.Optional[int] = None,
         max_queue: typing.Optional[int] = None,
         max_queue_wait: typing.Optional[float] = None,
@@ -407,9 +493,36 @@ class Oragon:
         device_token: typing.Any = None,
         follow_redirects: typing.Optional[bool] = True,
         httpx_client: typing.Optional[httpx.Client] = None,
+        max_concurrency: typing.Optional[int] = None,
+        lanes: typing.Optional[int] = None,
+        context_size: typing.Optional[int] = None,
+        shared_cache: typing.Optional[typing.Union[int, str]] = None,
+        cache_precision: typing.Optional[str] = None,
     ):
+        if base_url is not None:
+            self.engine = "remote"
+            self._local_engine = self._speech_engine = None
+            self._transport, self.chat = _remote_parts(
+                base_url=base_url, model=model, api_key=api_key, timeout=timeout,
+                max_concurrency=max_concurrency, httpx_client=httpx_client,
+            )
+            from .remote.audio import RemoteAudioClient
+            from .remote.embeddings import RemoteEmbeddingsClient
+
+            from .remote.responses import RemoteResponsesClient
+
+            self.audio = RemoteAudioClient(self._transport, model=None)
+            self.embeddings = RemoteEmbeddingsClient(self._transport)
+            self.responses = RemoteResponsesClient(self._transport, self.chat)
+            return
+        self._transport = None
         engine = _normalize_engine(engine)
         self.engine = engine
+        _engine_settings = _renamed({"lanes": lanes, "slots": slots, "context_size": context_size, "n_ctx": n_ctx,
+                                         "shared_cache": shared_cache, "kv_pool": kv_pool,
+                                         "cache_precision": cache_precision, "kv_type": kv_type})
+        slots, n_ctx = _engine_settings["slots"], _engine_settings["n_ctx"]
+        kv_pool, kv_type = _engine_settings["kv_pool"], _engine_settings["kv_type"]
         _messages.start()
 
         if engine in LOCAL_ENGINES:
@@ -491,9 +604,32 @@ class Oragon:
         Answered between tokens, so it reports on a busy engine as readily as an
         idle one, which is what makes it usable as a health check.
         """
+        if self._transport is not None:
+            import time as _time
+
+            started = _time.monotonic()
+            self._transport.get_json("/models")
+            return _time.monotonic() - started
         if self._local_engine is None:
             raise ApiError(body="ping is only available on the local engine")
         return _running(self._local_engine, self._speech_engine).ping(timeout)
+
+    @property
+    def capabilities(self) -> typing.Any:
+        """What this client's backend can do, as a `Capabilities`.
+
+        On Oragon's engine, everything the SDK offers. On another server,
+        what that server and model report, with `lacks()` saying in plain
+        words what it cannot guarantee."""
+        if self._transport is not None:
+            return self.chat.capabilities()
+        return _engine_capabilities()
+
+    @property
+    def server(self) -> typing.Any:
+        """The server a `base_url=` client talks to (found on first use), or
+        None on Oragon's engine."""
+        return self._transport.server if self._transport is not None else None
 
     def stats(self, timeout: typing.Optional[float] = None) -> typing.Dict[str, typing.Any]:
         """Load figures from the engine: slots busy, queue depth, queue limit.
@@ -524,7 +660,10 @@ class Oragon:
         return _fell_back_to_cpu(self._local_engine, self._speech_engine)
 
     def close(self) -> None:
-        """Shut down the local model process. A no-op for the hosted engine."""
+        """Shut down the local model process, or close the connection to the
+        server a `base_url=` client uses."""
+        if getattr(self, "_transport", None) is not None:
+            self._transport.close()
         for engine in {id(e): e for e in (self._local_engine, self._speech_engine) if e is not None}.values():
             engine.close()
 
@@ -555,6 +694,7 @@ class AsyncOragon:
     def __init__(
         self,
         *,
+        base_url: typing.Optional[str] = None,
         engine: Engines = Engine.EMBEDDED,
         environment: OragonEnvironment = OragonEnvironment.DEFAULT_SERVER,
         api_key: typing.Optional[typing.Union[str, typing.Callable[[], str]]] = None,
@@ -568,7 +708,7 @@ class AsyncOragon:
         kv_pool: typing.Optional[typing.Union[int, str]] = None,
         kv_type: typing.Optional[str] = None,
         ubatch: typing.Optional[int] = None,
-        n_ctx: int = 4096,
+        n_ctx: typing.Optional[int] = None,
         slots: typing.Optional[int] = None,
         max_queue: typing.Optional[int] = None,
         max_queue_wait: typing.Optional[float] = None,
@@ -601,9 +741,41 @@ class AsyncOragon:
         device_token: typing.Any = None,
         follow_redirects: typing.Optional[bool] = True,
         httpx_client: typing.Optional[httpx.AsyncClient] = None,
+        lanes: typing.Optional[int] = None,
+        context_size: typing.Optional[int] = None,
+        shared_cache: typing.Optional[typing.Union[int, str]] = None,
+        cache_precision: typing.Optional[str] = None,
     ):
+        if base_url is not None:
+            self.engine = "remote"
+            self._local_engine = self._speech_engine = None
+            self._httpx = None
+            self._transport, sync_chat = _remote_parts(
+                base_url=base_url, model=model, api_key=api_key, timeout=timeout,
+                max_concurrency=max_concurrency, httpx_client=None,
+            )
+            from .remote.audio import RemoteAudioClient
+            from .remote.embeddings import RemoteEmbeddingsClient
+
+            self._pool = _aio_pool(max_concurrency)
+            self._sync_chat = sync_chat
+            self.chat = AsyncLocalChatClient(sync_chat, executor=self._pool)
+            from .remote.responses import AsyncRemoteResponsesClient, RemoteResponsesClient
+
+            self.audio = AsyncLocalAudioClient(RemoteAudioClient(self._transport, model=None), executor=self._pool)
+            self.embeddings = RemoteEmbeddingsClient(self._transport)
+            self.responses = AsyncRemoteResponsesClient(
+                RemoteResponsesClient(self._transport, sync_chat), executor=self._pool
+            )
+            return
+        self._transport = None
         engine = _normalize_engine(engine)
         self.engine = engine
+        _engine_settings = _renamed({"lanes": lanes, "slots": slots, "context_size": context_size, "n_ctx": n_ctx,
+                                         "shared_cache": shared_cache, "kv_pool": kv_pool,
+                                         "cache_precision": cache_precision, "kv_type": kv_type})
+        slots, n_ctx = _engine_settings["slots"], _engine_settings["n_ctx"]
+        kv_pool, kv_type = _engine_settings["kv_pool"], _engine_settings["kv_type"]
         _messages.start()
 
         if engine in LOCAL_ENGINES:
@@ -709,8 +881,27 @@ class AsyncOragon:
         self.chat = AsyncChatClient(client_wrapper=self._client_wrapper, model=model or config.model)
         self.audio = _NoAudio()
 
+    @property
+    def capabilities(self) -> typing.Any:
+        """`Oragon.capabilities`."""
+        if self._transport is not None:
+            return self._sync_chat.capabilities()
+        return _engine_capabilities()
+
+    @property
+    def server(self) -> typing.Any:
+        """`Oragon.server`."""
+        return self._transport.server if self._transport is not None else None
+
     async def ping(self, timeout: typing.Optional[float] = None) -> float:
         """`Oragon.ping`, off the event loop."""
+        if self._transport is not None:
+            import asyncio
+            import time as _time
+
+            started = _time.monotonic()
+            await asyncio.get_event_loop().run_in_executor(self._pool, self._transport.get_json, "/models")
+            return _time.monotonic() - started
         if self._local_engine is None:
             raise ApiError(body="ping is only available on the local engine")
         import asyncio
@@ -742,6 +933,8 @@ class AsyncOragon:
 
     async def aclose(self) -> None:
         """Shut down whichever transport this client owns."""
+        if getattr(self, "_transport", None) is not None:
+            self._transport.close()
         for engine in {id(e): e for e in (self._local_engine, self._speech_engine) if e is not None}.values():
             engine.close()
         if self._httpx is not None:

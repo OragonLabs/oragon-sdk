@@ -55,9 +55,11 @@ from .local.errors import (
 )
 from .schema.chatresponse import ChatCompletionResponse
 from ._decide import ExtractionError
+from ._classify import Classification, classify
 from .schema.decision import Decision
 from .schema.message import MessageRequest
 from .local.audio import CancelToken
+from .mcp import MCPServer
 from .schema.speech import LiveEvent, Segment, SpeechUpdate, TranscribeProgress, Transcript
 from .schema.toolcall import ToolCall, ToolCallFunction
 from .types.engines import Engine, Engines
@@ -100,9 +102,14 @@ __all__ = [
     "user",
     "assistant",
     "tool",
+    # MCP servers as tools for `client.chat.act`, next to your functions.
+    "MCPServer",
     # Reading a response. Exported so callers can annotate their own code.
     "ChatCompletionResponse",
     "Decision",
+    # Putting a text under one of your labels, on any server.
+    "classify",
+    "Classification",
     "MessageRequest",
     "ToolCall",
     "ToolCallFunction",
@@ -158,7 +165,7 @@ __all__ = [
 # discoverable. `_user` is spelled with an underscore so it cannot collide with
 # the public `user` helper; otherwise import order would decide whether
 # `oragon.user` is the function or the module.
-for _internal in ("_core", "_decide", "_user", "_version", "chat", "client", "config",
+for _internal in ("_classify", "_core", "_decide", "_user", "_version", "chat", "client", "config",
                   "environment", "errors", "local", "llm", "schema",
                   "types", "utils"):
     globals().pop(_internal, None)

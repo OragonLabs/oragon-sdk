@@ -125,26 +125,66 @@ def tool_schema(fn: typing.Callable[..., typing.Any]) -> typing.Dict[str, typing
 
 
 def _normalize_tools(
-    tools: typing.Sequence[typing.Callable[..., typing.Any]],
+    tools: typing.Sequence[typing.Any],
 ) -> typing.Tuple[
     typing.List[typing.Dict[str, typing.Any]],
     typing.Dict[str, typing.Callable[..., typing.Any]],
 ]:
+    """Tool schemas plus a registry name -> callable, from the caller's
+    functions and MCP servers. Only what the caller passed is offered: a
+    server contributes the tools it lists (narrowed by its `allowed_tools`),
+    nothing else is ever added."""
+    from .mcp import MCPServer, _safe_name
+
     if not tools:
         raise ApiError(body="act() needs at least one tool function")
-    schemas, registry = [], {}
-    for fn in tools:
-        if not callable(fn):
+    # Each source: a function, or one server with its listed tools.
+    sources: typing.List[typing.Any] = []
+    for item in tools:
+        if isinstance(item, MCPServer):
+            sources.append((item, item._act_tools()))
+        elif callable(item):
+            sources.append(item)
+        else:
             raise ApiError(
-                body="act() tools are plain Python functions; for hand-written "
-                "definitions use generate(tools=...) and run the calls yourself"
+                body="act() tools are plain Python functions or MCPServer objects; for "
+                "hand-written definitions use generate(tools=...) and run the calls yourself"
             )
-        schema = tool_schema(fn)
-        name = schema["function"]["name"]
+
+    # How many servers offer each name, and which names functions take. A
+    # server's tool is renamed `<server>__<tool>` only when its name is
+    # shared with another source; functions always keep their names.
+    function_names = {fn.__name__ for fn in sources if not isinstance(fn, tuple)}
+    offered: typing.Dict[str, int] = {}
+    for source in sources:
+        if isinstance(source, tuple):
+            for name in {_safe_name(n, "tool") for n, _, _ in source[1]}:
+                offered[name] = offered.get(name, 0) + 1
+
+    schemas, registry = [], {}
+
+    def add(name: str, schema: typing.Dict[str, typing.Any], fn: typing.Any, hint: str = "") -> None:
         if name in registry:
-            raise ApiError(body=f"act() got two tools named {name!r}")
+            raise ApiError(body=f"act() got two tools named {name!r}{hint}")
         registry[name] = fn
         schemas.append(schema)
+
+    for source in sources:
+        if not isinstance(source, tuple):
+            schema = tool_schema(source)
+            add(schema["function"]["name"], schema, source)
+            continue
+        server, listed = source
+        for tool, description, parameters in listed:
+            name = _safe_name(tool, "tool")
+            if offered.get(name, 0) > 1 or name in function_names:
+                name = f"{_safe_name(server.name)}__{name}"[:64]
+            schema = {
+                "type": "function",
+                "function": {"name": name, "description": description, "parameters": parameters},
+            }
+            add(name, schema, server._act_callable(tool, name),
+                "; give the MCP servers different names with name=")
     return schemas, registry
 
 
@@ -384,7 +424,7 @@ def run_act(
     generate: typing.Callable[..., typing.Any],
     *,
     messages: typing.Any,
-    tools: typing.Sequence[typing.Callable[..., typing.Any]],
+    tools: typing.Sequence[typing.Any],
     max_rounds: int = _MAX_ROUNDS_DEFAULT,
     on_tool: typing.Optional[OnTool] = None,
     on_round: typing.Optional[OnRound] = None,
@@ -429,7 +469,7 @@ async def run_act_async(
     generate: typing.Callable[..., typing.Any],
     *,
     messages: typing.Any,
-    tools: typing.Sequence[typing.Callable[..., typing.Any]],
+    tools: typing.Sequence[typing.Any],
     max_rounds: int = _MAX_ROUNDS_DEFAULT,
     on_tool: typing.Optional[OnTool] = None,
     on_round: typing.Optional[OnRound] = None,
