@@ -78,7 +78,8 @@ class MalformedRequestError(LocalEngineError):
 
 
 class EmptyPromptError(LocalEngineError):
-    """The messages rendered to an empty token sequence."""
+    """Nothing to answer: no message with any text, or messages that render
+    to no tokens. Send at least one message with text."""
 
     code = "empty_prompt"
 
