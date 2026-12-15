@@ -1,0 +1,36 @@
+# Check a release before you install it
+
+Every release of the `oragon` package is built by this repository's release
+workflow, uploaded to PyPI by that workflow alone, and approved by a person
+at Oragon Labs. Three records let you check that for yourself.
+
+| Record | Where | What it proves |
+|---|---|---|
+| PyPI attestation (PEP 740) | The file's page on PyPI, "Verified details" | The file was uploaded by this repository's release workflow, through PyPI's trusted publishing |
+| GitHub build attestation | `gh attestation verify` | The wheel was built by this repository's workflow, from the commit the release names |
+| Software bill of materials (CycloneDX) | Inside the wheel, and attached to the GitHub release | Every package an install of this version brings in, at the versions that resolved |
+
+## Check the build
+
+```sh
+pip download oragon==0.1.10 --no-deps -d check/
+gh attestation verify check/oragon-0.1.10-py3-none-any.whl --repo OragonLabs/oragon-sdk
+```
+
+## Read the bill of materials
+
+```sh
+unzip -p check/oragon-0.1.10-py3-none-any.whl 'oragon-0.1.10.dist-info/sboms/oragon.cdx.json'
+```
+
+The same file is attached to the release on GitHub as `oragon-0.1.10.cdx.json`.
+Tools that read CycloneDX (Dependency-Track, Grype, Trivy) take it as it is.
+
+## What the package does when installed
+
+Importing `oragon` opens no network connection, starts no process or
+thread, and installs no startup hook (`.pth` file); the test suite holds
+all three. What it sends, and when, is listed in [your-data.md](your-data.md).
+
+Releases from 0.1.10 carry the bill of materials and the build attestation;
+earlier releases carry the PyPI attestation only.

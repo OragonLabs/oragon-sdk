@@ -9,6 +9,14 @@ benchmark scripts, deploy files) is under the [Apache License 2.0](LICENSE).
 Read it, change it, ship it in your own software, commercial or not. Keep the
 licence notice if you copy whole files.
 
+## Using the package without the engine: Apache 2.0 only
+
+Point the package at a server you already run (`Oragon(base_url=...)`:
+Ollama, vLLM, LM Studio, a cloud API) and no engine is downloaded. Then only
+the Apache License 2.0 applies: no Oragon licence terms, no free-tier limits,
+no check-in, and nothing is sent to Oragon. Your server's own licence covers
+your server.
+
 ## The engine: the Oragon licence
 
 The `oragon` package downloads the engine the first time it is needed. The

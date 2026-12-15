@@ -65,8 +65,8 @@ oragon import ./my-finetune/ --name my-finetune
 oragon import HuggingFaceTB/SmolLM2-135M-Instruct --name smollm2
 ```
 
-Oragon converts the model and optimises it to `q4_k_m` (`--quant q5_k_m`,
-`q8_0` or `none` to choose). Your folder is never changed. Then use it like
+Oragon converts the model and makes it smaller for serving (`--quant compact`, the
+default size; `balanced`, `accurate` or `none` to choose). Your folder is never changed. Then use it like
 any other model:
 
 ```python
@@ -92,11 +92,12 @@ repository, or give the path to the file:
 
 ```python
 Oragon(engine=Engine.EMBEDDED, model="bartowski/Llama-3.2-1B-Instruct-GGUF")
-Oragon(engine=Engine.EMBEDDED, model="bartowski/Llama-3.2-1B-Instruct-GGUF:q8_0")  # choose the quantization
+Oragon(engine=Engine.EMBEDDED, model="bartowski/Llama-3.2-1B-Instruct-GGUF:accurate")  # choose the size
 Oragon(engine=Engine.EMBEDDED, model="./models/my-model.gguf")
 ```
 
-Without a tag you get `q4_k_m`, the same level the built-in list uses. The
+Without a tag you get `compact`, the same size the built-in list uses. Size presets
+are `compact`, `balanced` and `accurate` ([settings-names.md](settings-names.md)). The
 first use downloads the model; later runs find it on disk.
 
 ## Private and gated models

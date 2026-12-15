@@ -27,7 +27,7 @@ from oragon import Oragon, Engine, LocalModel
 client = Oragon(
     engine=Engine.EMBEDDED,
     model=LocalModel.QWEN2_5_1_5B,
-    slots=4,             # lanes: up to 4 free; more than 4 needs a paid plan
+    lanes=4,             # up to 4 lanes free; more than 4 needs a paid plan
     max_queue=512,       # how many may wait for a lane
     max_queue_wait=10,   # seconds a caller will wait; 0 = always wait
 )
