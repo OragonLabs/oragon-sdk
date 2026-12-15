@@ -28,6 +28,10 @@ pip install "oragon[gpu]"          # Linux, Python 3.10+, an NVIDIA driver
 oragon serve Qwen/Qwen2.5-1.5B-Instruct --gpu auto --expose
 ```
 
+This installs [vLLM](https://github.com/vllm-project/vllm) (Apache 2.0), which
+Oragon starts as its model server and uses as it ships. The Oragon engine stays
+in front, with the same API, queue and errors. See [built-on.md](built-on.md).
+
 New work is turned away before the card fills, while running requests finish,
 so there is no out-of-memory crash to recover from. `--gpu-profile auto` reads
 the card and sets itself up; `small`, `balanced` and `throughput` choose
