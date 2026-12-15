@@ -1,0 +1,40 @@
+{
+  "id": "ollama",
+  "name": "Ollama",
+  "ports": [
+    11434
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/api/version",
+      "has_key": "version"
+    }
+  ],
+  "features": {
+    "json_schema": true,
+    "json_object": true,
+    "tool_choice": false,
+    "max_completion_tokens": false,
+    "stream_usage": true,
+    "responses": true,
+    "transcription": true,
+    "embeddings": true,
+    "rerank": false,
+    "tokenize": false
+  },
+  "reasoning_fields": [
+    "reasoning",
+    "thinking",
+    "reasoning_content"
+  ],
+  "context_source": "ollama",
+  "disable_thinking": {
+    "think": false
+  },
+  "notes": "Ignores tool_choice. The OpenAI-compatible route cannot set the context size; the default depends on GPU memory (4,096 under 24 GB) and longer input is cut from the start.",
+  "hints": {
+    "get_model": "ollama pull {model}",
+    "bind_local": "set OLLAMA_HOST=127.0.0.1 before starting Ollama, or put a proxy that checks a key in front of it"
+  }
+}

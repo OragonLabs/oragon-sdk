@@ -1,0 +1,41 @@
+{
+  "id": "localai",
+  "name": "LocalAI",
+  "ports": [
+    8080
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/readyz",
+      "status_only": true
+    },
+    {
+      "path": "/v1/models",
+      "has_key": "data"
+    }
+  ],
+  "features": {
+    "json_schema": null,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": true,
+    "embeddings": true,
+    "rerank": true,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning_content",
+    "reasoning"
+  ],
+  "context_source": "none",
+  "notes": "Listens on all interfaces with no authentication by default.",
+  "port_only": true,
+  "hints": {
+    "get_model": "local-ai models install {model}",
+    "bind_local": "start LocalAI with LOCALAI_ADDRESS=127.0.0.1:8080, or set LOCALAI_API_KEY so it asks for a key"
+  }
+}

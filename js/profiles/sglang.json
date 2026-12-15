@@ -1,0 +1,40 @@
+{
+  "id": "sglang",
+  "name": "SGLang",
+  "ports": [
+    30000
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/get_model_info",
+      "has_key": "model_path"
+    }
+  ],
+  "features": {
+    "json_schema": true,
+    "json_object": true,
+    "tool_choice": null,
+    "max_completion_tokens": true,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": null,
+    "embeddings": null,
+    "rerank": null,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning_content",
+    "reasoning"
+  ],
+  "context_source": "none",
+  "disable_thinking": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "hints": {
+    "get_model": "start SGLang with --model-path {model}",
+    "bind_local": "start SGLang with --host 127.0.0.1, or with --api-key so it asks for a key"
+  }
+}
