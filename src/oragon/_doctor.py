@@ -629,12 +629,20 @@ def run(as_json: bool = False, hash_files: bool = False) -> int:
     elif backend.get("accelerator_visible") and not backend.get("installed"):
         emit('gpu        to serve from a separate GPU server instead: pip install "oragon[gpu]"')
 
+    from .local.download import auto_download_enabled
+
+    fetchable = not binary["found"] and auto_download_enabled()
     if binary["found"]:
         version = f"  ({binary['version']})" if binary["version"] else ""
         emit(f"engine     {binary['path']}{version}")
+    elif fetchable:
+        # A fresh install: the engine of this version downloads by itself.
+        emit("engine     not downloaded yet: it downloads on first use, or now with")
+        emit("           `python -m oragon download engine`")
     else:
-        emit("engine     NOT FOUND: run `python -m oragon doctor --json` for the")
-        emit("           searched paths, or set $ORAGON_SERVE_BIN")
+        emit("engine     NOT FOUND, and downloads are off (ORAGON_AUTO_DOWNLOAD=0):")
+        emit("           `python -m oragon download engine` fetches it, or set")
+        emit("           $ORAGON_SERVE_BIN; `doctor --json` lists the paths searched")
 
     if report["models"]:
         emit("models")
@@ -780,7 +788,10 @@ def run(as_json: bool = False, hash_files: bool = False) -> int:
     lic = report["license"]
     if lic["present"]:
         if lic.get("expired"):
-            emit("license    EXPIRED: run `python -m oragon checkin` to renew")
+            # The engine cannot say whether an expired licence was a paid
+            # plan's, so the line holds for both: free use needs none.
+            emit("license    expired: free use needs none (chat and speech run on")
+            emit("           check-ins); on a paid plan, `python -m oragon checkin` renews it")
         elif "expires_in_days" in lic:
             emit(f"license    valid, expires in {lic['expires_in_days']} days")
         elif lic.get("expires", "").startswith("unchecked"):
@@ -792,8 +803,9 @@ def run(as_json: bool = False, hash_files: bool = False) -> int:
     if set_vars:
         emit("config     " + ", ".join(f"{k}={v}" for k, v in set_vars.items()))
 
-    # The one hard failure worth an exit code: nothing to run models with.
-    return 0 if binary["found"] else 1
+    # The one hard failure worth an exit code: nothing to run models with,
+    # and no way to fetch it on first use.
+    return 0 if binary["found"] or fetchable else 1
 
 
 __all__ = ["collect", "run"]
