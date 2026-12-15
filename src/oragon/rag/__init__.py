@@ -25,7 +25,8 @@ The pieces, separable on purpose:
 - `chunk_text` / `Chunk`: splitting with exact source spans, so every answer
   can cite `file:start-end` offsets a reviewer can open.
 - `ingest` / `read_document`: files to chunks in a store (.txt/.md built in,
-  .pdf via `pip install pypdf`).
+  .pdf via `pip install pypdf`; PDF, Word and HTML with tables kept via
+  `pip install "oragon[docling]"`).
 - `read_pages` / `Page`: a document page by page, each with its number and
   its own heading, so answers can say which page a fact is on and which
   pages are only pictures.
@@ -34,6 +35,12 @@ The pieces, separable on purpose:
   engine. `mode=` picks hybrid, semantic or lexical ranking.
 - `EngineEmbedder`: text to vectors from the engine's own embedding model,
   for filling a vector database you already run.
+- `MemoryRetriever`: the retriever for any client, including one built with
+  `base_url=` for Ollama, vLLM, LM Studio or a cloud API. Ranks by words and
+  meaning when the server has an embedding model, by words when it has none.
+- `ClientEmbedder`: text to vectors from the server a client talks to.
+- `verify_citations`: checks an answer's citations and quotes against the
+  source texts, with no model, so it works on any model's output.
 - `BM25Store`: the pure-Python word-matching fallback: works against any
   engine at all, zero dependencies, no embedding model needed.
 - `VectorStore` / `HybridStore`: the same semantic and fused ranking as the
@@ -47,23 +54,29 @@ The pieces, separable on purpose:
 
 from .adapters import ChromaRetriever, QdrantRetriever
 from .chunking import Chunk, chunk_text
-from .embedding import Embedder, EngineEmbedder
+from .embedding import ClientEmbedder, Embedder, EngineEmbedder
 from .ingest import Page, ingest, read_document, read_pages
+from .memory import MemoryRetriever
 from .native import EngineRetriever
 from .qa import Answer, DocumentQA
 from .store import BM25Store, Retriever, ScoredChunk
 from .vector import HybridStore, VectorStore
+from .verify import CitationCheck, CitationResult, verify_citations
 
 __all__ = [
     "Answer",
     "BM25Store",
     "Chunk",
     "ChromaRetriever",
+    "CitationCheck",
+    "CitationResult",
+    "ClientEmbedder",
     "DocumentQA",
     "Embedder",
     "EngineEmbedder",
     "EngineRetriever",
     "HybridStore",
+    "MemoryRetriever",
     "Page",
     "QdrantRetriever",
     "Retriever",
@@ -73,4 +86,5 @@ __all__ = [
     "ingest",
     "read_document",
     "read_pages",
+    "verify_citations",
 ]

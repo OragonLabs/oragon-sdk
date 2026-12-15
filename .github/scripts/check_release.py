@@ -26,7 +26,9 @@ VERSION = re.search(r'__version__: str = "([^"]+)"',
                     (ROOT / "src" / "oragon" / "_version.py").read_text()).group(1)
 SERVER = "https://sdk-licensing.oragonlabs.com"
 PLATFORMS = ("macos-arm64", "linux-x86_64", "linux-arm64")
-ALLOWED = re.compile(r"oragon/(.+\.py|py\.typed)|oragon-[^/]+\.dist-info/.+")
+# Python files, the type marker, runtime profiles (data the package reads)
+# and the wheel's metadata, which carries the SBOM.
+ALLOWED = re.compile(r"oragon/(.+\.py|py\.typed|runtimes/profiles/[^/]+\.json)|oragon-[^/]+\.dist-info/.+")
 
 
 def wheel(path: str) -> list:

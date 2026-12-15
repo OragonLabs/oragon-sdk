@@ -384,6 +384,10 @@ def _catalogue_entry(raw: typing.Any) -> typing.Optional[CatalogueEntry]:
 # models ship q8_0, where the files are small either way.)
 DEFAULT_QUANT = "q4_k_m"
 
+#: Size presets in Oragon's words, and the quantization level each means. A
+#: reference may name either: `org/repo:balanced` or `org/repo:q5_k_m`.
+QUANT_PRESETS = {"compact": "q4_k_m", "balanced": "q5_k_m", "accurate": "q8_0"}
+
 # An upstream repository reference: "org/repo", optionally ":quant".
 #
 # Deliberately strict. A filesystem path also contains a slash, and a path is
@@ -744,7 +748,7 @@ def resolve_repo_ref(ref: str) -> ModelSource:
     import httpx
 
     repo, _, quant = ref.partition(":")
-    quant = quant or DEFAULT_QUANT
+    quant = QUANT_PRESETS.get((quant or "").lower(), quant) or DEFAULT_QUANT
     headers = _auth_headers()
 
     try:

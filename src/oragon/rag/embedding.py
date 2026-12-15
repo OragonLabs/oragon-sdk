@@ -29,6 +29,7 @@ Use it directly to fill a vector database you already run (`ChromaRetriever`,
 index in this process.
 """
 
+import math
 import typing
 
 from .._core.api_error import ApiError
@@ -130,4 +131,70 @@ class EngineEmbedder:
         return vectors
 
 
-__all__ = ["Embedder", "EngineEmbedder"]
+def _unit(vector: typing.Sequence[float]) -> typing.List[float]:
+    """`vector` scaled to length 1, so a dot product is its cosine."""
+    values = [float(value) for value in vector]
+    norm = math.sqrt(math.fsum(value * value for value in values))
+    return [value / norm for value in values] if norm else values
+
+
+class ClientEmbedder:
+    """Embeddings from whatever server a client talks to.
+
+    For a client built with `base_url=` (Ollama, vLLM, LM Studio, a cloud
+    API), this calls the server's embeddings route through
+    `client.embeddings.create`. `model` names the embedding model to use;
+    left out, the first model the server lists that looks like one is used.
+
+    Vectors come back unit-length whatever the server returns, so the stores
+    in this package can compare them directly.
+    """
+
+    def __init__(self, client: typing.Any, *, model: typing.Optional[str] = None, batch: int = _BATCH):
+        embeddings = getattr(client, "embeddings", None)
+        if not callable(getattr(embeddings, "create", None)):
+            raise ApiError(
+                body="this client has no embeddings to call; build it with "
+                "base_url= for a server, or use EngineEmbedder for the engine"
+            )
+        self._embeddings = embeddings
+        self._model = model
+        self._batch = max(1, int(batch))
+        self._dim: typing.Optional[int] = None
+
+    @property
+    def dim(self) -> int:
+        """Width of the vectors this server produces, measured on first use."""
+        if self._dim is None:
+            self.embed(["dimension"])
+        return int(self._dim or 0)
+
+    def embed(self, texts: typing.Sequence[str]) -> typing.List[typing.List[float]]:
+        """One unit-length vector per text, in the order the texts came in."""
+        if isinstance(texts, str):
+            raise ApiError(
+                body="embed() takes a list of texts, not one string; "
+                "pass [text] to embed a single one"
+            )
+        items = [str(text) for text in texts]
+        out: typing.List[typing.List[float]] = []
+        for start in range(0, len(items), self._batch):
+            part = items[start:start + self._batch]
+            vectors = self._embeddings.create(part, model=self._model)
+            if not isinstance(vectors, list) or len(vectors) != len(part):
+                raise ApiError(body="the server returned a different number of embeddings than texts sent")
+            out.extend(_unit(vector) for vector in vectors)
+        if out:
+            self._dim = len(out[0])
+        return out
+
+    def embed_one(self, text: str) -> typing.List[float]:
+        """The vector for a single text."""
+        vectors = self.embed([text])
+        return vectors[0] if vectors else []
+
+    def __call__(self, texts: typing.Sequence[str]) -> typing.List[typing.List[float]]:
+        return self.embed(texts)
+
+
+__all__ = ["ClientEmbedder", "Embedder", "EngineEmbedder"]

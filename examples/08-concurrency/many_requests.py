@@ -25,7 +25,7 @@ async def ask(client, question: str):
 
 
 async def main() -> None:
-    async with AsyncOragon(engine=Engine.EMBEDDED, model=MODEL, slots=4) as client:
+    async with AsyncOragon(engine=Engine.EMBEDDED, model=MODEL, lanes=4) as client:
         await ask(client, "warm-up")   # loads the model before the clock starts
 
         started = time.perf_counter()

@@ -1,0 +1,27 @@
+{
+  "id": "openai",
+  "name": "OpenAI",
+  "ports": [],
+  "openai_path": "/v1",
+  "hosts": [
+    "api.openai.com"
+  ],
+  "fingerprint": [],
+  "features": {
+    "json_schema": true,
+    "json_object": true,
+    "tool_choice": true,
+    "max_completion_tokens": true,
+    "stream_usage": true,
+    "responses": true,
+    "transcription": true,
+    "embeddings": true,
+    "rerank": false,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning"
+  ],
+  "context_source": "none",
+  "notes": "A cloud API: prompts and answers leave the machine."
+}
