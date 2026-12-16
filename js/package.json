@@ -1,0 +1,54 @@
+{
+  "name": "@oragonlabs/oragon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Oragon's client for any server that speaks the OpenAI API: one reasoning field, tool calls recovered, checked JSON, choices, typed errors.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OragonLabs/oragon-sdk.git",
+    "directory": "js"
+  },
+  "homepage": "https://github.com/OragonLabs/oragon-sdk/tree/main/js",
+  "keywords": [
+    "oragon",
+    "llm",
+    "openai",
+    "ollama",
+    "vllm",
+    "lm-studio",
+    "structured-output",
+    "tool-calling"
+  ],
+  "scripts": {
+    "profiles": "node scripts/profiles.mjs",
+    "sync-profiles": "node scripts/profiles.mjs --sync",
+    "build": "node scripts/profiles.mjs && node scripts/clean.mjs && tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json",
+    "test": "npm run build && tsc -p test/tsconfig.json && node --test test/*.test.mjs",
+    "prepack": "npm run build && node -e \"for (const f of ['LICENSE','NOTICE']) require('fs').copyFileSync('../' + f, f)\""
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}

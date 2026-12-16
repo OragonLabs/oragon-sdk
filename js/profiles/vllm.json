@@ -1,0 +1,41 @@
+{
+  "id": "vllm",
+  "name": "vLLM",
+  "ports": [
+    8000
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/v1/models",
+      "owned_by": "vllm"
+    }
+  ],
+  "features": {
+    "json_schema": true,
+    "json_object": true,
+    "tool_choice": null,
+    "max_completion_tokens": true,
+    "stream_usage": true,
+    "responses": true,
+    "transcription": null,
+    "embeddings": null,
+    "rerank": null,
+    "tokenize": true
+  },
+  "reasoning_fields": [
+    "reasoning",
+    "reasoning_content"
+  ],
+  "context_source": "vllm",
+  "disable_thinking": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "notes": "Tool calls need the server started with --enable-auto-tool-choice and a --tool-call-parser; without them a forced tool_choice is refused.",
+  "hints": {
+    "get_model": "restart the server with {model} as its model",
+    "bind_local": "start it with --host 127.0.0.1, or with --api-key so it asks for a key"
+  }
+}

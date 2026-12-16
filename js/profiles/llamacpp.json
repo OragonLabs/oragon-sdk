@@ -1,0 +1,32 @@
+{
+  "id": "llamacpp",
+  "name": "llama.cpp server",
+  "ports": [
+    8080
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/props",
+      "has_key": "default_generation_settings"
+    }
+  ],
+  "features": {
+    "json_schema": true,
+    "json_object": false,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": false,
+    "embeddings": null,
+    "rerank": null,
+    "tokenize": true
+  },
+  "reasoning_fields": [
+    "reasoning_content",
+    "reasoning"
+  ],
+  "context_source": "llamacpp",
+  "notes": "Tool calls need the server started with --jinja. Reports its context size at /props."
+}

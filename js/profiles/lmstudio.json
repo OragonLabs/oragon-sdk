@@ -1,0 +1,36 @@
+{
+  "id": "lmstudio",
+  "name": "LM Studio",
+  "ports": [
+    1234
+  ],
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/api/v0/models",
+      "has_key": "data"
+    }
+  ],
+  "features": {
+    "json_schema": true,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": false,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": false,
+    "embeddings": true,
+    "rerank": null,
+    "tokenize": null
+  },
+  "reasoning_fields": [
+    "reasoning",
+    "reasoning_content"
+  ],
+  "context_source": "lmstudio",
+  "notes": "Structured output often fails on models under 7B. No speech-to-text route.",
+  "hints": {
+    "get_model": "lms get {model}",
+    "bind_local": "turn off \"Serve on Local Network\" in LM Studio's server settings, or turn on its authentication"
+  }
+}
