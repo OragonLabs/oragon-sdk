@@ -23,6 +23,7 @@ from oragon import (
     VoiceAllowanceError,
     VoiceCall,
     VoiceCallLimitError,
+    VoiceDialError,
     VoiceEvent,
     VoiceTrialEndedError,
     VoiceUnavailableError,
@@ -615,6 +616,71 @@ def test_the_async_call_takes_the_same_settings_and_runs_async_tools_on_the_loop
     assert [m["type"] for m in engine.sent] == ["voice_open", "voice_audio", "voice_say", "voice_interrupt",
                                                  "voice_commit", "playout_mark", "tool_result", "voice_close"]
     assert call.closed and call.voice_seconds == 12.5
+
+
+# --- placing phone calls -----------------------------------------------------
+
+
+class _Dialer(_Engine):
+    """An engine that places phone calls: `voice_dial` is answered by one
+    event, read back as the real engine's `control` does."""
+
+    def __init__(self, answer):
+        super().__init__()
+        self.answer = answer
+
+    def control(self, payload):
+        payload = json.loads(json.dumps(payload))
+        self.sent.append(payload)
+        event = {**self.answer, "id": "d1"}
+        if event.get("type") == "error":
+            raise error_for(event.get("code"), event.get("message", ""))
+        return event
+
+
+def test_dial_sends_only_what_was_set_and_returns_the_carriers_id():
+    engine = _Dialer({"type": "voice_dialed", "call_sid": "CA42", "status": "queued"})
+    sid = _client(engine).dial("+15550100", "+15550199", greeting="Hello, this is the clinic.",
+                               interruptions=False, dtmf_interrupt="*", dtmf_text=True, speed=1.1,
+                               tools=[{"type": "function", "function": {"name": "book"}}],
+                               webhook="https://hooks.example.com/calls")
+    assert sid == "CA42"
+    assert engine.sent == [{
+        "type": "voice_dial", "to": "+15550100", "from": "+15550199", "greeting": "Hello, this is the clinic.",
+        "interruptions": "off", "dtmf_interrupt": "*", "dtmf_text": "on", "speed": 1.1,
+        "tools": [{"type": "function", "function": {"name": "book"}}], "webhook": "https://hooks.example.com/calls",
+    }]
+    _client(engine).dial("+15550100", "+15550199")
+    assert engine.sent[-1] == {"type": "voice_dial", "to": "+15550100", "from": "+15550199"}
+
+
+@pytest.mark.parametrize("code,cls", [
+    ("dial_failed", VoiceDialError),
+    ("voice_door_unavailable", PaidPlanRequiredError),
+    ("malformed_request", MalformedRequestError),
+])
+def test_a_call_that_cannot_be_placed_raises_its_own_type(code, cls):
+    engine = _Dialer({"type": "error", "code": code, "message": "The 'To' number is not valid."})
+    with pytest.raises(cls) as raised:
+        _client(engine).dial("+1", "+15550199")
+    assert raised.value.code == cls.code and not raised.value.retryable
+
+
+def test_a_phone_calls_tools_are_definitions_its_webhook_runs():
+    engine = _Dialer({"type": "voice_dialed", "call_sid": "CA1"})
+    with pytest.raises(TypeError):
+        _client(engine).dial("+15550100", "+15550199", tools=[lambda: "no"])
+    assert not engine.sent, "nothing was sent"
+
+
+def test_the_async_client_dials_off_the_event_loop():
+    engine = _Dialer({"type": "voice_dialed", "call_sid": "CA7", "status": "queued"})
+    executor = concurrent.futures.ThreadPoolExecutor(2)
+    client = call_module.AsyncLocalVoiceClient(call_module.LocalVoiceClient(engine), executor)
+    sid = asyncio.run(client.dial("+15550100", "+15550199", turn="silence"))
+    executor.shutdown()
+    assert sid == "CA7"
+    assert engine.sent == [{"type": "voice_dial", "to": "+15550100", "from": "+15550199", "turn": "silence"}]
 
 
 # --- LocalAudio ----------------------------------------------------------------

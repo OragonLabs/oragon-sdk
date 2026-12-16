@@ -629,6 +629,31 @@ def _switch(value: typing.Union[bool, str]) -> str:
     return str(value)
 
 
+def _dial_request(
+    to: str,
+    from_: str,
+    settings: typing.Dict[str, typing.Any],
+) -> typing.Dict[str, typing.Any]:
+    """`voice_dial` with the settings that were set, and only those."""
+    request: typing.Dict[str, typing.Any] = {"type": "voice_dial", "to": str(to), "from": str(from_)}
+    tools = settings.pop("tools", None)
+    if tools is not None:
+        if not all(isinstance(tool, collections.abc.Mapping) for tool in tools):
+            raise TypeError("a phone call's tools are tool definitions (dicts); its webhook runs them")
+        request["tools"] = [dict(tool) for tool in tools]
+    for name, value in settings.items():
+        if value is None:
+            continue
+        if name in ("interruptions", "dtmf_text"):
+            value = _switch(value)
+        elif name == "speed":
+            value = float(value)
+        else:
+            value = str(value)
+        request[name] = value
+    return request
+
+
 class LocalVoiceClient:
     """Voice calls with an agent on the engine: `client.voice`."""
 
@@ -689,6 +714,48 @@ class LocalVoiceClient:
         """
         return self._open(instructions, history, tools, on_tool, voice, speed, turn, interruptions, echo,
                           sample_rate, None)
+
+    def dial(
+        self,
+        to: str,
+        from_: str,
+        *,
+        instructions: typing.Optional[str] = None,
+        greeting: typing.Optional[str] = None,
+        voice: typing.Optional[str] = None,
+        speed: typing.Optional[float] = None,
+        turn: typing.Optional[Turn] = None,
+        interruptions: typing.Optional[typing.Union[bool, str]] = None,
+        tools: typing.Optional[typing.Sequence[typing.Mapping[str, typing.Any]]] = None,
+        webhook: typing.Optional[str] = None,
+        dtmf_interrupt: typing.Optional[str] = None,
+        dtmf_text: typing.Optional[bool] = None,
+    ) -> str:
+        """Ring a phone number; when it is answered, the agent talks with
+        whoever picks up. Needs the paid engine set up for phone calls.
+
+        `to` is the number to ring and `from_` one of your phone numbers,
+        such as `"+15550100"`. `greeting` is what the agent says first; the
+        other settings are as for `open()`. The call has no client here:
+        its events and its tool calls go to `webhook` (or the engine's own),
+        and `tools` are tool definitions that webhook runs.
+        `dtmf_interrupt` is the keypad keys that stop the agent, and
+        `dtmf_text=True` passes keys pressed into the conversation.
+
+            sid = client.voice.dial("+15550100", "+15550199",
+                                    greeting="Hello, this is the clinic.")
+
+        Returns the call's id from the phone carrier. Raises
+        `PaidPlanRequiredError` on an engine or plan without phone calls,
+        and `VoiceDialError` when the carrier will not place the call.
+        """
+        request = _dial_request(to, from_, {
+            "instructions": instructions, "greeting": greeting, "voice": voice, "speed": speed,
+            "turn": turn, "interruptions": interruptions, "tools": tools, "webhook": webhook,
+            "dtmf_interrupt": dtmf_interrupt, "dtmf_text": dtmf_text,
+        })
+        answer = self._engine.control(request)
+        return _string(answer.get("call_sid")) or ""
 
     def _open(
         self,
@@ -889,6 +956,33 @@ class AsyncLocalVoiceClient:
         return AsyncVoiceCall(
             lambda loop: self._sync._open(instructions, history, tools, on_tool, voice, speed, turn,
                                           interruptions, echo, sample_rate, loop),
+            self._executor,
+        )
+
+    async def dial(
+        self,
+        to: str,
+        from_: str,
+        *,
+        instructions: typing.Optional[str] = None,
+        greeting: typing.Optional[str] = None,
+        voice: typing.Optional[str] = None,
+        speed: typing.Optional[float] = None,
+        turn: typing.Optional[Turn] = None,
+        interruptions: typing.Optional[typing.Union[bool, str]] = None,
+        tools: typing.Optional[typing.Sequence[typing.Mapping[str, typing.Any]]] = None,
+        webhook: typing.Optional[str] = None,
+        dtmf_interrupt: typing.Optional[str] = None,
+        dtmf_text: typing.Optional[bool] = None,
+    ) -> str:
+        """`LocalVoiceClient.dial`, for asyncio."""
+        from ..local.aio import _in_thread
+
+        sync = self._sync
+        return await _in_thread(
+            lambda: sync.dial(to, from_, instructions=instructions, greeting=greeting, voice=voice, speed=speed,
+                              turn=turn, interruptions=interruptions, tools=tools, webhook=webhook,
+                              dtmf_interrupt=dtmf_interrupt, dtmf_text=dtmf_text),
             self._executor,
         )
 
