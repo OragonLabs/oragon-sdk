@@ -49,6 +49,6 @@
     "prepack": "npm run build && node -e \"for (const f of ['LICENSE','NOTICE']) require('fs').copyFileSync('../' + f, f)\""
   },
   "devDependencies": {
-    "typescript": "^5.6.0"
+    "typescript": "^7.0.2"
   }
 }
