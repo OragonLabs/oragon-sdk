@@ -1,7 +1,7 @@
 # Run N-ATLaS locally and use it from Python
 
 [N-ATLaS](https://huggingface.co/NCAIR1/N-ATLaS) is an open language model
-for Yoruba, Hausa, Igbo and Nigerian-accented English, released by Awarri
+for Yoruba, Hausa, Igbo and English as spoken in Nigeria, released by Awarri
 Technologies with Nigeria's Federal Ministry of Communications, Innovation
 and Digital Economy. It is an 8B model. This recipe runs it on your own
 machine with the llama.cpp server or Ollama, then calls it through the
@@ -27,7 +27,7 @@ September 2025) in short. The model card is the authority; read it in full.
 | Intended for | Research, education, accessibility, civic technology, language and cultural preservation, community projects |
 | Not allowed | Surveillance, discriminatory profiling, disinformation or impersonation, military use, scraping or profiling personal data |
 | Commercial | Described as not an enterprise-grade or commercial system; commercial or large-scale use needs a separate agreement |
-| Law | Nigerian law; disputes go to mediation first |
+| Law | The law of Nigeria; disputes go to mediation first |
 
 The model card describes N-ATLaS as a fine-tune of Meta's Llama 3 8B, so
 check whether Meta's licence for that model applies to your use as well.

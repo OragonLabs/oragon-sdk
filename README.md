@@ -143,7 +143,7 @@ one set of typed errors work the same there. See
 | Ollama answers ignore the start of my prompt | [docs/fixes/ollama-ignores-start-of-prompt.md](docs/fixes/ollama-ignores-start-of-prompt.md) |
 | Ollama returns JSON that does not match my schema | [docs/fixes/ollama-json-does-not-match-schema.md](docs/fixes/ollama-json-does-not-match-schema.md) |
 | Move from Ollama to vLLM without changing code | [docs/fixes/ollama-to-vllm.md](docs/fixes/ollama-to-vllm.md) |
-| Run N-ATLaS, a Nigerian open model, locally | [docs/recipes/n-atlas-local.md](docs/recipes/n-atlas-local.md) |
+| Run N-ATLaS, an open model from Nigeria, locally | [docs/recipes/n-atlas-local.md](docs/recipes/n-atlas-local.md) |
 
 LangChain, LlamaIndex and the `llm` tool get their own packages:
 `langchain-oragon`, `llama-index-llms-oragon` and `llm-oragon`

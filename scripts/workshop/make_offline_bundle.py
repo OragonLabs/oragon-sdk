@@ -1,7 +1,7 @@
 """Build a folder that runs an Oragon workshop with no mobile data.
 
-    python tools/workshop/make_offline_bundle.py --out workshop-bundle
-    python tools/workshop/make_offline_bundle.py --out workshop-bundle --with-model
+    python scripts/workshop/make_offline_bundle.py --out workshop-bundle
+    python scripts/workshop/make_offline_bundle.py --out workshop-bundle --with-model
 
 Run it once, on a machine with internet. The folder it writes holds:
 
