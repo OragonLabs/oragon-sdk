@@ -564,6 +564,37 @@ class VoiceCall:
             self.abort()
 
 
+#: The end-of-turn model used when Oragon's catalogue names none (offline,
+#: before it was ever read); otherwise the catalogue's default `turn` model.
+TURN_FALLBACK = "smart-turn-v3"
+
+
+def _turn_model(engine: LocalEngine) -> typing.Optional[str]:
+    """The end-of-turn model for smart turns, chosen as the voice model is:
+    this machine's, else the catalogue's default. None for an engine on
+    another machine, whose models are its operator's."""
+    if engine._tcp is not None:
+        return None
+    from ..local.download import default_model, installed_name
+
+    return installed_name(default_model("turn", TURN_FALLBACK))
+
+
+def _fetch_turn_model(engine: LocalEngine) -> None:
+    """Install the end-of-turn model before a call with smart turns opens, on
+    first use where fetching is allowed. The engine finds it when the call
+    opens. Never fails the call: without the model, turns end on a pause."""
+    name = _turn_model(engine)
+    if name is None:
+        return
+    from ..local.download import maybe_download_speech
+
+    try:
+        maybe_download_speech(name)
+    except (ApiError, OSError) as exc:
+        log.info("smart turns will end on a pause: the end-of-turn model could not be fetched (%s)", exc)
+
+
 def _missing_model(engine: LocalEngine, missing: BaseException) -> typing.Optional[str]:
     """The model to fetch for a call refused for want of it: only on this
     machine's own engine, whose models the SDK installs."""
@@ -700,6 +731,8 @@ class LocalVoiceClient:
             request["turn"] = str(turn)
         if interruptions is not None:
             request["interruptions"] = _switch(interruptions)
+        if turn in (None, "smart"):
+            _fetch_turn_model(engine)
         return _with_models(engine, lambda: VoiceCall(engine, request, registry, on_tool, loop))
 
 
