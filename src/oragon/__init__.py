@@ -52,6 +52,13 @@ from .local.errors import (
     SpeechUnavailableError,
     SpeechOutUnavailableError,
     TidyUnavailableError,
+    TtsAllowanceError,
+    TtsError,
+    TtsUnavailableError,
+    VoiceAllowanceError,
+    VoiceCallLimitError,
+    VoiceTrialEndedError,
+    VoiceUnavailableError,
     ModelNotFoundError,
     EngineNotFoundError,
 )
@@ -63,6 +70,8 @@ from .schema.message import MessageRequest
 from .local.audio import CancelToken
 from .mcp import MCPServer
 from .schema.speech import LiveEvent, Segment, Speech, SpeechUpdate, TranscribeProgress, Transcript
+from .schema.voice import VoiceEvent
+from .voice import AsyncVoiceCall, VoiceCall
 from .schema.toolcall import ToolCall, ToolCallFunction
 from .types.engines import Engine, Engines
 from .types.local_models import (
@@ -123,6 +132,11 @@ __all__ = [
     "Segment",
     "LiveEvent",
     "Speech",
+    # Voice calls with an agent: `client.voice.open()`; `oragon.voice`
+    # holds LocalAudio, the microphone and speaker.
+    "VoiceCall",
+    "AsyncVoiceCall",
+    "VoiceEvent",
     # Failures worth catching. `ApiError` is the base of all of them, so
     # `except ApiError` still catches everything this SDK raises.
     "ApiError",
@@ -143,6 +157,13 @@ __all__ = [
     "SpeechUnavailableError",
     "TidyUnavailableError",
     "SpeechOutUnavailableError",
+    "TtsUnavailableError",
+    "TtsAllowanceError",
+    "TtsError",
+    "VoiceUnavailableError",
+    "VoiceTrialEndedError",
+    "VoiceAllowanceError",
+    "VoiceCallLimitError",
     "SpeechAllowanceError",
     "CheckinRequiredError",
     "SignupRequiredError",
