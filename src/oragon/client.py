@@ -17,6 +17,7 @@ from .local.aio import (
 from .local.audio import AsyncLocalAudioClient, LocalAudioClient
 from .local.client import LocalChatClient
 from .local.engine import LocalEngine, default_socket_path
+from .voice._call import AsyncLocalVoiceClient, LocalVoiceClient, _NoVoice
 from .types.engines import ENGINE_NAMES, Engine, Engines, LOCAL_ENGINES
 from .types.local_models import EmbeddingModels, LocalModels
 from ._core.api_error import ApiError
@@ -119,8 +120,9 @@ def _build_local_engine(
 ) -> LocalEngine:
     """One place the sync and async entry points build their engine, so the
     two construct identically by construction."""
-    # `role` is "both" (one engine for chat and speech), or one half of the
-    # split `_build_local_engines` makes: "chat" or "speech". A speech engine
+    # `role` is "both" (one engine for chat and speech), or one part of the
+    # split `_build_local_engines` makes: "chat", "speech" or "voice" (chat
+    # and speech in one engine, as a voice call needs both). A speech engine
     # never loads anything chat needs, so the chat-side options stay off it.
     if role == "speech":
         draft_model = embed_model = warm_prompt = None
@@ -240,7 +242,7 @@ def _build_local_engine(
         embed_model=embed_model,
         speech_only=role == "speech",
         speech=role != "chat",
-        defer_default_model=role == "chat",
+        defer_default_model=role in ("chat", "voice"),
         # The Oragon key this client runs on, given in code as an API key is.
         # Both engines of a split client use it, and the same licence folder.
         license_key=license_key,
@@ -248,9 +250,9 @@ def _build_local_engine(
     )
 
 
-def _build_local_engines(**options: typing.Any) -> typing.Tuple[LocalEngine, LocalEngine]:
-    """The engine chat runs on and the one speech runs on: one engine for
-    both when a chat model was named."""
+def _build_local_engines(**options: typing.Any) -> typing.Tuple[LocalEngine, LocalEngine, LocalEngine]:
+    """The engines chat, speech and voice calls run on: one engine for all
+    three when a chat model was named."""
     # Naming a model (here, or as $ORAGON_MODEL) says chat is wanted: one
     # engine loads it at start and serves speech beside it, as always. Naming
     # none, on an embedded engine, means audio must not cost a chat model:
@@ -267,8 +269,14 @@ def _build_local_engines(**options: typing.Any) -> typing.Tuple[LocalEngine, Loc
     )
     if not apart:
         engine = _build_local_engine(**options)
-        return engine, engine
-    return _build_local_engine(**options, role="chat"), _build_local_engine(**options, role="speech")
+        return engine, engine, engine
+    # A voice call needs chat and speech in one engine, so apart, it gets an
+    # engine of its own, started only when a call is opened.
+    return (
+        _build_local_engine(**options, role="chat"),
+        _build_local_engine(**options, role="speech"),
+        _build_local_engine(**options, role="voice"),
+    )
 
 
 def _running(chat: LocalEngine, speech: LocalEngine) -> LocalEngine:
@@ -459,6 +467,9 @@ class Oragon:
     comes only with the first chat call, in a process of its own, so live
     sessions carry on undisturbed. Name a model and one engine serves both.
 
+    `client.voice.open()` opens a voice call with an agent that listens and
+    answers out loud (`oragon.voice`).
+
     If the on-device engine crashes or stops answering on the GPU, the next
     call starts it on the CPU, where it stays for this client:
     `client.fell_back_to_cpu` says so, and `cpu_fallback=False` keeps the GPU.
@@ -564,7 +575,8 @@ class Oragon:
             raise ApiError(body="fallback_urls needs base_url: it lists servers to use when that one fails")
         if base_url is not None:
             self.engine = "remote"
-            self._local_engine = self._speech_engine = None
+            self._local_engine = self._speech_engine = self._voice_engine = None
+            self.voice = _NoVoice()
             self._transport, self.chat = _remote_parts(
                 base_url=base_url, model=model, api_key=api_key, timeout=timeout,
                 max_concurrency=max_concurrency, httpx_client=httpx_client, fallback_urls=fallback_urls,
@@ -589,7 +601,7 @@ class Oragon:
         _messages.start()
 
         if engine in LOCAL_ENGINES:
-            self._local_engine, self._speech_engine = _build_local_engines(
+            self._local_engine, self._speech_engine, self._voice_engine = _build_local_engines(
                 engine=engine,
                 model=model,
                 gpu_server=gpu_server,
@@ -634,10 +646,13 @@ class Oragon:
             )
             self.chat = LocalChatClient(self._local_engine)
             self.audio = LocalAudioClient(self._speech_engine)
+            self.voice = LocalVoiceClient(self._voice_engine)
             return
 
         self._local_engine = None
         self._speech_engine = None
+        self._voice_engine = None
+        self.voice = _NoVoice()
         _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
 
         # Resolved here rather than as a default argument so the environment is
@@ -720,14 +735,15 @@ class Oragon:
         """True once the on-device engine failed on the GPU (it crashed or
         stopped answering) and was started again on the CPU, where it stays
         for this client. Off with `cpu_fallback=False`."""
-        return _fell_back_to_cpu(self._local_engine, self._speech_engine)
+        return _fell_back_to_cpu(self._local_engine, self._speech_engine, self._voice_engine)
 
     def close(self) -> None:
         """Shut down the local model process, or close the connection to the
         server a `base_url=` client uses."""
         if getattr(self, "_transport", None) is not None:
             self._transport.close()
-        for engine in {id(e): e for e in (self._local_engine, self._speech_engine) if e is not None}.values():
+        for engine in {id(e): e for e in (self._local_engine, self._speech_engine, self._voice_engine)
+                       if e is not None}.values():
             engine.close()
 
     def __enter__(self) -> "Oragon":
@@ -815,7 +831,8 @@ class AsyncOragon:
             raise ApiError(body="fallback_urls needs base_url: it lists servers to use when that one fails")
         if base_url is not None:
             self.engine = "remote"
-            self._local_engine = self._speech_engine = None
+            self._local_engine = self._speech_engine = self._voice_engine = None
+            self.voice = _NoVoice()
             self._httpx = None
             self._transport, sync_chat = _remote_parts(
                 base_url=base_url, model=model, api_key=api_key, timeout=timeout,
@@ -846,7 +863,7 @@ class AsyncOragon:
         _messages.start()
 
         if engine in LOCAL_ENGINES:
-            self._local_engine, self._speech_engine = _build_local_engines(
+            self._local_engine, self._speech_engine, self._voice_engine = _build_local_engines(
                 engine=engine,
                 model=model,
                 gpu_server=gpu_server,
@@ -907,10 +924,13 @@ class AsyncOragon:
             self.audio = AsyncLocalAudioClient(
                 LocalAudioClient(self._speech_engine), executor=self._pool
             )
+            self.voice = AsyncLocalVoiceClient(LocalVoiceClient(self._voice_engine), executor=self._pool)
             return
 
         self._local_engine = None
         self._speech_engine = None
+        self._voice_engine = None
+        self.voice = _NoVoice()
         _defaulted_timeout = timeout if timeout is not None else 60 if httpx_client is None else None
 
         api_key = api_key if api_key is not None else config.api_key
@@ -996,13 +1016,14 @@ class AsyncOragon:
         """True once the on-device engine failed on the GPU (it crashed or
         stopped answering) and was started again on the CPU, where it stays
         for this client. Off with `cpu_fallback=False`."""
-        return _fell_back_to_cpu(self._local_engine, self._speech_engine)
+        return _fell_back_to_cpu(self._local_engine, self._speech_engine, self._voice_engine)
 
     async def aclose(self) -> None:
         """Shut down whichever transport this client owns."""
         if getattr(self, "_transport", None) is not None:
             self._transport.close()
-        for engine in {id(e): e for e in (self._local_engine, self._speech_engine) if e is not None}.values():
+        for engine in {id(e): e for e in (self._local_engine, self._speech_engine, self._voice_engine)
+                       if e is not None}.values():
             engine.close()
         if self._httpx is not None:
             await self._httpx.aclose()
