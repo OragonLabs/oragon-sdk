@@ -1,0 +1,10 @@
+Ikeja Power Services
+Invoice no. IPS/1187
+Issued 14 December 2026
+Bill to: Adeyemi Bakery, 12 Allen Avenue, Ikeja
+
+Generator servicing (20 kVA)        1    85,000.00
+Replacement fuel filter             2     6,500.00   13,000.00
+Call-out fee                        1     5,000.00
+
+Amount payable: NGN 103,000.00

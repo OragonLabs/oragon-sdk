@@ -12,6 +12,12 @@ running on this machine) and, if you like, `model`.
 | Cactus, in this process | `CactusChat` (tool calls and checked JSON) | `pip install "oragon[cactus]"` |
 | The `llm` command-line tool | Every local server's models, as `runtime/model` | `pip install "oragon[llm]"` |
 
+Each adapter also has a package of its own, under the name its framework's
+users search for, with the same classes: `langchain-oragon`
+(`from langchain_oragon import ChatOragon`), `llama-index-llms-oragon`
+(`from llama_index.llms.oragon import OragonLLM`) and `llm-oragon`
+(`llm install llm-oragon`). Their sources are in [packages/](../packages/).
+
 ```python
 from oragon.integrations.langchain import OragonChatModel
 

@@ -16,12 +16,14 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - run: pip install "ruff>=0.9"
-      - run: ruff check src tests
+      - run: ruff check src tests packages scripts examples/12-any-server-invoice
       - name: Every example and benchmark compiles
         run: python -m compileall -q examples benchmarks
 
@@ -41,21 +43,51 @@ jobs:
             python: "3.13"
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
       - run: python -m pytest -q
+      - name: The example app's offline tests
+        run: python -m pytest -q examples/12-any-server-invoice
+
+  # Red Hat Enterprise Linux 9 ships Python 3.9 for its whole life, and
+  # regulated sites run it. Red Hat's own UBI 9 image, pinned by digest.
+  rhel9:
+    name: test (RHEL 9 UBI, Python 3.9)
+    runs-on: ubuntu-24.04
+    container:
+      # registry.access.redhat.com/ubi9/python-39:latest on 2026-12-15
+      image: registry.access.redhat.com/ubi9/python-39@sha256:1a8c186017ebc81f56e2b080dc64197496fb16c4d452f0089b40660454d795be
+      # The image runs as an unprivileged user that cannot write the
+      # checkout GitHub mounts in; root inside a throwaway container can.
+      options: --user 0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: python3 --version
+      - run: python3 -m pip install -e ".[dev]"
+      - run: python3 -m pytest -q
 
   wheel:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - run: pip install build
       - run: python -m build --wheel
       - name: One plain wheel, Python files only
         run: python .github/scripts/check_release.py wheel dist/*.whl
+      - name: The framework adapter packages build
+        run: |
+          for package in packages/*/; do
+            python -m build --wheel --outdir "dist-packages/$(basename "$package")" "$package"
+          done

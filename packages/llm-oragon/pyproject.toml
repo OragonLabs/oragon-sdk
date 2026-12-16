@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-oragon"
+version = "0.1.0"
+description = "LLM plugin: every model on the Ollama, LM Studio, vLLM or llama.cpp servers running on this machine"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Oragon Labs", email = "hello@oragonlabs.com" }]
+keywords = ["llm", "llm-plugin", "ollama", "vllm", "lm-studio", "llama-cpp", "local-llm", "oragon"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "oragon[llm]>=0.1.9",
+    "llm>=0.19",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/OragonLabs/oragon-sdk/tree/main/packages/llm-oragon"
+Documentation = "https://github.com/OragonLabs/oragon-sdk/blob/main/docs/integrations.md"
+Source = "https://github.com/OragonLabs/oragon-sdk"
+Issues = "https://github.com/OragonLabs/oragon-sdk/issues"
+
+# The same name as the entry point inside `oragon`: with both installed,
+# the plugin is registered once.
+[project.entry-points.llm]
+oragon = "llm_oragon"
+
+[tool.hatch.build.targets.wheel]
+include = ["llm_oragon.py"]
