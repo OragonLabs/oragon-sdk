@@ -58,6 +58,7 @@ PUBLIC = {
     "VoiceTrialEndedError",
     "VoiceAllowanceError",
     "VoiceCallLimitError",
+    "VoiceDialError",
     "CheckinRequiredError",
     # Chat on a computer that has used its tokens without an account.
     "SignupRequiredError",
