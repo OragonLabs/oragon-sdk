@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "langchain-oragon"
+version = "0.1.0"
+description = "LangChain chat models for Ollama, LM Studio, vLLM, llama.cpp and any OpenAI-compatible server, through the Oragon SDK"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+authors = [{ name = "Oragon Labs", email = "hello@oragonlabs.com" }]
+keywords = ["langchain", "ollama", "vllm", "lm-studio", "llama-cpp", "local-llm", "openai-compatible", "oragon"]
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Developers",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "oragon[langchain]>=0.1.9",
+    "langchain-core>=0.2,<2",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/OragonLabs/oragon-sdk/tree/main/packages/langchain-oragon"
+Documentation = "https://github.com/OragonLabs/oragon-sdk/blob/main/docs/integrations.md"
+Source = "https://github.com/OragonLabs/oragon-sdk"
+Issues = "https://github.com/OragonLabs/oragon-sdk/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["langchain_oragon"]
