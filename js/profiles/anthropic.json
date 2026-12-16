@@ -1,0 +1,28 @@
+{
+  "id": "anthropic",
+  "name": "Anthropic",
+  "api_style": "anthropic",
+  "ports": [],
+  "openai_path": "/v1",
+  "hosts": [
+    "api.anthropic.com"
+  ],
+  "fingerprint": [],
+  "features": {
+    "json_schema": false,
+    "json_object": false,
+    "tool_choice": false,
+    "max_completion_tokens": false,
+    "stream_usage": true,
+    "responses": false,
+    "transcription": false,
+    "embeddings": false,
+    "rerank": false,
+    "tokenize": false
+  },
+  "reasoning_fields": [
+    "reasoning"
+  ],
+  "context_source": "none",
+  "notes": "A cloud API: prompts and answers leave the machine. Speaks the Messages API, which the SDK translates. A forced tool choice is asked for in words and checked, since some models refuse it; JSON output is checked after the answer."
+}

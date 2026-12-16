@@ -1,0 +1,76 @@
+{
+  "id": "ollama",
+  "name": "Ollama",
+  "ports": [
+    11434
+  ],
+  "address_env": "OLLAMA_HOST",
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/api/version",
+      "has_key": "version"
+    }
+  ],
+  "features": {
+    "json_schema": true,
+    "json_object": true,
+    "tool_choice": false,
+    "max_completion_tokens": false,
+    "stream_usage": true,
+    "responses": true,
+    "transcription": true,
+    "embeddings": true,
+    "rerank": false,
+    "tokenize": false,
+    "finish_length": null
+  },
+  "reasoning_fields": [
+    "reasoning",
+    "thinking",
+    "reasoning_content"
+  ],
+  "context_source": "ollama",
+  "disable_thinking": {
+    "think": false
+  },
+  "notes": "Ignores tool_choice and max_completion_tokens (the SDK sends max_tokens). The OpenAI route takes a JSON schema in response_format. Its /v1/responses route is stateless: an earlier response id is not kept. The OpenAI route cannot set the context size, and turns that do not fit are dropped from the start without an error.",
+  "versions": [
+    {
+      "from": null,
+      "until": "0.15.5",
+      "notes": "Before 0.15.5 the default context is 4,096 tokens on every machine."
+    },
+    {
+      "from": "0.15.5",
+      "until": null,
+      "notes": "Since 0.15.5 the default context depends on GPU memory: 4,096 tokens under 24 GiB, 32,768 at 24 to 48 GiB, 262,144 at 48 GiB or more."
+    },
+    {
+      "from": "0.30.9",
+      "until": null,
+      "notes": "Since 0.30.9 a single message longer than the context is refused rather than cut."
+    },
+    {
+      "from": null,
+      "until": "0.32.6",
+      "features": {
+        "finish_length": false,
+        "stream_usage": false
+      },
+      "notes": "Before 0.32.6 an answer cut at max_tokens still reports finish_reason \"stop\", and streams carry no usage."
+    },
+    {
+      "from": "0.32.6",
+      "until": null,
+      "features": {
+        "finish_length": true,
+        "stream_usage": true
+      }
+    }
+  ],
+  "hints": {
+    "get_model": "ollama pull {model}",
+    "bind_local": "set OLLAMA_HOST=127.0.0.1 before starting Ollama, or put a proxy that checks a key in front of it"
+  }
+}

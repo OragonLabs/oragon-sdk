@@ -1,0 +1,37 @@
+{
+  "id": "foundry-local",
+  "name": "Foundry Local",
+  "ports": [],
+  "port_only": true,
+  "openai_path": "/v1",
+  "fingerprint": [
+    {
+      "path": "/openai/status",
+      "status_only": true
+    }
+  ],
+  "features": {
+    "chat": true,
+    "json_schema": null,
+    "json_object": null,
+    "tool_choice": null,
+    "max_completion_tokens": null,
+    "stream_usage": null,
+    "responses": null,
+    "transcription": null,
+    "embeddings": null,
+    "rerank": null,
+    "tokenize": null,
+    "speech_out": null,
+    "finish_length": null
+  },
+  "reasoning_fields": [
+    "reasoning",
+    "reasoning_content"
+  ],
+  "context_source": "none",
+  "notes": "Starts on a new port each time; the SDK reads the address from `foundry service status` rather than guessing a port. Features are checked at run time.",
+  "hints": {
+    "get_model": "foundry model download {model}"
+  }
+}
