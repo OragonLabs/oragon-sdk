@@ -188,6 +188,67 @@ transcript.segments; // [{ start, end, text }]
 Takes a file path (Node only), a `Blob` or `File`, or the bytes. Sent as
 multipart form data to `/audio/transcriptions`.
 
+## Voice calls in a browser
+
+Oragon's paid engine can hold a voice call with a web page: the visitor
+talks, the agent answers out loud, and the visitor can talk over it at any
+time to stop it. Speakers work; headphones are not needed.
+
+```ts
+import { connectVoice } from "@oragonlabs/oragon";
+
+// Your backend asks the engine for a call token and hands it to the page.
+const { token, ice_servers } = await (await fetch("/my-backend/voice-token")).json();
+
+const call = await connectVoice({
+  url: "https://voice.example.com",
+  token,
+  iceServers: ice_servers,
+  settings: { voice: "af_heart", greeting: "Hello, how can I help?" },
+  on: {
+    turn_end: (event) => console.log("you said:", event.text),
+    reply_text: (event) => console.log("agent:", event.text),
+  },
+  tools: { weather: async ({ city }) => ({ city, sky: "clear" }) },
+});
+
+stopButton.onclick = () => call.interrupt();
+hangUpButton.onclick = () => call.close();
+```
+
+`connectVoice` asks for the microphone, connects, and resolves once the call
+is open. The agent's voice plays in an audio element it makes, or in
+`audio` if you pass one.
+
+| Option | What it does |
+| --- | --- |
+| `url` | The engine's address. |
+| `token` | A call token from your backend. The page never needs the engine's own token. |
+| `iceServers` | STUN and TURN servers; pass the `ice_servers` that came with the token. |
+| `settings` | `voice`, `speed`, `turn` (`"smart"`, `"silence"` or `"manual"`), `interruptions` (`"on"` or `"off"`), `instructions`, `greeting`, `history`, `tools` (definitions). A token that fixed these wins. |
+| `on`, `onEvent` | Functions for the call's events, by type, or all of them. |
+| `tools` | Your functions, by name. The agent's tool calls run them and the result goes back. |
+| `audio`, `microphone` | Your own audio element or microphone stream. |
+| `onError` | The call failed after it opened. |
+
+| Call | What it does |
+| --- | --- |
+| `say(text)` | The agent says a line now. |
+| `interrupt()` | Stops the agent, like a stop button. |
+| `commit()` | Ends the visitor's turn now (push to talk, `turn: "manual"`). |
+| `toolResult(callId, result)` | Answers a `tool_call` event yourself. |
+| `close()` | Ends the call after the turn in progress. `hangUp()` ends it at once. |
+
+Events: `voice_ready`, `user_started`, `user_partial`, `user_final`,
+`turn_end`, `reply_started`, `reply_text`, `agent_paused`, `agent_resumed`,
+`interrupt`, `history_truncated`, `tool_call`, `reply_done`, `metrics`,
+`voice_notice`, `voice_closed`, `error`.
+
+A refusal is a typed error: `PaidPlanRequiredError` (the engine has no
+browser calls), `VoiceCallLimitError` (as many calls are open as the plan
+takes; retry later), `EngineUnauthorizedError` (the token was not taken).
+A visitor behind a strict firewall needs a TURN server in `iceServers`.
+
 ## Runtime profiles
 
 What each server is known to do lives in JSON files in `profiles/`, the same
