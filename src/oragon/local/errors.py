@@ -362,6 +362,18 @@ class VoiceCallLimitError(LocalEngineError):
     retryable = True
 
 
+class VoiceDialError(LocalEngineError):
+    """The phone carrier would not place the call, for example a number it
+    does not take or an account it refuses.
+
+    Nothing was placed. The message is the carrier's reason. Not retryable:
+    the same call fails the same way until the number or the account
+    changes.
+    """
+
+    code = "dial_failed"
+
+
 class CheckinRequiredError(LocalEngineError):
     """Free chat or speech needs a check-in, and this device could not make one.
 
@@ -582,6 +594,7 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
         VoiceTrialEndedError,
         VoiceAllowanceError,
         VoiceCallLimitError,
+        VoiceDialError,
         CheckinRequiredError,
         SignupRequiredError,
         AudioError,
@@ -654,6 +667,7 @@ __all__ = [
     "VoiceTrialEndedError",
     "VoiceAllowanceError",
     "VoiceCallLimitError",
+    "VoiceDialError",
     "CheckinRequiredError",
     "SignupRequiredError",
     "AudioError",
