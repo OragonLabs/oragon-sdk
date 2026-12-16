@@ -114,6 +114,18 @@ def _client(engine):
     return call_module.LocalVoiceClient(engine)
 
 
+_REAL_TURN_FETCH = call_module._fetch_turn_model
+
+
+@pytest.fixture(autouse=True)
+def turn_fetches(monkeypatch):
+    """No test reaches the download service for the end-of-turn model; the
+    engines a call asked to fetch it for are recorded here."""
+    asked = []
+    monkeypatch.setattr(call_module, "_fetch_turn_model", asked.append)
+    return asked
+
+
 def _until(condition, within=5.0):
     deadline = time.monotonic() + within
     while not condition():
@@ -222,6 +234,52 @@ def test_a_missing_voice_model_is_fetched_once_and_the_call_opened_again(monkeyp
         assert call.voice == "af_heart"
     assert fetched == ["kokoro-82m"]
     assert len(engine.of("voice_open")) == 2
+
+
+def test_smart_turns_fetch_the_end_of_turn_model_before_the_call(turn_fetches):
+    engine = _Engine(_closing())
+    with _client(engine).open():
+        pass
+    with _client(engine).open(turn="smart"):
+        pass
+    assert turn_fetches == [engine, engine], "smart turns, the default, ask for the model first"
+    for turn in ("silence", "manual"):
+        with _client(engine).open(turn=turn):
+            pass
+    assert len(turn_fetches) == 2, "turns that end on a pause or on commit() need no model"
+
+
+def test_the_end_of_turn_model_is_fetched_on_this_machine_only(monkeypatch):
+    fetched = []
+    monkeypatch.setattr(download_module, "default_model", lambda kind, fallback: fallback)
+    monkeypatch.setattr(download_module, "installed_name", lambda name: name)
+    monkeypatch.setattr(download_module, "maybe_download_speech", lambda name: fetched.append(name) or "/models/x")
+    _REAL_TURN_FETCH(_Engine())
+    assert fetched == ["smart-turn-v3"]
+    remote = _Engine()
+    remote._tcp = "10.0.0.2:7000"
+    _REAL_TURN_FETCH(remote)
+    assert fetched == ["smart-turn-v3"], "an engine on another machine has its operator's models"
+
+
+def test_an_end_of_turn_model_that_cannot_be_fetched_never_fails_the_call(monkeypatch):
+    def offline(name):
+        raise OSError("no network")
+
+    monkeypatch.setattr(download_module, "default_model", lambda kind, fallback: fallback)
+    monkeypatch.setattr(download_module, "installed_name", lambda name: name)
+    monkeypatch.setattr(download_module, "maybe_download_speech", offline)
+    _REAL_TURN_FETCH(_Engine())  # no raise: turns end on a pause instead
+
+
+@pytest.mark.parametrize("kind,words", [
+    ("speech", "speech model"), ("tts", "voice model"), ("turn", "end-of-turn model"),
+    ("tidy", "tidy model"), (None, "speech model"),
+])
+def test_downloads_name_a_model_by_its_kind(monkeypatch, kind, words):
+    listed = None if kind is None else ("m", types.SimpleNamespace(kind=kind, aliases=()))
+    monkeypatch.setattr(download_module, "_listed", lambda model: listed)
+    assert download_module._what("m") == words
 
 
 def test_a_model_that_cannot_be_fetched_leaves_the_refusal_standing(monkeypatch):

@@ -1230,6 +1230,20 @@ def _listed(model: str) -> typing.Optional[typing.Tuple[str, OragonModel]]:
     return None
 
 
+#: How a model of each catalogue kind is named in what the SDK logs.
+_KIND_WORDS = {"tts": "voice model", "turn": "end-of-turn model", "tidy": "tidy model"}
+
+
+def _what(model: str) -> str:
+    """`model`'s kind in words, for what the SDK logs ("voice model"); a
+    speech model, or one the catalogue does not list, is a "speech model"."""
+    found = _listed(model)
+    kind = found[1].kind if found else None
+    if not kind or kind == "speech":
+        return "speech model"
+    return _KIND_WORDS.get(kind, f"{kind} model")
+
+
 def _names_of(model: str) -> typing.Tuple[str, ...]:
     """Every name `model` has had, current first: itself alone when the
     catalogue does not list it."""
@@ -1375,9 +1389,9 @@ def _compare_with_release(model: str, installed: Path, stamp: Path) -> None:
         pass
     if not _is_current(installed, files):
         warn(log, "speech_update_available",
-            "a newer release of the speech model %s is available; "
+            "a newer release of the %s %s is available; "
             "fetch it with `python -m oragon download %s --force`",
-            model, model,
+            _what(model), model, model,
         )
     _say_new_default(model)
 
@@ -1493,7 +1507,7 @@ def download_speech(
         raise ApiError(body=f"{model!r} is not a model name. Oragon's models: {listed}.")
     present = speech_model_dir(model)
     if present is not None and not force:
-        log.info("speech model %s already present at %s", model, present)
+        log.info("%s %s already present at %s", _what(model), model, present)
     else:
         files = list(files) if files is not None else _speech_files(model)
         # Fetched again in place: a copy kept under an older name is updated
@@ -1501,7 +1515,7 @@ def download_speech(
         folder = _installed_as(model)
         _stage(folder, files, progress)
         present = swap_in_speech(folder)
-        log.info("speech model %s saved to %s", model, present)
+        log.info("%s %s saved to %s", _what(model), model, present)
     _take_up_if_default(model)
     return present
 
@@ -1538,7 +1552,7 @@ def _stage(
             shutil.rmtree(stale)
         else:
             stale.unlink()
-    log.info("fetching the speech model %s (%s)", model, _human(total))
+    log.info("fetching the %s %s (%s)", _what(model), model, _human(total))
     whole = progress or _WholeModelProgress(total)
     for file in files:
         target = staging / file.filename
@@ -1641,9 +1655,9 @@ def maybe_download_speech(model: str) -> typing.Optional[Path]:
     if not auto_download_enabled():
         return None
     log.info(
-        "speech model %r is not on this machine yet; fetching it now "
+        "%s %r is not on this machine yet; fetching it now "
         "(set ORAGON_AUTO_DOWNLOAD=0 to forbid this)",
-        model,
+        _what(model), model,
     )
     try:
         return download_speech(model)
@@ -1652,7 +1666,7 @@ def maybe_download_speech(model: str) -> typing.Optional[Path]:
             raise
         # A name the catalogue does not list, which the service does not
         # publish either: no such model, so the engine's own refusal stands.
-        log.info("the download service publishes no speech model %r", model)
+        log.info("the download service publishes no model %r", model)
         return None
 
 
