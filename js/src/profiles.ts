@@ -48,6 +48,22 @@ export interface RawProfile {
   notes?: string;
   port_only?: boolean;
   hints?: Record<string, string>;
+  /** Which request shape the server speaks, when it is not plain OpenAI. */
+  api_style?: string;
+  /** The audio format the server's text-to-speech answers in. */
+  speech_format?: string;
+  /** An environment variable that names this server's address. */
+  address_env?: string;
+  /** Feature changes by server version. */
+  versions?: ProfileVersion[];
+}
+
+/** One version range of a server and what changes in it. */
+export interface ProfileVersion {
+  from?: string | null;
+  until?: string | null;
+  features?: Partial<Record<string, boolean | null>>;
+  notes?: string;
 }
 
 const DEFAULT_REASONING_FIELDS = ["reasoning", "reasoning_content", "thinking"];
