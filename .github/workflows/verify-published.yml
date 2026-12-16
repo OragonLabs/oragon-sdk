@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
       - name: Build the wheel from the tag
         run: |
-          pip install build
+          pip install --require-hashes -r .github/requirements/tools.txt
           python -m build --wheel --outdir rebuilt tagged
       - name: Compare
         run: python .github/scripts/verify_published.py compare published/*.whl rebuilt/*.whl

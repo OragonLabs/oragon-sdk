@@ -67,7 +67,7 @@ otel = ["opentelemetry-api>=1.20"]
 voice = ["sounddevice>=0.4.6"]
 # Cactus, in this process (the Apache-2.0 package only).
 cactus = ["cactus-compute>=4.0,<5"]
-dev = ["pytest>=8", "ruff>=0.9"]
+dev = ["pytest>=8", "ruff>=0.9", "hypothesis>=6"]
 
 [project.scripts]
 oragon = "oragon.__main__:main"
@@ -106,3 +106,5 @@ ignore = ["E741", "B008", "B011", "B017", "B905"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E402"]
 "tests/test_public_api.py" = ["B018"]
+# Deliberate bidirectional-override characters: the parsers must survive them.
+"tests/test_fuzz_untrusted_input.py" = ["PLE2502"]
