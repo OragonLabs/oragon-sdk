@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "ruff>=0.9"
-      - run: ruff check src tests packages tools examples/12-any-server-invoice
+      - run: ruff check src tests packages scripts examples/12-any-server-invoice
       - name: Every example and benchmark compiles
         run: python -m compileall -q examples benchmarks
 
