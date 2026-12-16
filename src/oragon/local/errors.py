@@ -426,6 +426,18 @@ class FeatureUnsupportedError(LocalEngineError):
     code = "unsupported"
 
 
+class SpeechOutUnavailableError(FeatureUnsupportedError):
+    """This engine cannot speak text yet.
+
+    `client.audio.speak()` keeps the same shape on every backend. Oragon's
+    engine adds text to speech in a coming release; until then, a client
+    built with `base_url=` speaks through any server that offers
+    `/v1/audio/speech` today.
+    """
+
+    code = "tts_unavailable"
+
+
 class ServerError(LocalEngineError):
     """The server failed while handling the request.
 
@@ -503,6 +515,7 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
         TrialRefusedError,
         ServerNotRunningError,
         FeatureUnsupportedError,
+        SpeechOutUnavailableError,
         ServerError,
         TruncatedError,
         MCPError,
@@ -559,6 +572,7 @@ __all__ = [
     "TranscriptionCancelledError",
     "ServerNotRunningError",
     "FeatureUnsupportedError",
+    "SpeechOutUnavailableError",
     "ServerError",
     "TruncatedError",
     "MCPError",

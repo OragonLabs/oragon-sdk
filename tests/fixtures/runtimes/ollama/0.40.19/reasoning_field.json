@@ -1,0 +1,69 @@
+{
+  "description": "Ollama returns a thinking model's reasoning in `reasoning`; the SDK moves it to message.reasoning.",
+  "server": {
+    "runtime": "ollama",
+    "version": "0.40.19",
+    "routes": {
+      "GET /api/version": {
+        "version": "0.40.19"
+      },
+      "POST /api/show": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "model_info": {}
+      },
+      "GET /api/ps": {
+        "models": [
+          {
+            "name": "tiny-model",
+            "model": "tiny-model",
+            "context_length": 8192
+          }
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ]
+  },
+  "exchanges": [
+    {
+      "expect": {},
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "42",
+                "reasoning": "six times seven"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "content": "42",
+    "reasoning": "six times seven"
+  }
+}

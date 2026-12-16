@@ -22,13 +22,11 @@ We set it up and changed it for serving many requests at once:
 - **One shared pool of memory.** With `--kv-pool auto`, all lanes draw on the
   same memory, so requests that start with the same prompt store it once and
   more lanes fit.
-- **Threads chosen per step.** On CPUs with fast and slow cores the engine
-  measures both ways of running a step and uses the faster one.
-- **Newer Apple GPU code.** We carry a newer way of sending work to Apple
-  GPUs from upstream llama.cpp, ahead of its release in the version we use.
+- **Tuned for speed** on CPUs and GPUs.
 
 The changes are about speed and sharing, not about what the model says:
-accuracy comes from the model.
+accuracy comes from the model. Our copy of llama.cpp is part of the closed
+engine and is not published.
 
 llama.cpp's MIT licence notice ships beside the engine, in
 `THIRD-PARTY-NOTICES-engine.txt`.

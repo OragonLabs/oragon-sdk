@@ -9,6 +9,7 @@ running on this machine) and, if you like, `model`.
 | LangChain | `OragonChatModel` (chat, tools, streaming), `OragonChat` (text in, text out) | `pip install "oragon[langchain]"` |
 | Pydantic AI | `model()`, `provider()` | `pip install "oragon[pydantic-ai]"` |
 | LlamaIndex | `OragonLLM` | `pip install "oragon[llama-index]"` |
+| Cactus, in this process | `CactusChat` (tool calls and checked JSON) | `pip install "oragon[cactus]"` |
 | The `llm` command-line tool | Every local server's models, as `runtime/model` | `pip install "oragon[llm]"` |
 
 ```python
@@ -32,3 +33,13 @@ Oragon finds; `ORAGON_LLM_DISCOVER=0` turns that off.
 | Tracing into your own tools | `ORAGON_OTEL=1` with `pip install "oragon[otel]"`: one OpenTelemetry span per request, with model, token counts and duration |
 | Usage on this machine | `oragon stats`, grouped by server |
 | Better tables from documents | `pip install "oragon[docling]"` (Python 3.10 and newer) |
+
+Cactus sends anonymous usage counts by default; Oragon turns them off unless
+you pass `telemetry=True`.
+
+## Your own logs
+
+Each request is one record on the `oragon.requests` logger (no prompts or
+answers); attach a handler to see it. `oragon.set_request_filter(fn)` drops or
+masks fields in that record and in the JSONL log. `ORAGON_OTEL_SEMCONV` picks
+the OpenTelemetry naming version.

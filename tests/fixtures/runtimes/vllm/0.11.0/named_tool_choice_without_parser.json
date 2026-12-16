@@ -1,0 +1,72 @@
+{
+  "description": "vLLM started without --enable-auto-tool-choice and a parser refuses a forced tool choice with a 400; the SDK raises FeatureUnsupportedError.",
+  "server": {
+    "runtime": "vllm",
+    "version": "0.11.0",
+    "routes": {
+      "GET /version": {
+        "version": "0.11.0"
+      },
+      "GET /v1/models": {
+        "object": "list",
+        "data": [
+          {
+            "id": "tiny-model",
+            "object": "model",
+            "owned_by": "vllm",
+            "max_model_len": 8192
+          }
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Look up a word.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "word"
+            ]
+          }
+        }
+      }
+    ],
+    "tool_choice": "lookup"
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "tool_choice.function.name": "lookup"
+        }
+      },
+      "reply": {
+        "status": 400,
+        "body": {
+          "error": {
+            "message": "\"auto\" tool choice requires --enable-auto-tool-choice and --tool-call-parser to be set"
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "error": "FeatureUnsupportedError"
+  }
+}

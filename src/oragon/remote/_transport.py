@@ -32,6 +32,8 @@ from ..local.errors import (
     ServerNotRunningError,
 )
 from ..runtimes import Server, resolve
+from ..runtimes._discover import _headers as auth_headers
+from . import _network
 
 log = _root_logger.getChild("remote")
 
@@ -76,7 +78,7 @@ def error_for_reply(reply: httpx.Response, server: typing.Optional[Server], mode
     status, text = reply.status_code, _message(reply)
     where = server.name if server is not None else "the server"
     error: LocalEngineError
-    if status == 503:
+    if status in (503, 529):  # 529: Anthropic's "overloaded"
         error = EngineBusyError(body=f"{where} is busy: {text}")
     elif status == 429:
         error = RateLimitedError(body=f"{where} is limiting requests: {text}")
@@ -148,6 +150,7 @@ class Transport:
             with self._resolve_lock:
                 if self._server is None:
                     self._server = resolve(self._target, self._api_key)
+                    _network.check_plain_http(self._server.root)
         return self._server
 
     def _url(self, path: str) -> str:
@@ -158,7 +161,7 @@ class Transport:
         return self.server.base_url.rstrip("/") + path
 
     def _headers(self) -> typing.Dict[str, str]:
-        return {"Authorization": f"Bearer {self._api_key}"} if self._api_key else {}
+        return auth_headers(self._api_key, self.server.profile.api_style)
 
     def _send(self, method: str, path: str, model: typing.Optional[str], **kwargs: typing.Any) -> httpx.Response:
         attempt = 0
@@ -235,6 +238,43 @@ class Transport:
                                     raise ServerError(body=f"{self.server.name} failed while streaming: {message}")
                                 sent = True
                                 yield event
+                        return
+                except httpx.ConnectError as exc:
+                    raise ServerNotRunningError(
+                        body=f"could not connect to {self.server.base_url}: {exc}. Is the server running?"
+                    ) from exc
+                except httpx.TimeoutException as exc:
+                    raise EngineTimeoutError(body=f"{self.server.name} did not answer in time: {exc}") from exc
+            except LocalEngineError as error:
+                if sent or not _retryable(error) or attempt >= self._retries:
+                    raise
+                attempt += 1
+                pause = error.retry_after if error.retry_after is not None else 0.25 * (2 ** attempt)
+                time.sleep(min(_BACKOFF_CAP, pause) * (0.5 + random.random()))
+            finally:
+                if self._slots is not None:
+                    self._slots.release()
+
+    def stream_bytes(
+        self, path: str, payload: typing.Any, model: typing.Optional[str] = None
+    ) -> typing.Iterator[bytes]:
+        """A binary reply (audio), piece by piece as it arrives. A busy
+        server is retried before the first piece only."""
+        attempt = 0
+        sent = False
+        while True:
+            if self._slots is not None:
+                self._slots.acquire()
+            try:
+                try:
+                    with self._client.stream("POST", self._url(path), json=payload, headers=self._headers()) as reply:
+                        if reply.status_code >= 400:
+                            reply.read()
+                            raise error_for_reply(reply, self._server, model)
+                        for piece in reply.iter_bytes():
+                            if piece:
+                                sent = True
+                                yield piece
                         return
                 except httpx.ConnectError as exc:
                     raise ServerNotRunningError(

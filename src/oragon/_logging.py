@@ -31,6 +31,13 @@ _handler: typing.Optional[logging.Handler] = None
 LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
 
+def _not_request_events(record: logging.LogRecord) -> bool:
+    # One line per request is data for the application's own logging (the
+    # `oragon.requests` logger), not console chatter: this handler never
+    # shows it. A handler the application attaches does.
+    return not record.name.startswith("oragon.requests")
+
+
 def enable_debug(level: int = logging.DEBUG) -> None:
     """Attach a stderr handler to the `oragon` logger and set its level.
 
@@ -41,6 +48,7 @@ def enable_debug(level: int = logging.DEBUG) -> None:
     if _handler is None:
         _handler = logging.StreamHandler(sys.stderr)
         _handler.setFormatter(logging.Formatter(LOG_FORMAT))
+        _handler.addFilter(_not_request_events)
         logger.addHandler(_handler)
     logger.setLevel(level)
 

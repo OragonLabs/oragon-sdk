@@ -53,6 +53,43 @@ print(client.capabilities.lacks())
 
 To compare on your own hardware, run `oragon bench --base-url auto --compare <engine address>`.
 
+## Text to speech
+
+```python
+client = Oragon(base_url="http://localhost:8880")      # a Kokoro server, for example
+speech = client.audio.speak("Your order is on its way.", voice="af_heart")
+speech.save("order.wav")
+```
+
+Works on any server with `/v1/audio/speech`. `speak_stream()` gives audio as it
+is made; `voices()` lists voices where the server says.
+
+## Picking the server without code changes
+
+Set `ORAGON_SERVER_URL` to an address, or `auto`, and `Oragon()` uses it. Code
+that passes `base_url=` or `engine=` is never redirected. Discovery also follows
+`OLLAMA_HOST` and finds Foundry Local, whose port changes each start.
+
+## Fallback servers
+
+```python
+client = Oragon(base_url="http://gpu-box:8000/v1", fallback_urls=["http://localhost:11434/v1"])
+```
+
+Off unless you pass it. A request moves on when a server is down, stays busy
+or fails with a 5xx, never when it rejected the request. Every switch is a
+logged warning. Fallbacks should serve the same model names.
+
+## Use it from any tool: `oragon proxy`
+
+```sh
+oragon proxy --upstream auto            # then point VS Code, opencode or Continue at http://127.0.0.1:11500/v1
+```
+
+Every tool then gets one reasoning field, real tool calls, input too long
+refused before it is sent, and "busy" with a time to retry. Loopback only,
+unless you set `--auth-token`.
+
 ## Notes per server
 
 | Server | Usual address | Worth knowing |
@@ -65,6 +102,9 @@ To compare on your own hardware, run `oragon bench --base-url auto --compare <en
 | LocalAI | `http://localhost:8080/v1` | Listens on every network interface with no password by default |
 | Jan | `http://localhost:1337/v1` | |
 | Docker Model Runner | `http://localhost:12434/engines/v1` | |
+| Kokoro-FastAPI | `http://localhost:8880/v1` | Text to speech only |
+| Foundry Local | found automatically | Its port changes each start |
+| Anthropic | `https://api.anthropic.com` | The SDK translates its API; set `settings={"max_tokens": N}`. Prompts go to that cloud |
 | A cloud API | its address, with `api_key=` | Your prompts go to that cloud |
 
 Inside a container, `localhost` is the container: use `host.docker.internal`.

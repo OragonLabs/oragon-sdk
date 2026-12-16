@@ -1,0 +1,80 @@
+{
+  "description": "vLLM takes a JSON schema in response_format and turns thinking off through chat_template_kwargs.",
+  "server": {
+    "runtime": "vllm",
+    "version": "0.11.0",
+    "routes": {
+      "GET /version": {
+        "version": "0.11.0"
+      },
+      "GET /v1/models": {
+        "object": "list",
+        "data": [
+          {
+            "id": "tiny-model",
+            "object": "model",
+            "owned_by": "vllm",
+            "max_model_len": 8192
+          }
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "response_format.type": "json_schema",
+          "chat_template_kwargs.enable_thinking": false
+        }
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "{\"total\": 3.5}"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "data": {
+      "total": 3.5
+    }
+  }
+}
