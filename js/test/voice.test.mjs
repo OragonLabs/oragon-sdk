@@ -108,24 +108,33 @@ function answering(status, body) {
 
 const READY = { id: "call", type: "voice_ready", settings: { echo: "browser", turn: "smart" }, voice: "af_heart", rate_out: 24000 };
 
+// Node 21 and later have a read-only global `navigator`: it is swapped
+// with defineProperty and put back as it was.
+const ownNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+
 beforeEach(() => {
   globalThis.RTCPeerConnection = FakePeer;
   asked = null;
-  globalThis.navigator = {
-    mediaDevices: {
-      getUserMedia: async (constraints) => {
-        asked = constraints;
-        return new FakeStream();
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    writable: true,
+    value: {
+      mediaDevices: {
+        getUserMedia: async (constraints) => {
+          asked = constraints;
+          return new FakeStream();
+        },
       },
     },
-  };
+  });
   engine.requests = [];
   engine.onAnswer = (peer) => peer.channels[0].deliver(READY);
 });
 
 afterEach(() => {
   delete globalThis.RTCPeerConnection;
-  delete globalThis.navigator;
+  if (ownNavigator) Object.defineProperty(globalThis, "navigator", ownNavigator);
+  else delete globalThis.navigator;
 });
 
 const audio = () => ({ autoplay: false, srcObject: null, play: async () => {} });

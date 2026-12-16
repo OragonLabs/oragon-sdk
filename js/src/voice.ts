@@ -10,7 +10,7 @@
  * engine asks for them.
  */
 
-import { defaultFetch, type FetchLike } from "./env.js";
+import { defaultFetch, withoutTrailingSlashes, type FetchLike } from "./env.js";
 import {
   EngineUnauthorizedError,
   MalformedRequestError,
@@ -343,7 +343,7 @@ export async function connectVoice(options: VoiceOptions): Promise<VoiceCall> {
   opened.catch(() => {});
   try {
     await pc.setLocalDescription(await pc.createOffer());
-    const reply = await fetch(options.url.replace(/\/+$/, "") + "/v1/voice/webrtc/offer", {
+    const reply = await fetch(withoutTrailingSlashes(options.url) + "/v1/voice/webrtc/offer", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${options.token}` },
       body: JSON.stringify({ ...(options.settings ?? {}), sdp: pc.localDescription?.sdp ?? "" }),

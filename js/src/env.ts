@@ -34,6 +34,14 @@ export function defaultFetch(): FetchLike {
   return f.bind(globalThis);
 }
 
+/** `text` without the slashes it ends in. A loop, not a regular expression:
+ * `/\/+$/` backtracks on a long run of slashes that does not end the text. */
+export function withoutTrailingSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 47) end--;
+  return text.slice(0, end);
+}
+
 export function sleep(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(signal.reason);
