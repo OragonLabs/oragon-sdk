@@ -1,7 +1,11 @@
-"""What speech-to-text returns: a transcript, its timed segments, and the
-events of a live session."""
+"""What speech returns: a transcript, its timed segments and the events of a
+live session (speech to text), and spoken audio (text to speech)."""
 
+import io
+import os
 import typing
+import wave
+from pathlib import Path
 
 
 class Segment:
@@ -251,6 +255,70 @@ class LiveSettings:
         return f"LiveSettings({_set_fields(self)})"
 
 
+class Speech:
+    """What `client.audio.speak()` returns: the spoken audio.
+
+    `audio` is the sound itself, in `format`. With the default `"pcm"` it is
+    raw 16-bit mono samples (little-endian) at `sample_rate` per second,
+    ready for a speaker or a phone line; `"wav"` is a WAV file, and other
+    formats (`"mp3"`, `"opus"`, `"flac"`, ...) are the file as the server
+    made it, with `sample_rate` None when it is not known. `voice` is the
+    voice asked for, or None when the server chose its own.
+
+    `save(path)` writes it to a file (PCM is saved as WAV) and `to_wav()`
+    gives it as WAV bytes.
+    """
+
+    __slots__ = ("audio", "sample_rate", "format", "voice")
+
+    def __init__(
+        self,
+        audio: bytes,
+        sample_rate: typing.Optional[int],
+        format: str = "pcm",
+        voice: typing.Optional[str] = None,
+    ):
+        self.audio = audio
+        self.sample_rate = sample_rate
+        self.format = format
+        self.voice = voice
+
+    @property
+    def duration(self) -> typing.Optional[float]:
+        """Seconds of sound, for PCM; None for other formats."""
+        if self.format != "pcm" or not self.sample_rate:
+            return None
+        return len(self.audio) / 2 / self.sample_rate
+
+    def to_wav(self) -> bytes:
+        """The audio as a WAV file's bytes. PCM is given a WAV header; WAV is
+        returned as it is. Other formats cannot be turned into WAV here."""
+        if self.format == "wav":
+            return self.audio
+        if self.format != "pcm" or not self.sample_rate:
+            raise ValueError(f"{self.format} audio cannot be turned into WAV here; save it as {self.format}")
+        out = io.BytesIO()
+        with wave.open(out, "wb") as writer:
+            writer.setnchannels(1)
+            writer.setsampwidth(2)
+            writer.setframerate(int(self.sample_rate))
+            writer.writeframes(self.audio)
+        return out.getvalue()
+
+    def save(self, path: typing.Union[str, "os.PathLike[str]"]) -> Path:
+        """Write the audio to `path` and return it. PCM is written as WAV, so
+        any player opens it; other formats are written as they are."""
+        target = Path(path).expanduser()
+        target.write_bytes(self.to_wav() if self.format == "pcm" else self.audio)
+        return target
+
+    def __repr__(self) -> str:
+        return (
+            f"Speech(format={self.format!r}, sample_rate={self.sample_rate}, "
+            f"bytes={len(self.audio)}, voice={self.voice!r})"
+        )
+
+
 def _set_fields(value: typing.Any) -> str:
     """`name=value` for each field that is set, for a `__repr__`."""
     return ", ".join(
@@ -260,4 +328,4 @@ def _set_fields(value: typing.Any) -> str:
     )
 
 
-__all__ = ["LiveEvent", "LiveSettings", "Segment", "Transcript"]
+__all__ = ["LiveEvent", "LiveSettings", "Segment", "Speech", "Transcript"]

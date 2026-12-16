@@ -1,0 +1,78 @@
+{
+  "description": "Ollama reads max_tokens only; max_completion_tokens is ignored, so the SDK sends max_tokens.",
+  "server": {
+    "runtime": "ollama",
+    "version": "0.40.19",
+    "routes": {
+      "GET /api/version": {
+        "version": "0.40.19"
+      },
+      "POST /api/show": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "model_info": {}
+      },
+      "GET /api/ps": {
+        "models": [
+          {
+            "name": "tiny-model",
+            "model": "tiny-model",
+            "context_length": 8192
+          }
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "settings": {
+      "max_tokens": 64
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "max_tokens": 64
+        },
+        "lacks": [
+          "max_completion_tokens"
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "Seven."
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "content": "Seven.",
+    "finish_reason": "stop"
+  }
+}

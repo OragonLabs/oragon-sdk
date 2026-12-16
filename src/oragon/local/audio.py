@@ -1,4 +1,4 @@
-"""Speech to text on the local engine: `client.audio`.
+"""Speech on the local engine: `client.audio`.
 
 Two calls. `transcribe` turns a recording into a `Transcript`. `live` opens a
 session that takes audio as it is captured and hands back transcripts as the
@@ -25,7 +25,7 @@ from pathlib import Path
 from .._core.api_error import ApiError
 from .._logging import logger as _root_logger
 from .._messages import warn
-from ..schema.speech import LiveEvent, LiveSettings, Segment, SpeechUpdate, TranscribeProgress, Transcript
+from ..schema.speech import LiveEvent, LiveSettings, Segment, Speech, SpeechUpdate, TranscribeProgress, Transcript
 from ..types.local_models import SpeechModel, SpeechModels
 from .engine import LocalEngine, _resolve_binary
 from .errors import (
@@ -35,6 +35,7 @@ from .errors import (
     EngineTimeoutError,
     LiveSessionEndedError,
     LocalEngineError,
+    SpeechOutUnavailableError,
     SpeechUnavailableError,
     TidyUnavailableError,
     error_for,
@@ -53,6 +54,13 @@ TurnDetection = typing.Literal["auto", "dictation", "manual"]
 NO_SPEECH_SUPPORT = (
     "this engine cannot transcribe: its speech runtime is not installed. "
     "Reinstall or upgrade the SDK; contact support if this persists."
+)
+
+
+NO_SPEECH_OUT = (
+    "this engine does not speak text yet: Oragon's engine adds text to speech in a coming "
+    "release. Today, a client built with base_url= speaks through any server that has "
+    "/v1/audio/speech, such as a Kokoro server"
 )
 
 
@@ -390,6 +398,41 @@ class LocalAudioClient:
         }
         return _transcript(_with_model(
             self._engine, model, lambda: _transcribe_request(self._engine, payload, on_progress, cancel)))
+
+    def speak(
+        self,
+        text: str,
+        *,
+        voice: typing.Optional[str] = None,
+        speed: typing.Optional[float] = None,
+        model: typing.Optional[str] = None,
+        format: str = "pcm",
+    ) -> Speech:
+        """Speak `text` and return the audio as a `Speech`.
+
+        The same call as on a `base_url=` client. This engine does not speak
+        text yet and raises `SpeechOutUnavailableError`: Oragon's engine adds
+        text to speech in a coming release.
+        """
+        raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+
+    def speak_stream(
+        self,
+        text: str,
+        *,
+        voice: typing.Optional[str] = None,
+        speed: typing.Optional[float] = None,
+        model: typing.Optional[str] = None,
+        format: str = "pcm",
+    ) -> typing.Iterator[typing.Union[bytes, Speech]]:
+        """`speak`, piece by piece. Raises `SpeechOutUnavailableError` on this
+        engine for now, as `speak` does."""
+        raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+
+    def voices(self) -> typing.List[str]:
+        """The voices `speak` offers. Raises `SpeechOutUnavailableError` on
+        this engine for now, as `speak` does."""
+        raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
 
     def tidy(
         self,
@@ -1166,6 +1209,54 @@ class AsyncLocalAudioClient:
                                           vocabulary=vocabulary),
             self._executor,
         )
+
+    async def speak(
+        self,
+        text: str,
+        *,
+        voice: typing.Optional[str] = None,
+        speed: typing.Optional[float] = None,
+        model: typing.Optional[str] = None,
+        format: str = "pcm",
+    ) -> Speech:
+        """`client.audio.speak`, off the event loop."""
+        from .aio import _in_thread
+
+        return await _in_thread(
+            lambda: self._sync.speak(text, voice=voice, speed=speed, model=model, format=format), self._executor
+        )
+
+    async def speak_stream(
+        self,
+        text: str,
+        *,
+        voice: typing.Optional[str] = None,
+        speed: typing.Optional[float] = None,
+        model: typing.Optional[str] = None,
+        format: str = "pcm",
+    ) -> typing.AsyncIterator[typing.Union[bytes, Speech]]:
+        """`client.audio.speak_stream`, for asyncio: await it, then iterate.
+
+            stream = await client.audio.speak_stream("Hello there")
+            async for piece in stream:
+                ...
+        """
+        from .aio import _aiter, _in_thread
+
+        # speak_stream() checks the request and returns its generator without
+        # sending anything, so this hop is quick; the reads run on one pump
+        # thread for the stream's whole life.
+        stream = await _in_thread(
+            lambda: self._sync.speak_stream(text, voice=voice, speed=speed, model=model, format=format),
+            self._executor,
+        )
+        return _aiter(stream, self._executor)
+
+    async def voices(self) -> typing.List[str]:
+        """`client.audio.voices`, off the event loop."""
+        from .aio import _in_thread
+
+        return await _in_thread(self._sync.voices, self._executor)
 
     async def updates(self) -> typing.List[SpeechUpdate]:
         """`LocalAudioClient.updates`, off the event loop."""

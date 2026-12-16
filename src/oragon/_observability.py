@@ -25,22 +25,39 @@ installed (`pip install "oragon[otel]"`), every request also becomes one
 span following the GenAI semantic conventions, sent wherever the
 application's own OpenTelemetry setup sends spans. Same boundaries: names,
 counts and timings, never content. Without the variable the package is never
-imported.
+imported. `ORAGON_OTEL_SEMCONV` picks which version of the GenAI semantic
+conventions the attribute names follow (see `_SEMCONV`).
+
+Request events, for the application's own logging: every finished request is
+also one INFO record on the `oragon.requests` logger, with the fields in
+`record.oragon_request` (the same fields as the JSONL log, plus the server
+address and runtime version). No handler is attached, so nothing reaches a
+console unless the application configures logging for it.
+
+`set_request_filter(fn)` is the developer's own hook over those fields: it
+sees each event before the JSONL log and `oragon.requests` do, and returns
+the event (changed or not) or None to drop it. It does not touch the SQLite
+store `oragon stats` reads.
 """
 
 import contextlib
 import json
+import logging
 import os
+import re
 import sqlite3
 import threading
 import time
 import typing
+import urllib.parse
 from pathlib import Path
 
 from ._logging import logger as _root_logger
 from ._messages import warn
 
 log = _root_logger.getChild("observability")
+#: One INFO record per finished request, for the application's own logging.
+requests_log = _root_logger.getChild("requests")
 
 _RETENTION_DAYS_DEFAULT = 30
 _MAX_DB_BYTES = 256 * 1024 * 1024
@@ -250,7 +267,7 @@ def _append_log(line: typing.Dict[str, typing.Any]) -> None:
     path = request_log_path()
     if path is None:
         return
-    data = (json.dumps(line, separators=(",", ":")) + "\n").encode()
+    data = (json.dumps(line, separators=(",", ":"), default=str) + "\n").encode()
     try:
         with _log_lock:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -260,6 +277,99 @@ def _append_log(line: typing.Dict[str, typing.Any]) -> None:
                 fh.write(data)
     except OSError as exc:
         _swallow(exc)
+
+
+# -- the developer's own filter over request events --------------------------
+
+RequestFilter = typing.Callable[[typing.Dict[str, typing.Any]], typing.Optional[typing.Dict[str, typing.Any]]]
+_request_filter: typing.Optional[RequestFilter] = None
+_filter_warned = False
+
+
+def set_request_filter(fn: typing.Optional[RequestFilter]) -> None:
+    """Pass every request event through `fn` before it is logged.
+
+    `fn` gets the event as a dict (request id, engine, runtime, server
+    address, model, runtime version, timings, token counts, finish reason,
+    error code) and returns the dict to log, changed as you like, or None to
+    drop the event. It applies to the JSONL request log (`ORAGON_REQUEST_LOG`)
+    and to the `oragon.requests` logger; the local store `oragon stats` reads
+    is not affected. `set_request_filter(None)` removes it.
+
+    This is your own hook for dropping or masking fields, such as a model
+    name or a server address your logs should not carry. It is not
+    personal-data (PII) detection, which is a paid feature of Oragon's
+    engine: it finds nothing by itself, and events never hold prompts or
+    answers to begin with. If `fn` raises, that event is dropped, so a
+    broken mask never lets a field through.
+    """
+    global _request_filter
+    if fn is not None and not callable(fn):
+        raise TypeError("set_request_filter takes a function, or None to remove it")
+    _request_filter = fn
+
+
+def _filtered(event: typing.Dict[str, typing.Any]) -> typing.Optional[typing.Dict[str, typing.Any]]:
+    global _filter_warned
+    fn = _request_filter
+    if fn is None:
+        return event
+    try:
+        out = fn(dict(event))
+    except Exception as exc:
+        if not _filter_warned:
+            _filter_warned = True
+            warn(log, "request_filter_failed",
+                 "the request filter raised %s; events it fails on are dropped", type(exc).__name__)
+        return None
+    if out is None:
+        return None
+    if not isinstance(out, dict):
+        if not _filter_warned:
+            _filter_warned = True
+            warn(log, "request_filter_failed",
+                 "the request filter returned %s, not a dict or None; such events are dropped",
+                 type(out).__name__)
+        return None
+    return out
+
+
+_USERINFO = re.compile(r"^[^@/]*@")
+
+
+def _address(url: typing.Optional[str]) -> typing.Optional[str]:
+    """A server address with any user name or password taken out."""
+    if not url:
+        return None
+    parts = urllib.parse.urlsplit(url)
+    if "@" not in parts.netloc:
+        return url
+    return urllib.parse.urlunsplit(parts._replace(netloc=_USERINFO.sub("", parts.netloc)))
+
+
+def _publish(event: typing.Dict[str, typing.Any]) -> None:
+    """The event to the JSONL log and the `oragon.requests` logger, filtered.
+
+    Cheap when neither is on: nothing is built past this check.
+    """
+    to_log = requests_log.isEnabledFor(logging.INFO)
+    to_file = request_log_path() is not None
+    if not (to_log or to_file):
+        return
+    out = _filtered(event)
+    if out is None:
+        return
+    if to_file:
+        _append_log(out)
+    if to_log:
+        try:
+            requests_log.info(
+                "request %s on %s: %s in %s ms",
+                out.get("id"), out.get("runtime"), out.get("finish"), out.get("total_ms"),
+                extra={"oragon_request": out},
+            )
+        except Exception as exc:  # an application handler never fails a request
+            log.debug("could not log a request event: %s", exc)
 
 
 def record_request(
@@ -274,14 +384,17 @@ def record_request(
     finish: str,
     error_code: typing.Optional[str] = None,
     session: typing.Optional[str] = "",
+    server: typing.Optional[str] = None,
+    runtime_version: typing.Optional[str] = None,
 ) -> None:
     """One finalized request. Fire-and-forget: never raises."""
     if _otel_on():
         _otel_span(engine=engine, model=model, prompt_tokens=prompt_tokens,
                    completion_tokens=completion_tokens, ttft_ms=ttft_ms,
                    total_ms=total_ms, finish=finish, error_code=error_code)
-    _append_log({
-        "ts": round(time.time(), 3), "id": request_id, "engine": engine, "model": model,
+    _publish({
+        "ts": round(time.time(), 3), "id": request_id, "engine": engine, "runtime": runtime_of(engine),
+        "server": _address(server), "model": model, "runtime_version": runtime_version,
         "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
         "ttft_ms": ttft_ms, "total_ms": round(total_ms, 2), "finish": finish, "error_code": error_code,
     })
@@ -343,6 +456,53 @@ def _tracer() -> typing.Any:
     return _otel_tracer
 
 
+#: GenAI semantic-conventions attribute names, by the version they first
+#: took that shape in. `ORAGON_OTEL_SEMCONV=1.30` uses the newest entry at or
+#: below 1.30. None means the version has no such attribute.
+_SEMCONV: typing.Dict[typing.Tuple[int, int], typing.Dict[str, typing.Optional[str]]] = {
+    (1, 26): {
+        "operation": None,
+        "system": "gen_ai.system",
+        "input_tokens": "gen_ai.usage.prompt_tokens",
+        "output_tokens": "gen_ai.usage.completion_tokens",
+    },
+    (1, 27): {
+        "operation": "gen_ai.operation.name",
+        "system": "gen_ai.system",
+        "input_tokens": "gen_ai.usage.input_tokens",
+        "output_tokens": "gen_ai.usage.output_tokens",
+    },
+    (1, 37): {
+        "operation": "gen_ai.operation.name",
+        "system": "gen_ai.provider.name",
+        "input_tokens": "gen_ai.usage.input_tokens",
+        "output_tokens": "gen_ai.usage.output_tokens",
+    },
+}
+#: What the SDK has always sent, and what an unknown value falls back to.
+_SEMCONV_DEFAULT = (1, 27)
+_semconv_warned: typing.Set[str] = set()
+
+
+def semconv_names() -> typing.Dict[str, typing.Optional[str]]:
+    """The attribute names `ORAGON_OTEL_SEMCONV` asks for (default: 1.27)."""
+    raw = (os.environ.get("ORAGON_OTEL_SEMCONV") or "").strip().lower()
+    if not raw:
+        return _SEMCONV[_SEMCONV_DEFAULT]
+    match = re.fullmatch(r"v?(\d+)\.(\d+)(?:\.\d+)?", raw)
+    wanted = (int(match.group(1)), int(match.group(2))) if match else None
+    known = [v for v in sorted(_SEMCONV) if wanted is not None and v <= wanted]
+    if wanted is None or wanted[0] != 1 or not known:
+        if raw not in _semconv_warned:
+            _semconv_warned.add(raw)
+            warn(log, "otel_semconv_unknown",
+                 "ORAGON_OTEL_SEMCONV=%s is not a version the SDK knows (it knows %s); using %s",
+                 raw, ", ".join(f"{v[0]}.{v[1]}" for v in sorted(_SEMCONV)),
+                 f"{_SEMCONV_DEFAULT[0]}.{_SEMCONV_DEFAULT[1]}")
+        return _SEMCONV[_SEMCONV_DEFAULT]
+    return _SEMCONV[known[-1]]
+
+
 def runtime_of(engine: str) -> str:
     """The runtime a recorded request ran on: "ollama" for "remote:ollama",
     "oragon" for Oragon's engine in any mode, "hosted" for the hosted API."""
@@ -371,17 +531,20 @@ def _otel_span(
 
         end = time.time_ns()
         start = end - int(max(0.0, total_ms) * 1_000_000)
+        names = semconv_names()
         attributes: typing.Dict[str, typing.Any] = {
-            "gen_ai.operation.name": "chat",
-            "gen_ai.system": runtime_of(engine),
             "gen_ai.request.model": model,
             "gen_ai.response.finish_reasons": [finish],
             "oragon.engine": engine,
         }
-        if prompt_tokens is not None:
-            attributes["gen_ai.usage.input_tokens"] = int(prompt_tokens)
-        if completion_tokens is not None:
-            attributes["gen_ai.usage.output_tokens"] = int(completion_tokens)
+        if names["operation"]:
+            attributes[names["operation"]] = "chat"
+        if names["system"]:
+            attributes[names["system"]] = runtime_of(engine)
+        if prompt_tokens is not None and names["input_tokens"]:
+            attributes[names["input_tokens"]] = int(prompt_tokens)
+        if completion_tokens is not None and names["output_tokens"]:
+            attributes[names["output_tokens"]] = int(completion_tokens)
         if ttft_ms is not None:
             attributes["oragon.time_to_first_token_ms"] = float(ttft_ms)
         if error_code:
@@ -576,6 +739,8 @@ def emit_summary(data: typing.Mapping[str, typing.Any]) -> None:
 
 __all__ = [
     "clear",
+    "set_request_filter",
+    "semconv_names",
     "db_path",
     "emit_summary",
     "enabled",

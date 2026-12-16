@@ -1,0 +1,67 @@
+{
+  "description": "Before 0.32.6 Ollama streams carry no usage, so the SDK does not ask for it.",
+  "server": {
+    "runtime": "ollama",
+    "version": "0.30.0",
+    "routes": {
+      "GET /api/version": {
+        "version": "0.30.0"
+      },
+      "POST /api/show": {
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "model_info": {}
+      },
+      "GET /api/ps": {
+        "models": [
+          {
+            "name": "tiny-model",
+            "model": "tiny-model",
+            "context_length": 8192
+          }
+        ]
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "stream": true
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "stream": true
+        },
+        "lacks": [
+          "stream_options"
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "stream": [
+          {
+            "content": "Sev"
+          },
+          {
+            "content": "en."
+          },
+          {
+            "finish_reason": "stop"
+          }
+        ]
+      }
+    }
+  ],
+  "result": {
+    "content": "Seven.",
+    "streamed": "Seven."
+  }
+}

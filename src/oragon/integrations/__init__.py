@@ -10,13 +10,14 @@ LangChain        ``OragonChatModel``, ``OragonChat``         ``oragon[langchain]
 Pydantic AI      ``model()``, ``provider()``                 ``oragon[pydantic-ai]``
 LlamaIndex       ``OragonLLM``                               ``oragon[llama-index]``
 ``llm`` CLI      every local server's models, as a plugin    ``oragon[llm]``
+Cactus           ``CactusChat``, in this process             ``oragon[cactus]``
 ===============  ==========================================  ==========================
 
 Each adapter is the module of this package named after its framework's own
 import name; the ``llm`` plugin is found by the ``llm`` tool by itself once
 both are installed.
 
-Every adapter takes ``base_url``: the address of a server that speaks the
+Every adapter but Cactus takes ``base_url``: the address of a server that speaks the
 OpenAI API (Ollama, LM Studio, LocalAI, Oragon's engine, a cloud API, ...),
 or ``"auto"`` to use the first server found running on this machine. With no
 ``model``, the server's first listed model is used.
@@ -26,6 +27,10 @@ their requests get the same typed errors, checked JSON and tool-call cleanup
 as ``Oragon(base_url=...)``, and appear in ``python -m oragon stats``.
 Pydantic AI talks to the server through its own OpenAI client, pointed at
 the server found.
+
+Cactus is not a server: ``oragon.integrations.cactus`` runs Cactus's
+on-device models inside this process, with the same ``generate`` contract.
+It turns Cactus's usage counts off unless asked (``telemetry=True``).
 
 Teaching Oragon about another runtime
 -------------------------------------

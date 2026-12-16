@@ -1,0 +1,68 @@
+{
+  "description": "An empty tool_calls list, which strict clients reject, is read as no call.",
+  "server": {
+    "runtime": "generic",
+    "routes": {}
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "lookup",
+          "description": "Look up a word.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "word": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "word"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "exchanges": [
+    {
+      "expect": {},
+      "reply": {
+        "status": 200,
+        "body": {
+          "id": "chatcmpl-1",
+          "object": "chat.completion",
+          "created": 1,
+          "model": "tiny-model",
+          "choices": [
+            {
+              "index": 0,
+              "message": {
+                "role": "assistant",
+                "content": "plain answer",
+                "tool_calls": []
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "content": "plain answer",
+    "tool_calls": null
+  }
+}

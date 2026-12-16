@@ -20,6 +20,7 @@ PUBLIC = {
     "AsyncOragon",
     "enable_debug",
     "disable_debug",
+    "set_request_filter",
     "Engine",
     "Engines",
     "LocalModel",
@@ -41,6 +42,9 @@ PUBLIC = {
     "LiveEvent",
     "SpeechUnavailableError",
     "TidyUnavailableError",
+    # Text to speech: `client.audio.speak` and `client.audio.speak_stream`.
+    "Speech",
+    "SpeechOutUnavailableError",
     "SpeechAllowanceError",
     "CheckinRequiredError",
     # Chat on a computer that has used its tokens without an account.
