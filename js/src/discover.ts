@@ -8,7 +8,7 @@
  */
 
 import { ServerNotRunningError } from "./errors.js";
-import { defaultFetch, inContainer, isNode, nodeModule, type FetchLike } from "./env.js";
+import { defaultFetch, inContainer, isNode, nodeModule, withoutTrailingSlashes, type FetchLike } from "./env.js";
 import { isObject, profile, profiles, type FingerprintRule, type Profile } from "./profiles.js";
 
 const CONNECT_TIMEOUT_MS = 250;
@@ -88,7 +88,7 @@ function split(baseUrl: string): { root: string; path: string; port: number; hos
   const port = url.port ? Number(url.port) : url.protocol === "https:" ? 443 : 80;
   return {
     root: `${url.protocol}//${url.host}`,
-    path: url.pathname.replace(/\/+$/, ""),
+    path: withoutTrailingSlashes(url.pathname),
     port,
     host: url.hostname,
   };
@@ -156,7 +156,7 @@ export async function listModels(
   apiKey?: string,
   timeoutMs = READ_TIMEOUT_MS,
 ): Promise<string[]> {
-  const { status, body } = await getJson(fetcher, baseUrl.replace(/\/+$/, "") + "/models", apiKey, timeoutMs);
+  const { status, body } = await getJson(fetcher, withoutTrailingSlashes(baseUrl) + "/models", apiKey, timeoutMs);
   if (status === null || status >= 400 || !isObject(body) || !Array.isArray(body.data)) return [];
   return body.data.filter((m: unknown) => isObject(m) && typeof m.id === "string").map((m: any) => m.id as string);
 }

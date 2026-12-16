@@ -9,7 +9,7 @@
  */
 
 import { authHeaders, getJson, type Server } from "./discover.js";
-import { defaultFetch, type FetchLike } from "./env.js";
+import { defaultFetch, withoutTrailingSlashes, type FetchLike } from "./env.js";
 import { isObject } from "./profiles.js";
 
 type Tri = boolean | null;
@@ -139,7 +139,7 @@ const lmstudio: Native = async (fetcher, server, model, found, key, t) => {
 };
 
 const vllm: Native = async (fetcher, server, model, found, key, t) => {
-  const { body } = await getJson(fetcher, server.baseUrl.replace(/\/+$/, "") + "/models", key, t);
+  const { body } = await getJson(fetcher, withoutTrailingSlashes(server.baseUrl) + "/models", key, t);
   for (const entry of isObject(body) && Array.isArray(body.data) ? body.data : []) {
     if (isObject(entry) && entry.id === model && Number.isInteger(entry.max_model_len) && entry.max_model_len > 0) {
       found.contextLength = entry.max_model_len;
@@ -184,7 +184,7 @@ async function testRequest(
   timeoutMs: number,
 ): Promise<Tri> {
   const payload = { model, messages: [{ role: "user", content: "Say OK." }], max_tokens: 1, ...extra };
-  const { status } = await postJson(fetcher, server.baseUrl.replace(/\/+$/, "") + "/chat/completions", payload, apiKey, timeoutMs);
+  const { status } = await postJson(fetcher, withoutTrailingSlashes(server.baseUrl) + "/chat/completions", payload, apiKey, timeoutMs);
   if (status === null) return null;
   if (status < 300) return true;
   if ([400, 422, 501].includes(status)) return false;

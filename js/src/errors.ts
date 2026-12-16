@@ -133,3 +133,38 @@ export class ExtractionError extends OragonError {
     this.text = text;
   }
 }
+
+/**
+ * The engine has no browser calls: it is the free engine, or its plan does
+ * not include voice calls. Not retryable until the plan changes.
+ */
+export class PaidPlanRequiredError extends OragonError {
+  static override code = "paid_plan_required";
+}
+
+/**
+ * The engine cannot hold a voice call: something a call needs (speech, chat
+ * or a voice) is missing on its machine. The message says what.
+ */
+export class VoiceUnavailableError extends OragonError {
+  static override code = "voice_unavailable";
+}
+
+/** This month's free voice call minutes are used. Calls already running finish. */
+export class VoiceTrialEndedError extends OragonError {
+  static override code = "voice_trial_ended";
+}
+
+/** The plan's voice call minutes for this month are used. */
+export class VoiceAllowanceError extends OragonError {
+  static override code = "voice_allowance_used";
+}
+
+/**
+ * The engine is holding as many voice calls as its plan takes at once.
+ * Retry once a call ends.
+ */
+export class VoiceCallLimitError extends OragonError {
+  static override code = "voice_call_limit";
+  static override retryable = true;
+}

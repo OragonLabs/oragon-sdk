@@ -19,7 +19,7 @@ import {
   ServerNotRunningError,
 } from "./errors.js";
 import { authHeaders, resolve, type DiscoverOptions, type Server } from "./discover.js";
-import { defaultFetch, sleep, type FetchLike } from "./env.js";
+import { defaultFetch, sleep, withoutTrailingSlashes, type FetchLike } from "./env.js";
 import { isObject } from "./profiles.js";
 
 const RETRIES = 3;
@@ -216,7 +216,7 @@ export class Transport {
   private url(server: Server, path: string): string {
     if (/^https?:/.test(path)) return path;
     if (path.startsWith("@")) return server.root + path.slice(1); // a native route
-    return server.baseUrl.replace(/\/+$/, "") + path;
+    return withoutTrailingSlashes(server.baseUrl) + path;
   }
 
   private init(body: Body, method: string, signal: AbortSignal): RequestInit {
