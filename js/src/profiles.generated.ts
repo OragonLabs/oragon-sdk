@@ -3,6 +3,34 @@ import type { RawProfile } from "./profiles.js";
 
 export const BUILTIN_PROFILES: readonly RawProfile[] = [
   {
+    "id": "anthropic",
+    "name": "Anthropic",
+    "api_style": "anthropic",
+    "ports": [],
+    "openai_path": "/v1",
+    "hosts": [
+      "api.anthropic.com"
+    ],
+    "fingerprint": [],
+    "features": {
+      "json_schema": false,
+      "json_object": false,
+      "tool_choice": false,
+      "max_completion_tokens": false,
+      "stream_usage": true,
+      "responses": false,
+      "transcription": false,
+      "embeddings": false,
+      "rerank": false,
+      "tokenize": false
+    },
+    "reasoning_fields": [
+      "reasoning"
+    ],
+    "context_source": "none",
+    "notes": "A cloud API: prompts and answers leave the machine. Speaks the Messages API, which the SDK translates. A forced tool choice is asked for in words and checked, since some models refuse it; JSON output is checked after the answer."
+  },
+  {
     "id": "docker-model-runner",
     "name": "Docker Model Runner",
     "ports": [
@@ -37,6 +65,43 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
     }
   },
   {
+    "id": "foundry-local",
+    "name": "Foundry Local",
+    "ports": [],
+    "port_only": true,
+    "openai_path": "/v1",
+    "fingerprint": [
+      {
+        "path": "/openai/status",
+        "status_only": true
+      }
+    ],
+    "features": {
+      "chat": true,
+      "json_schema": null,
+      "json_object": null,
+      "tool_choice": null,
+      "max_completion_tokens": null,
+      "stream_usage": null,
+      "responses": null,
+      "transcription": null,
+      "embeddings": null,
+      "rerank": null,
+      "tokenize": null,
+      "speech_out": null,
+      "finish_length": null
+    },
+    "reasoning_fields": [
+      "reasoning",
+      "reasoning_content"
+    ],
+    "context_source": "none",
+    "notes": "Starts on a new port each time; the SDK reads the address from `foundry service status` rather than guessing a port. Features are checked at run time.",
+    "hints": {
+      "get_model": "foundry model download {model}"
+    }
+  },
+  {
     "id": "generic",
     "name": "OpenAI-compatible server",
     "ports": [],
@@ -50,6 +115,7 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
       "stream_usage": null,
       "responses": null,
       "transcription": null,
+      "speech_out": null,
       "embeddings": null,
       "rerank": null,
       "tokenize": null
@@ -93,6 +159,41 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
     ],
     "context_source": "none",
     "port_only": true
+  },
+  {
+    "id": "kokoro-fastapi",
+    "name": "Kokoro-FastAPI",
+    "ports": [
+      8880
+    ],
+    "openai_path": "/v1",
+    "fingerprint": [
+      {
+        "path": "/v1/audio/voices",
+        "has_key": "voices"
+      },
+      {
+        "path": "/v1/models",
+        "owned_by": "kokoro"
+      }
+    ],
+    "features": {
+      "chat": false,
+      "json_schema": null,
+      "json_object": null,
+      "tool_choice": null,
+      "max_completion_tokens": null,
+      "stream_usage": null,
+      "responses": false,
+      "transcription": false,
+      "speech_out": true,
+      "embeddings": false,
+      "rerank": false,
+      "tokenize": false
+    },
+    "speech_format": "pcm",
+    "context_source": "none",
+    "notes": "Text to speech only, with the Kokoro voices: no chat or speech to text."
   },
   {
     "id": "llamacpp",
@@ -187,6 +288,7 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
       "stream_usage": null,
       "responses": null,
       "transcription": true,
+      "speech_out": true,
       "embeddings": true,
       "rerank": true,
       "tokenize": null
@@ -209,6 +311,7 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
     "ports": [
       11434
     ],
+    "address_env": "OLLAMA_HOST",
     "openai_path": "/v1",
     "fingerprint": [
       {
@@ -226,7 +329,8 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
       "transcription": true,
       "embeddings": true,
       "rerank": false,
-      "tokenize": false
+      "tokenize": false,
+      "finish_length": null
     },
     "reasoning_fields": [
       "reasoning",
@@ -237,7 +341,41 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
     "disable_thinking": {
       "think": false
     },
-    "notes": "Ignores tool_choice. The OpenAI-compatible route cannot set the context size; the default depends on GPU memory (4,096 under 24 GB) and longer input is cut from the start.",
+    "notes": "Ignores tool_choice and max_completion_tokens (the SDK sends max_tokens). The OpenAI route takes a JSON schema in response_format. Its /v1/responses route is stateless: an earlier response id is not kept. The OpenAI route cannot set the context size, and turns that do not fit are dropped from the start without an error.",
+    "versions": [
+      {
+        "from": null,
+        "until": "0.15.5",
+        "notes": "Before 0.15.5 the default context is 4,096 tokens on every machine."
+      },
+      {
+        "from": "0.15.5",
+        "until": null,
+        "notes": "Since 0.15.5 the default context depends on GPU memory: 4,096 tokens under 24 GiB, 32,768 at 24 to 48 GiB, 262,144 at 48 GiB or more."
+      },
+      {
+        "from": "0.30.9",
+        "until": null,
+        "notes": "Since 0.30.9 a single message longer than the context is refused rather than cut."
+      },
+      {
+        "from": null,
+        "until": "0.32.6",
+        "features": {
+          "finish_length": false,
+          "stream_usage": false
+        },
+        "notes": "Before 0.32.6 an answer cut at max_tokens still reports finish_reason \"stop\", and streams carry no usage."
+      },
+      {
+        "from": "0.32.6",
+        "until": null,
+        "features": {
+          "finish_length": true,
+          "stream_usage": true
+        }
+      }
+    ],
     "hints": {
       "get_model": "ollama pull {model}",
       "bind_local": "set OLLAMA_HOST=127.0.0.1 before starting Ollama, or put a proxy that checks a key in front of it"
@@ -260,6 +398,7 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
       "stream_usage": true,
       "responses": true,
       "transcription": true,
+      "speech_out": true,
       "embeddings": true,
       "rerank": false,
       "tokenize": null
@@ -268,6 +407,7 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
       "reasoning"
     ],
     "context_source": "none",
+    "speech_format": "pcm",
     "notes": "A cloud API: prompts and answers leave the machine."
   },
   {
