@@ -35,9 +35,12 @@ from .errors import (
     EngineTimeoutError,
     LiveSessionEndedError,
     LocalEngineError,
+    MalformedRequestError,
     SpeechOutUnavailableError,
     SpeechUnavailableError,
     TidyUnavailableError,
+    TtsError,
+    TtsUnavailableError,
     error_for,
 )
 
@@ -58,10 +61,13 @@ NO_SPEECH_SUPPORT = (
 
 
 NO_SPEECH_OUT = (
-    "this engine does not speak text yet: Oragon's engine adds text to speech in a coming "
-    "release. Today, a client built with base_url= speaks through any server that has "
-    "/v1/audio/speech, such as a Kokoro server"
+    "this engine does not speak text: it is older than Oragon's text to speech, or was "
+    "built without it. Upgrade the SDK; a client built with base_url= speaks through any "
+    "server that has /v1/audio/speech"
 )
+
+#: What the engine speaks at: 16-bit mono PCM, 24,000 samples a second.
+_SPEECH_RATE = 24000
 
 
 def _b64(data: bytes) -> str:
@@ -247,6 +253,22 @@ def _speech_model(engine: LocalEngine, model: typing.Optional[SpeechModels]) -> 
     return installed_name(str(model) if model is not None else default_model("speech", str(SpeechModel.ENGLISH_V2)))
 
 
+#: The voice model used when Oragon's catalogue names none (offline, before
+#: it was ever read); otherwise the catalogue's default `tts` model.
+TTS_FALLBACK = "kokoro-82m"
+
+
+def _tts_model(engine: LocalEngine) -> typing.Optional[str]:
+    """The voice model a speak call names, chosen as `_speech_model` chooses:
+    this machine's, else the catalogue's default. None for a remote engine,
+    whose models are its operator's."""
+    if engine._tcp is not None:
+        return None
+    from .download import default_model, installed_name
+
+    return installed_name(default_model("tts", TTS_FALLBACK))
+
+
 def _tidy_model(engine: LocalEngine) -> typing.Optional[str]:
     """The tidy model a call names, chosen as `_speech_model` chooses."""
     if engine._tcp is not None:
@@ -408,13 +430,29 @@ class LocalAudioClient:
         model: typing.Optional[str] = None,
         format: str = "pcm",
     ) -> Speech:
-        """Speak `text` and return the audio as a `Speech`.
+        """Speak `text` on the engine and return the audio as a `Speech`.
 
-        The same call as on a `base_url=` client. This engine does not speak
-        text yet and raises `SpeechOutUnavailableError`: Oragon's engine adds
-        text to speech in a coming release.
+        With the default `format="pcm"` the audio is raw 16-bit mono samples
+        at `speech.sample_rate` (24000); `"wav"` gives a WAV file, and
+        `speech.save("hello.wav")` writes one either way. `voice` is one of
+        the engine's voices (`voices()` lists them; the free trial has two),
+        `speed` 1.0 is normal. Numbers, dates and amounts are read as people
+        say them.
+
+            speech = client.audio.speak("Your order ships on March 3rd.")
+            speech.save("order.wav")
+
+        Raises `TtsUnavailableError` when the engine has no voice model,
+        `SpeechOutUnavailableError` on an engine older than text to speech,
+        `TtsAllowanceError` once the month's text-to-speech minutes are used,
+        and `PaidPlanRequiredError` for a voice the plan does not include.
+        `model` is accepted for the same call on every client; this engine
+        has one voice model.
         """
-        raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+        for item in self.speak_stream(text, voice=voice, speed=speed, model=model, format=format):
+            if isinstance(item, Speech):
+                return item
+        raise TtsError(body="the engine sent no audio")  # speak_stream ends with a Speech
 
     def speak_stream(
         self,
@@ -425,14 +463,78 @@ class LocalAudioClient:
         model: typing.Optional[str] = None,
         format: str = "pcm",
     ) -> typing.Iterator[typing.Union[bytes, Speech]]:
-        """`speak`, piece by piece. Raises `SpeechOutUnavailableError` on this
-        engine for now, as `speak` does."""
-        raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+        """`speak`, piece by piece: yields 16-bit PCM `bytes` as the engine
+        makes them (the first clause first, then a sentence at a time), so
+        playback can start before the whole text is said, then the whole
+        `Speech` last.
+
+            for piece in client.audio.speak_stream("Hello there. How can I help?"):
+                if isinstance(piece, bytes):
+                    speaker.write(piece)
+        """
+        if not isinstance(text, str) or not text.strip():
+            raise MalformedRequestError(body="there is no text to speak")
+        format = str(format or "pcm").lower()
+        if format not in ("pcm", "wav"):
+            raise MalformedRequestError(body=f"the engine speaks pcm or wav audio, not {format!r}")
+        if "tts" not in self._engine.features():
+            raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+        payload: typing.Dict[str, typing.Any] = {"type": "speak", "text": text}
+        if voice is not None:
+            payload["voice"] = str(voice)
+        if speed is not None:
+            payload["speed"] = float(speed)
+        voice_model = model or _tts_model(self._engine)
+        if voice_model:
+            payload["model"] = str(voice_model)
+        return self._speaking(payload, format, voice)
+
+    def _speaking(
+        self, payload: typing.Dict[str, typing.Any], format: str, voice: typing.Optional[str]
+    ) -> typing.Iterator[typing.Union[bytes, Speech]]:
+        engine = self._engine
+        pieces: typing.List[bytes] = []
+        rate = _SPEECH_RATE
+        for attempt in range(_MAX_CHECKINS + 1):
+            try:
+                for pcm, piece_rate in _speak_events(engine, payload):
+                    rate = piece_rate
+                    pieces.append(pcm)
+                    yield pcm
+                break
+            except CheckinRequiredError:
+                # Free text to speech runs on minutes the engine collects when
+                # it checks in, and a free voice model's key comes with it;
+                # the refusal comes before any audio.
+                if pieces or engine._tcp is not None or attempt == _MAX_CHECKINS:
+                    raise
+                from .._checkin import check_in
+
+                check_in(_resolve_binary(), reason="speech", control=engine.control, key=engine._license_key)
+            except TtsUnavailableError:
+                # No voice model on this machine yet: fetched once, on first
+                # use, where fetching is allowed, as the speech model is.
+                model = payload.get("model")
+                if pieces or engine._tcp is not None or not model or attempt == _MAX_CHECKINS:
+                    raise
+                from .download import maybe_download_speech
+
+                if maybe_download_speech(str(model)) is None:
+                    raise
+        speech = Speech(b"".join(pieces), rate, "pcm", voice)
+        if format == "wav":
+            speech = Speech(speech.to_wav(), rate, "wav", voice)
+        yield speech
 
     def voices(self) -> typing.List[str]:
-        """The voices `speak` offers. Raises `SpeechOutUnavailableError` on
-        this engine for now, as `speak` does."""
-        raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+        """The voices `speak` may use on this engine under its plan (the
+        free trial has two), its default first."""
+        if "tts" not in self._engine.features():
+            raise SpeechOutUnavailableError(body=NO_SPEECH_OUT)
+        event = self._engine.control({"type": "speak_voices"})
+        default = event.get("default")
+        names = [str(v) for v in event.get("voices") or [] if isinstance(v, str)]
+        return sorted(names, key=lambda name: name != default)
 
     def tidy(
         self,
@@ -607,6 +709,25 @@ class LocalAudioClient:
             model,
             lambda: LiveSession(self._engine, model, sample_rate, partials, eager, options),
         )
+
+
+def _speak_events(
+    engine: LocalEngine, payload: typing.Dict[str, typing.Any]
+) -> typing.Iterator[typing.Tuple[bytes, int]]:
+    """One `speak` round trip: each piece of audio as it arrives, with its
+    sample rate, until the engine says it is done. Errors arrive as the typed
+    exception for their code."""
+    engine.start()
+    request_id = uuid.uuid4().hex
+    with engine._waiting_on(request_id) as inbox:
+        engine._send({**payload, "id": request_id})
+        while True:
+            event = engine._next_event(inbox, engine._deadline())
+            kind = event.get("type")
+            if kind == "speak_audio":
+                yield base64.b64decode(event.get("pcm") or ""), int(event.get("rate") or _SPEECH_RATE)
+            elif kind == "speak_done":
+                return
 
 
 def _vocabulary_option(vocabulary: typing.Optional[typing.Sequence[str]]) -> typing.Dict[str, typing.Any]:

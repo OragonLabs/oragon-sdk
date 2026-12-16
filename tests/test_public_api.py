@@ -45,7 +45,19 @@ PUBLIC = {
     # Text to speech: `client.audio.speak` and `client.audio.speak_stream`.
     "Speech",
     "SpeechOutUnavailableError",
+    "TtsUnavailableError",
+    "TtsAllowanceError",
+    "TtsError",
     "SpeechAllowanceError",
+    # Voice calls with an agent: `client.voice.open()` (oragon.voice has
+    # LocalAudio), and the refusals a call can meet.
+    "VoiceCall",
+    "AsyncVoiceCall",
+    "VoiceEvent",
+    "VoiceUnavailableError",
+    "VoiceTrialEndedError",
+    "VoiceAllowanceError",
+    "VoiceCallLimitError",
     "CheckinRequiredError",
     # Chat on a computer that has used its tokens without an account.
     "SignupRequiredError",

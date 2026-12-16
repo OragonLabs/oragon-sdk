@@ -289,6 +289,79 @@ class SpeechAllowanceError(LocalEngineError):
     code = "speech_allowance_used"
 
 
+class TtsUnavailableError(LocalEngineError):
+    """This engine cannot speak text: it has no text-to-speech model.
+
+    Nothing was spoken. The engine looks for one (`kokoro-82m`) in its
+    models directory, or takes `--tts-model <directory>`.
+    """
+
+    code = "no_tts_model"
+
+
+class TtsAllowanceError(LocalEngineError):
+    """The text-to-speech minutes are used: the free trial's for this month,
+    or the plan's.
+
+    Nothing more was spoken. The message says when they start again; a plan
+    (`python -m oragon signup`) has more. Not retryable: the same request
+    fails the same way until the month turns.
+    """
+
+    code = "tts_allowance_used"
+
+
+class TtsError(LocalEngineError):
+    """The text-to-speech model is installed but could not say this text.
+    Nothing more was spoken."""
+
+    code = "tts_failed"
+
+
+class VoiceUnavailableError(LocalEngineError):
+    """This engine cannot hold a voice call: it was built without voice
+    agents, or something a call needs (speech, chat or a voice) is missing.
+
+    Nothing was opened. Upgrade the SDK, or name a chat model when the
+    client is made; the message says what is missing.
+    """
+
+    code = "voice_unavailable"
+
+
+class VoiceTrialEndedError(LocalEngineError):
+    """This month's free voice call minutes are used.
+
+    No new call was opened; calls already running finish. The message says
+    when the minutes start again; a plan (`python -m oragon signup`) has
+    more. Not retryable: the same call fails the same way until the month
+    turns.
+    """
+
+    code = "voice_trial_ended"
+
+
+class VoiceAllowanceError(LocalEngineError):
+    """The plan's voice call minutes for this month are used.
+
+    No new call was opened. The message says when they start again; a
+    larger plan has more. Not retryable until the month turns.
+    """
+
+    code = "voice_allowance_used"
+
+
+class VoiceCallLimitError(LocalEngineError):
+    """This engine is already holding as many voice calls as it may at once.
+
+    No new call was opened. Retry once a call ends: `retryable` is True. The
+    free trial holds one call at a time; a plan holds more.
+    """
+
+    code = "voice_call_limit"
+    retryable = True
+
+
 class CheckinRequiredError(LocalEngineError):
     """Free chat or speech needs a check-in, and this device could not make one.
 
@@ -502,6 +575,13 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
         EngineDiedError,
         SpeechUnavailableError,
         SpeechAllowanceError,
+        TtsUnavailableError,
+        TtsAllowanceError,
+        TtsError,
+        VoiceUnavailableError,
+        VoiceTrialEndedError,
+        VoiceAllowanceError,
+        VoiceCallLimitError,
         CheckinRequiredError,
         SignupRequiredError,
         AudioError,
@@ -523,6 +603,9 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
     )
     if cls.code is not None
 }
+# Phone and browser connections are part of the paid engine: refused the way
+# any other paid-only start is.
+_BY_CODE["voice_door_unavailable"] = PaidPlanRequiredError
 
 
 def error_for(code: typing.Optional[str], message: str) -> LocalEngineError:
@@ -564,6 +647,13 @@ __all__ = [
     "EngineDiedError",
     "SpeechUnavailableError",
     "SpeechAllowanceError",
+    "TtsUnavailableError",
+    "TtsAllowanceError",
+    "TtsError",
+    "VoiceUnavailableError",
+    "VoiceTrialEndedError",
+    "VoiceAllowanceError",
+    "VoiceCallLimitError",
     "CheckinRequiredError",
     "SignupRequiredError",
     "AudioError",
