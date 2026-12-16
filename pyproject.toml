@@ -63,6 +63,8 @@ llama-index = ["llama-index-core>=0.12"]
 llm = ["llm>=0.19"]
 # OpenTelemetry spans for each request, with ORAGON_OTEL=1.
 otel = ["opentelemetry-api>=1.20"]
+# The microphone and speaker for voice calls (oragon.voice.LocalAudio).
+voice = ["sounddevice>=0.4.6"]
 # Cactus, in this process (the Apache-2.0 package only).
 cactus = ["cactus-compute>=4.0,<5"]
 dev = ["pytest>=8", "ruff>=0.9"]

@@ -218,17 +218,28 @@ def test_async_speaks_off_the_event_loop(kokoro):
     assert voices == ["af_heart", "am_adam"]
 
 
-def test_the_engine_clients_have_the_same_call_and_a_typed_error():
+class _EngineBeforeSpeech:
+    """An engine from before text to speech: its greeting has no `tts`."""
+
+    _tcp = None
+
+    def features(self):
+        return frozenset({"speech"})
+
+
+def test_an_engine_older_than_text_to_speech_gives_a_typed_error():
+    # The engine's own text to speech is tests/test_tts_sdk.py; an engine
+    # that predates it fails closed with this error, before sending anything.
     assert _BY_CODE["tts_unavailable"] is SpeechOutUnavailableError
     assert isinstance(error_for("tts_unavailable", "x"), SpeechOutUnavailableError)
     assert issubclass(SpeechOutUnavailableError, FeatureUnsupportedError)
-    audio = LocalAudioClient(engine=None)  # type: ignore[arg-type]  # never reaches the engine
+    audio = LocalAudioClient(engine=_EngineBeforeSpeech())  # type: ignore[arg-type]
     for call in (lambda: audio.speak("Hi", voice="af_heart", speed=1.0),
                  lambda: audio.speak_stream("Hi"), audio.voices):
         with pytest.raises(SpeechOutUnavailableError) as caught:
             call()
         message = str(caught.value)
-        assert "coming release" in message and "base_url=" in message
+        assert "older than" in message and "base_url=" in message
         assert caught.value.retryable is False
 
     async def run():
