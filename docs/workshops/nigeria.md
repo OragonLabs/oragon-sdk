@@ -17,7 +17,7 @@ Python package from a folder passed around on USB or shared on the LAN.
 |---|---|
 | A host machine | 8 GB of memory or more, any OS; runs Ollama or the llama.cpp server |
 | A Wi-Fi router or switch | No internet needed; everyone joins its network |
-| The bundle | Built once with `tools/workshop/make_offline_bundle.py` (below) |
+| The bundle | Built once with `scripts/workshop/make_offline_bundle.py` (below) |
 | Two or three USB sticks | For laptops that cannot reach the shared folder |
 | Power | A UPS or power bank for the host and the router; ask attendees to charge before |
 | Python on each laptop | 3.9 to 3.13; check it in the invitation, not in the room |
@@ -29,7 +29,7 @@ Attendee laptops do not run the model, so any laptop that runs Python works.
 ```sh
 git clone https://github.com/OragonLabs/oragon-sdk
 cd oragon-sdk
-python tools/workshop/make_offline_bundle.py --out workshop-bundle --with-model
+python scripts/workshop/make_offline_bundle.py --out workshop-bundle --with-model
 ollama pull qwen2.5:1.5b               # on the host
 ```
 
@@ -61,15 +61,15 @@ The bundle's `README.md` has the exact commands. In short:
 |---|---|---|
 | 0:00 | Setup | Join the network, install from the bundle, run `01_chat.py` |
 | 0:20 | Local models | What runs where; why the host serves and laptops call it |
-| 0:35 | Checked JSON | `02_checked_json.py`: a Pidgin order message into data, or an error to handle |
+| 0:35 | Checked JSON | `02_checked_json.py`: a chatty order message into data, or an error to handle |
 | 1:00 | Tools | `03_tools.py`: the model calls Python functions |
 | 1:20 | Build | The invoice app: run it, read its tests, change the `Invoice` class |
 | 1:50 | Next steps | Where to go from here; collect questions |
 
 ## Variations
 
-- **Nigerian languages.** A host with 16 GB of memory can serve N-ATLaS, an
-  open model for Yoruba, Hausa, Igbo and Nigerian-accented English. Read its
+- **Local languages.** A host with 16 GB of memory can serve N-ATLaS, an
+  open model for Yoruba, Hausa, Igbo and English as spoken in Nigeria. Read its
   terms first; [recipes/n-atlas-local.md](../recipes/n-atlas-local.md) shows
   the setup. Have native speakers judge the answers.
 - **No host machine.** Laptops with 8 GB of memory can each run
