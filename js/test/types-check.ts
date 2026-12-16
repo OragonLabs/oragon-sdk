@@ -1,5 +1,13 @@
 // Compiled with `tsc --noEmit` by `npm test`: the public types say what each call returns.
-import { Decision, Oragon, user, type ChatCompletion } from "../dist/index.js";
+import {
+  Decision,
+  Oragon,
+  connectVoice,
+  user,
+  type ChatCompletion,
+  type VoiceCall,
+  type VoiceEvent,
+} from "../dist/index.js";
 
 async function check(client: Oragon): Promise<void> {
   const reply: ChatCompletion = await client.chat.generate({ messages: [user("hi")] });
@@ -24,3 +32,18 @@ async function check(client: Oragon): Promise<void> {
   void [content, label, name, vectors, lacks];
 }
 void check;
+
+async function voice(): Promise<void> {
+  const call: VoiceCall = await connectVoice({
+    url: "https://voice.example.com",
+    token: "oct1.token",
+    settings: { turn: "smart", interruptions: "on" },
+    on: { turn_end: (event: VoiceEvent) => void event.text },
+    tools: { weather: async (args: { city: string }) => ({ city: args.city }) },
+  });
+  const voiceName: string = call.voice;
+  call.say("One moment.");
+  call.close();
+  void voiceName;
+}
+void voice;

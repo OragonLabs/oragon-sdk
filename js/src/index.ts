@@ -2,6 +2,16 @@ export { Oragon, type OragonOptions } from "./client.js";
 export { ChatClient, type ChatStream, type GenerateOptions, type WarningHandler } from "./chat.js";
 export { EmbeddingsClient, type EmbeddingOptions } from "./embeddings.js";
 export { AudioClient, type AudioInput, type TranscribeOptions } from "./audio.js";
+export {
+  MICROPHONE,
+  VoiceCall,
+  connectVoice,
+  type VoiceEvent,
+  type VoiceEventType,
+  type VoiceOptions,
+  type VoiceSettings,
+  type VoiceToolDefinition,
+} from "./voice.js";
 export { Decision } from "./decide.js";
 export { Capabilities, probe, type ProbeOptions } from "./probe.js";
 export { Server, discover, identify, resolve, type DiscoverOptions, type IdentifyOptions } from "./discover.js";
