@@ -22,3 +22,4 @@ The first run of each model downloads it; later runs find it on disk.
 | [09-langchain](09-langchain/) | Oragon behind LangChain's OpenAI chat model |
 | [10-any-model](10-any-model/) | Llama from Hugging Face, a file on disk, and your own fine-tune |
 | [12-any-server-invoice](12-any-server-invoice/) | A small invoice app on Ollama, vLLM or any server, with offline tests (uses `uv`) |
+| [13-voice](13-voice/) | Text to speech, a voice call you can talk over, and a take-turns assistant |
