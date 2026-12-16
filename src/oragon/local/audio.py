@@ -728,6 +728,8 @@ def _speak_events(
                 yield base64.b64decode(event.get("pcm") or ""), int(event.get("rate") or _SPEECH_RATE)
             elif kind == "speak_done":
                 return
+            elif kind == "error":
+                raise error_for(event.get("code"), event.get("message", "unknown local engine error"))
 
 
 def _vocabulary_option(vocabulary: typing.Optional[typing.Sequence[str]]) -> typing.Dict[str, typing.Any]:
