@@ -287,23 +287,27 @@ class _StdioTransport(_Transport):
         # End of output: the server has exited (or closed its stdout).
         for thread in self._threads[1:]:
             thread.join(timeout=0.5)
+        reason = self._why_stopped(proc)
+        with self._lock:
+            closing = self._closed
+        if closing:
+            return
+        log.debug("%s", reason)
+        self._fail_all(reason)
+
+    def _why_stopped(self, proc: subprocess.Popen) -> str:
         code = None
         try:
             code = proc.wait(timeout=1.0)
         except subprocess.TimeoutExpired:
             pass
-        with self._lock:
-            closing = self._closed
-        if closing:
-            return
         reason = f"MCP server {self.label!r} stopped"
         if code is not None:
             reason += f" (exit code {code})"
         tail = " | ".join(self._stderr_tail)
         if tail:
             reason += f"; it last said: {_short(tail, 500)}"
-        log.debug("%s", reason)
-        self._fail_all(reason)
+        return reason
 
     def _read_stderr(self, proc: subprocess.Popen) -> None:
         stream = proc.stderr
@@ -358,7 +362,9 @@ class _StdioTransport(_Transport):
                 proc.stdin.write(data)
                 proc.stdin.flush()
             except (OSError, ValueError):
-                raise MCPError(self._dead or f"MCP server {self.label!r} stopped") from None
+                # The pipe can break before the reader has seen the exit:
+                # say why it stopped, exit code included, either way.
+                raise MCPError(self._dead or self._why_stopped(proc)) from None
 
     def request(self, method: str, params: typing.Dict[str, typing.Any], timeout: float) -> typing.Any:
         self.start()
