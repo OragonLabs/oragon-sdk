@@ -1,0 +1,6 @@
+# Tools CI installs outside the package: the linter and the wheel builder.
+# tools.txt is generated from this file, with a hash for every file, by
+#   uv pip compile .github/requirements/tools.in --universal --python-version 3.9 --generate-hashes -o .github/requirements/tools.txt
+# Dependabot keeps it current.
+ruff>=0.9
+build

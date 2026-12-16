@@ -1,0 +1,6 @@
+# What the release job installs: the package's own dependencies (pyproject.toml,
+# with the dev extra), the tools, and the bill-of-materials generator.
+# release.txt is generated, with a hash for every file, by
+#   uv pip compile pyproject.toml --extra dev .github/requirements/release.in --python-version 3.12 --python-platform x86_64-manylinux_2_39 --generate-hashes -o .github/requirements/release.txt
+-r tools.in
+cyclonedx-bom>=4,<8

@@ -11,6 +11,7 @@ name: release
 # What a release carries so anyone can check it (docs/verify-a-release.md):
 # - a software bill of materials inside the wheel (PEP 770) and on the release;
 # - a GitHub build attestation for the wheel (`gh attestation verify`);
+# - a Sigstore signature beside it on the release (`<wheel>.sigstore.json`);
 # - PyPI's own attestation from trusted publishing (PEP 740).
 # Every action is pinned to a commit, so a moved tag cannot change a release.
 on:
@@ -44,16 +45,30 @@ jobs:
         run: python .github/scripts/check_release.py tag "$TAG"
       - name: This version's engines are published
         run: python .github/scripts/check_release.py engines "${GITHUB_REF_NAME#v}"
-      - run: pip install -e ".[dev]" build
+      # Every file pinned by hash (.github/requirements/release.in says how
+      # the list is made), then the package itself without resolving again.
+      - run: pip install --require-hashes -r .github/requirements/release.txt
+      - run: pip install --no-deps -e .
       - run: ruff check src tests
       - run: python -m pytest -q
       - run: python -m build --wheel
       - name: Software bill of materials, inside the wheel and beside it
-        run: |
-          pip install "cyclonedx-bom>=4,<8"
-          python .github/scripts/sbom.py dist/*.whl sbom
+        run: python .github/scripts/sbom.py dist/*.whl sbom
       - name: One plain wheel, Python files only
         run: python .github/scripts/check_release.py wheel dist/*.whl
+      - name: Sign the wheel with Sigstore
+        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
+        with:
+          inputs: ./dist/*.whl
+          upload-signing-artifacts: false
+          release-signing-artifacts: false
+      - name: Keep the signature apart from what goes to PyPI
+        run: mkdir signature && mv dist/*.sigstore.json signature/
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signature
+          path: signature/*.sigstore.json
+          if-no-files-found: error
       - name: Build attestation for the wheel
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
@@ -99,8 +114,12 @@ jobs:
         with:
           name: sbom
           path: sbom
-      - name: Attach the wheel and its bill of materials to the GitHub release
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: signature
+          path: signature
+      - name: Attach the wheel, its signature and its bill of materials to the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/*.whl sbom/*.json --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" dist/*.whl signature/*.sigstore.json sbom/*.json --repo "$GITHUB_REPOSITORY"

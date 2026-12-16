@@ -2,12 +2,13 @@
 
 Every release of the `oragon` package is built by this repository's release
 workflow, uploaded to PyPI by that workflow alone, and approved by a person
-at Oragon Labs. Three records let you check that for yourself.
+at Oragon Labs. Four records let you check that for yourself.
 
 | Record | Where | What it proves |
 |---|---|---|
 | PyPI attestation (PEP 740) | The file's page on PyPI, "Verified details" | The file was uploaded by this repository's release workflow, through PyPI's trusted publishing |
 | GitHub build attestation | `gh attestation verify` | The wheel was built by this repository's workflow, from the commit the release names |
+| Sigstore signature | `oragon-<version>-py3-none-any.whl.sigstore.json`, attached to the GitHub release | The wheel was signed by this repository's release workflow, and the signing is in Sigstore's public log |
 | Software bill of materials (CycloneDX) | Inside the wheel, and attached to the GitHub release | Every package an install of this version brings in, at the versions that resolved |
 
 ## Check the build
@@ -15,6 +16,18 @@ at Oragon Labs. Three records let you check that for yourself.
 ```sh
 pip download oragon==0.1.10 --no-deps -d check/
 gh attestation verify check/oragon-0.1.10-py3-none-any.whl --repo OragonLabs/oragon-sdk
+```
+
+## Check the signature
+
+Releases from 0.1.10 on carry a Sigstore signature beside the wheel.
+
+```sh
+gh release download v0.1.10 --repo OragonLabs/oragon-sdk --pattern '*.sigstore.json' --dir check/
+pip install sigstore
+python -m sigstore verify github check/oragon-0.1.10-py3-none-any.whl \
+  --bundle check/oragon-0.1.10-py3-none-any.whl.sigstore.json \
+  --repository OragonLabs/oragon-sdk --trigger release
 ```
 
 ## Read the bill of materials
