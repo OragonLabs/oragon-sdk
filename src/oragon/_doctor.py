@@ -618,8 +618,13 @@ def collect(
     capacity = _capacity(models, available)
     nvidia = _nvidia()
     servers = _doctor_servers.check(base_url, model=model, api_key=api_key, **({"deep": True} if deep else {}))
+    installed = _installed_version()
     return {
-        "sdk_version": _installed_version() or __version__,
+        "sdk_version": installed or __version__,
+        # Set only when the install's record and the code that runs disagree:
+        # an editable install made at an older version, say. Its record is
+        # what a dependency resolver acted on; this is what is running.
+        **({"running_version": __version__} if installed and installed != __version__ else {}),
         "protocol_version": PROTOCOL_VERSION,
         "python": platform.python_version(),
         "platform": f"{platform.system()} {platform.release()} ({platform.machine()})",
@@ -731,6 +736,11 @@ def run(
 
     binary = report["engine_binary"]
     emit(f"oragon {report['sdk_version']}  (wire protocol {report['protocol_version']})")
+    if "running_version" in report:
+        emit(
+            f"           installed as {report['sdk_version']}, but the code running is "
+            f"{report['running_version']}: reinstall the package to bring them together"
+        )
     emit(f"python     {report['python']}  on {report['platform']}")
     emit(
         f"memory     {_gb(report['ram_total_bytes'])} total, "

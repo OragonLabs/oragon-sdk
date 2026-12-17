@@ -1,8 +1,8 @@
 # Oragon
 
 **Run AI models inside your own software**: on a laptop, your own server or
-your own datacenter, CPU or GPU. Your prompts, answers and audio never leave
-the machine.
+your own datacenter, CPU or GPU. With Oragon's engine, your prompts, answers
+and audio never leave the machine.
 
 ```sh
 pip install oragon
@@ -87,9 +87,10 @@ and live speech.
   [Transcribe speech](#transcribe-speech).
 - **It runs anywhere.** The same code works on a laptop, a server or a GPU.
   Moving between them is a setting, not a rewrite.
-- **Your data stays yours.** Your prompts, answers and audio never leave the
-  machine. The free tier sends usage counts once a week; the full list of
-  what touches the network is [below](#your-data).
+- **Your data stays yours.** With Oragon's engine, your prompts, answers and
+  audio never leave the machine; with your own server, they go only to it.
+  The free tier sends usage counts once a week; the full list of what touches
+  the network is [below](#your-data).
 
 ## Quick start
 
@@ -111,10 +112,12 @@ disk. To fetch ahead of time (CI images, air-gapped machines), run
 `oragon download engine`, `oragon download qwen2.5-0.5b`, and
 `oragon download oragon-speech-english-v2` for speech to text; `oragon models`
 lists every model you can fetch, Oragon's own first. Set
-`ORAGON_AUTO_DOWNLOAD=0` to stop the SDK from ever going online; a missing
-engine or model then becomes a clear error that names the download command.
-For a machine with no internet at all, an offline bundle carries the engine,
-or point `ORAGON_SERVE_BIN` at one.
+`ORAGON_AUTO_DOWNLOAD=0` to keep the SDK off the network on its own; a
+missing engine or model then becomes a clear error that names the download
+command. What it still sends (the check-ins) is listed under
+[Your data](#your-data). For a
+machine with no internet at all, an offline bundle carries the engine, or
+point `ORAGON_SERVE_BIN` at one.
 
 If anything goes wrong, `oragon doctor` reports the platform, memory, engine,
 models and settings in one paste. `ORAGON_DEBUG=1` turns on detailed logging.
@@ -200,14 +203,15 @@ client.ping()    # health check; answers between words, even when busy
 really does overlap, and the engine batches them. Over HTTP, the same
 figures are at `/metrics` (Prometheus) and `/v1/status` (JSON).
 
-Measured on a 16 GB laptop with no GPU: 16 requests at once, each streaming
-at 12+ tokens/s with its first word in about a second. In a flood of 6,000
-requests arriving at the same instant, every one was either answered or told
-`overloaded` right away. None were left hanging.
+Measured on a 16 GB laptop with no GPU, at 16 lanes: 16 requests at once,
+each streaming at about 15 tokens/s, with the first word in 1.2 s (2.1 s for
+the slowest). Up to 4 lanes are free; more than 4 needs a paid plan. In a
+flood of 6,000 requests arriving at the same instant, every one was either
+answered or told `overloaded` right away. None were left hanging.
 
 ## What you can do
 
-Everything in this section is free.
+Everything in this section is free, except `Engine.SHARED`.
 
 ### Three engines, one API
 
@@ -544,6 +548,7 @@ All errors share a base class, `ApiError`, and say whether a retry is safe.
 from oragon import (
     ApiError, ContextOverflowError, EngineBusyError, EngineDiedError,
     EngineTimeoutError, ExtractionError, InsufficientMemoryError,
+    MalformedRequestError, EmptyPromptError, InferenceError,
     AudioError, SpeechUnavailableError, SpeechAllowanceError,
     CheckinRequiredError, LiveSessionEndedError,
 )
@@ -551,6 +556,9 @@ from oragon import (
 
 | Error | What it means |
 |---|---|
+| `MalformedRequestError` | A setting or message the engine cannot use, such as a negative `max_tokens`. Nothing was generated |
+| `EmptyPromptError` | No message has any text in it; send at least one |
+| `InferenceError` | Generation itself failed; the engine resets for the next request |
 | `EngineBusyError` | Still overloaded after the automatic retries. Nothing was started; retry later |
 | `InsufficientMemoryError` | The model will not fit. Caught before loading, not a crash |
 | `ContextOverflowError` | The conversation is too long; see `overflow="slide"` |
@@ -637,7 +645,7 @@ better.
 
 | Test | Result |
 |---|---|
-| 16 requests at once, CPU only | each gets 12+ tokens/s, first word in 1 s |
+| 16 requests at once, CPU only, 16 lanes (paid) | each gets 15 tokens/s, first word in 1.2 s (slowest 2.1 s) |
 | 16 requests at once, one Tesla T4 GPU | 224 tokens/s total, slowest request still 59.9 tokens/s |
 | 6,000 requests at the same instant | every one answered or told "busy", none left hanging |
 | 600,000 requests in three floods, never restarted | 0 lost, 0 unexplained errors, memory flat, health check in 0.02 ms |
@@ -658,9 +666,9 @@ December 2026). Rows marked † are from September (Ollama 0.33.3).
 |---|---|---|---|
 | 1,000 different requests, CPU, both at 16 parallel | **done in 859 s** | 1,280 s | **Oragon 1.5× faster** |
 | 6,000 requests at the same instant, one CPU † | **none left hanging**, 17 answers/s | 4,757 got no answer, 8 answers/s | **Oragon 2× the answers**, none lost |
-| 32 requests at once, Apple M4 GPU, default settings | **11 s** | 29 s | **Oragon 2.4 to 2.8× faster** |
-| 16 requests at once, Apple M4 GPU, default settings | **6 s** | 14 s | **Oragon 2.2 to 2.3× faster** |
-| 16 requests at once, CPU, default settings | **13 to 16 s** | 26 s | **Oragon 1.6 to 1.9× faster** |
+| 32 requests at once, Apple M4 GPU, default settings (Oragon 4 lanes, Ollama 1) | **11 s** | 29 s | **Oragon 2.4 to 2.8× faster** |
+| 16 requests at once, Apple M4 GPU, default settings (Oragon 4 lanes, Ollama 1) | **6 s** | 14 s | **Oragon 2.2 to 2.3× faster** |
+| 16 requests at once, CPU, default settings (Oragon 4 lanes, Ollama 1) | **13 to 16 s** | 26 s | **Oragon 1.6 to 1.9× faster** |
 | 32 requests at once, Apple M4 GPU, both at 16 parallel | **6.5 s** | 8.2 s | **Oragon 1.3× faster** |
 | 16 requests at once, one Tesla T4 GPU † | **224 tokens/s**, slowest 60 tokens/s | 140 tokens/s, slowest 25 tokens/s | **Oragon 1.6× faster** |
 | Copying long input (an invoice, a policy), Apple M4 GPU | **about 300 tokens/s** | 101 tokens/s | **Oragon about 3× faster** |
@@ -670,7 +678,7 @@ December 2026). Rows marked † are from September (Ollama 0.33.3).
 | Startup to first word | **0.76 s** | 1.08 s | **Oragon 1.4× faster** |
 | Invoice extraction, correct outcome † | **5/7** | 2/7 | **Oragon 2.5× as many correct** |
 | Accuracy on the same model † | 14/36 | 14/36 | **A tie** |
-| One request on the T4, time to first word † | 228 ms | **24 ms** | **Ollama 9.5× faster** |
+| One request on the T4, time to first word, short prompt † | 228 ms | **24 ms** | **Ollama 9.5× faster** |
 | One request, generation speed, Apple M4 GPU | 83 tokens/s | **101 tokens/s** | **Ollama 1.2× faster** |
 | Repeated long prompt (caching), Apple M4 GPU | 0.25 s | **0.16 s** | **Ollama 1.5× faster** |
 | 8 requests at once, Apple M4 GPU, both at 16 parallel | 2.8 s | **2.2 s** | **Ollama 1.3× faster** |
@@ -714,8 +722,6 @@ Python 3.9 to 3.13.
 | macOS 11+, Apple silicon | ✅ | Apple GPU |
 | Linux x86-64 (Ubuntu 24.04+, Debian 13+, Fedora 40+) | ✅ | CUDA, Vulkan (NVIDIA, AMD, Intel), or CPU |
 | Linux arm64 (same versions) | ✅ | CPU |
-| RHEL 9, Ubuntu 22.04, Debian 12 | coming soon | |
-| Windows, Intel Macs | coming soon | |
 
 Every feature, chat and speech, works the same on every platform; only the
 speed-up differs. The speed-up is for chat: speech to text runs on the CPU
@@ -798,59 +804,48 @@ start. A paid licence never checks in for chat.
 
 ## Your data
 
-The complete list of what crosses the network, so you can check it rather
-than trust it:
+**With your own server** (`base_url=`), requests go only to the server you
+named, and nothing is sent to Oragon. If that server is a cloud API, your
+prompts go to that cloud. The `oragon` command itself still reads Oragon's
+messages once a day (see the table); your code calling the SDK does not.
 
-- **Your prompts and answers** never leave the machine. There is no code path
-  that could send them, and they are never used to train anyone's model.
-- **No crash reports.**
-- **The free tier's check-in:** about once a week, in the background, and
-  never at startup or in the way of a request. It sends a device ID (a one-way
-  hash, not the machine's own identifier) and usage counts: chat requests and
-  tokens, minutes of speech and the number of words transcribed, never the
-  words themselves. It also says what kind of machine this is, so a server can be told from a
-  laptop: whether it runs in a container, on a named cloud or a virtual
-  machine, whether it has a battery, its processor cores, how many hours of
-  the last week had chat, the most requests at once, and whether it served
-  other machines. Never a hostname, an address or a serial number. Free chat
-  and speech run on what this check-in collects, so they need the internet
-  about once a week: they work offline for about 10 days, or 37 once connected
-  to a free account. A paid licence does not check in for this.
-- **The engine download:** once, the first time it is needed, the SDK asks
-  Oragon's server for the engine of its own version for this platform, and
-  downloads it.
-- **Model downloads:** only the model you asked for, only incoming. An open
-  model comes from its publisher (for example Hugging Face), at the exact
-  file, size and checksum Oragon signed; an entry without Oragon's signature
-  is refused. `ORAGON_AUTO_DOWNLOAD=0` turns even that off. That includes the
-  speech model; your audio is never sent anywhere.
-- **Update checks:** at most once a day, in the background, the SDK asks
-  whether a newer release of an installed speech model exists, and says so in
-  the log. It never replaces a model on its own.
-- **Oragon's messages:** at most once a day, in the background, the SDK reads
-  Oragon's current wording for its errors and warnings, and any
-  announcements (a new release, a change in terms). It sends nothing but the
-  SDK version, and uses only what Oragon signed. Each announcement is logged
-  once per computer, as an info line (a warning only for something a
-  developer must know); `ORAGON_ANNOUNCEMENTS=0` turns them off, and
-  `ORAGON_AUTO_DOWNLOAD=0` stops the read altogether.
-- **Licence check-in:** only on a machine with an activated licence. It sends
-  the licence key, usage counts (token totals, model names, timings; never
-  content) and a device ID, at most once a day, in batches of up to 5,000
-  lines. The device ID is a short hash, not the machine's
-  own identifier, and `ORAGON_DEVICE_ID` lets you set it yourself. No licence,
-  no check-in.
+**With Oragon's engine**, your prompts, answers and audio never leave the
+machine, and they are never used to train anyone's model. The exceptions are
+ones you choose: `--tunnel` publishes your API through a relay, and a phone
+call travels over the phone network (see the table). No crash reports, and no
+record of what you ask.
 
-Licences work offline for their whole validity period, so air-gapped
-deployments are fully supported.
+This is everything else the SDK and the engine send or fetch, so you can check
+it rather than trust it:
 
-## Not yet supported
+| What | When | What it carries |
+|---|---|---|
+| **Free tier check-in** | About once a week, in the background; never at startup or in the way of a request | A device ID (a one-way hash, not the machine's own identifier) and usage counts: chat requests and tokens, minutes of speech and the number of words transcribed, never the words. What kind of machine this is: in a container, on a named cloud or a virtual machine, has a battery, processor cores, hours of the last week with chat, the most requests at once, whether it served other machines. Never a hostname, an address or a serial number |
+| **Speech start** | Each time speech starts | A short check with Oragon's server, which is why speech needs the internet to start. Nothing about the audio |
+| **Engine download** | Once, the first time an engine is needed | Asks for the engine of the SDK's own version for this platform, then downloads it, checked against its hash |
+| **NVIDIA support** | Once, only on a machine with an NVIDIA card | Downloads the engine's NVIDIA module, checked against its hash |
+| **Model downloads** | The first time you use a model | Incoming only. An open model comes from its publisher (for example Hugging Face), at the exact file, size and checksum Oragon signed; an entry without Oragon's signature is refused |
+| **Oragon's model list** | When a name from it is needed: `oragon models`, the speech model, an Oragon model not yet on disk | A request for the list; nothing about you |
+| **Update check** | At most once a day, at the first speech call, in the background | Asks whether a newer release of the installed speech model exists, and says so in the log. It never replaces a model on its own |
+| **Oragon's messages** | At most once a day, in the background | Reads Oragon's current wording for errors and warnings, and any announcements. Sends nothing but the SDK version, and uses only what Oragon signed. `ORAGON_ANNOUNCEMENTS=0` turns announcements off |
+| **Licence check-in** | Only with a licence: when a machine first starts with a key or device token, then at most once a day | The licence key, usage counts (token totals, model names, timings; never content) in batches of up to 5,000 lines, a device ID, and deployment figures per five-minute period (requests answered and declined, cache and GPU fullness, latency percentiles, and the machine's hostname). `ORAGON_DEVICE_ID` sets the device ID yourself |
+| **Model trials** | Only while you try one of Oragon's own chat models on a free account | A short check with Oragon's server for each request, carrying token counts, never the prompt or the answer |
+| **Tunnel** | Only with `--tunnel` | Downloads Cloudflare's `cloudflared` once (pinned, hash-checked), which connects out to Cloudflare's relay. Your API traffic, prompts and answers included, then travels through it to whoever has the link |
+| **Phone calls** | Only on a paid plan, when the engine answers or places calls through Twilio, Telnyx, Vonage or a SIP trunk | The call's audio, both ways, travels over that provider's network, as any phone call's does. Placing a call asks the provider's API with your account's credentials, and tool calls during a call go to the webhook you name. Browser calls connect the browser and the engine directly, through a STUN or TURN server only if you name one |
 
-- Images and video. Speech to text and text to speech are supported, in
-  English.
-- The `hosted` engine. Asking for it raises an error rather than pretending.
-  Code written today will move to it by changing one word.
-- Some platforms: see [Platforms](#platforms).
+Every request goes over HTTPS, so the server sees the address it comes from.
+
+**`ORAGON_AUTO_DOWNLOAD=0`** keeps the SDK off the network on its own: no
+downloads, no model-list read, no update check, no messages read. A command
+you run still goes online, because you asked: `oragon download`, `oragon
+import`, `oragon models`, `--tunnel`. The check-ins that free use and a
+licence run on are not downloads, and continue.
+
+**Offline and air-gapped.** A paid licence works offline for its whole
+validity period, so an air-gapped machine is fully supported with one. The
+free tier is not air-gapped: free chat and speech work offline for about 10
+days between check-ins (37 once connected to a free account), and speech
+needs the internet each time it starts.
 
 ## Licences
 
