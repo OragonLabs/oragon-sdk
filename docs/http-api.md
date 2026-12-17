@@ -35,6 +35,8 @@ client.chat.completions.create(model="qwen2.5-1.5b", messages=[...])
 | `/v1/embeddings` | vectors, for a vector database you already run |
 | `/v1/audio/transcriptions` | speech to text from a recording; `srt` and `vtt` captions too |
 | `/v1/audio/live` | a live speech session over a WebSocket |
+| `/v1/audio/speech` | text to speech, as OpenAI's speech API takes it (`wav` or `pcm`) |
+| `/v1/voice/live` | a voice call over a WebSocket (from this computer only, on the free engine) |
 | `/v1/models` | what is loaded |
 | `/health` | liveness |
 | `/v1/status`, `/metrics` | load, queue and cache figures (behind the token, when one is set) |
