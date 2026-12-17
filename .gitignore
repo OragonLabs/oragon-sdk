@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .env
 benchmarks/results/*.local.json
+benchmarks/results/*.local.svg
 examples/05-documents/handbook.md
 .DS_Store
 dist/
