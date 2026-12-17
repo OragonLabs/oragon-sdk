@@ -1742,6 +1742,25 @@ class LocalEngine:
                 if fcntl is not None:
                     fcntl.flock(lock, fcntl.LOCK_UN)
 
+    def _renamed_model_args(self) -> typing.List[str]:
+        """The speech, voice and end-of-turn models this machine keeps under
+        an older name, named to the engine: it finds each by its current
+        name, so a copy installed before a rename would otherwise go unused
+        (a voice call refused for want of a speech model that is right there).
+        Nothing is passed for a model under its own name, or not installed."""
+        from ..types.local_models import SpeechModel
+        from ..voice._call import TURN_FALLBACK
+        from .audio import TTS_FALLBACK
+        from .download import installed_under_older_name
+
+        args: typing.List[str] = []
+        for flag, model in (("--speech-model", str(SpeechModel.ENGLISH_V2)),
+                            ("--tts-model", TTS_FALLBACK), ("--turn-model", TURN_FALLBACK)):
+            found = installed_under_older_name(model)
+            if found is not None:
+                args += [flag, str(found)]
+        return args
+
     def _refusal_args(self) -> typing.List[str]:
         """How this engine refuses rather than breaks, when the caller says so.
 
@@ -1838,6 +1857,7 @@ class LocalEngine:
             command += ["--state-cache-gb", str(self._state_cache_gb)]
         if self._requested_embed:
             command += ["--embed-model", str(self._requested_embed)]
+        command += self._renamed_model_args()
         if self._threads:
             command += ["--threads", str(self._threads)]
         if self._threads_batch:
@@ -2022,6 +2042,7 @@ class LocalEngine:
             cmd += ["--state-cache-gb", str(self._state_cache_gb)]
         if self._embed_model:
             cmd += ["--embed-model", self._embed_model]
+        cmd += self._renamed_model_args()
         if self._threads:
             cmd += ["--threads", str(self._threads)]
         if self._threads_batch:

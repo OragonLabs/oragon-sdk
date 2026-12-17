@@ -1310,6 +1310,18 @@ def speech_model_dir(model: str) -> typing.Optional[Path]:
     return found
 
 
+def installed_under_older_name(model: str) -> typing.Optional[Path]:
+    """`model`'s installed folder when it is kept under an older name Oragon's
+    catalogue gave it, as this machine last read the catalogue (never the
+    network, so an engine starts as fast offline); None when it is installed
+    under its own name, or not at all."""
+    if not _is_model_name(model) or _installed_dir(model) is not None:
+        return None
+    listed = _last_read().oragon.get(model)
+    older = listed.aliases if listed is not None else ()
+    return next(filter(None, (_installed_dir(name) for name in older if name != model)), None)
+
+
 def _installed_dir(name: str) -> typing.Optional[Path]:
     sealed = _is_model_name(name)
     if sealed:
