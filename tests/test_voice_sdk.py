@@ -31,6 +31,7 @@ from oragon import (
 )
 from oragon.local import audio as audio_module
 from oragon.local import download as download_module
+from oragon.local import engine as engine_module
 from oragon.local.errors import LocalEngineError, MalformedRequestError, error_for
 from oragon.voice import LocalAudio
 from oragon.voice import _call as call_module
@@ -271,6 +272,27 @@ def test_an_end_of_turn_model_that_cannot_be_fetched_never_fails_the_call(monkey
     monkeypatch.setattr(download_module, "installed_name", lambda name: name)
     monkeypatch.setattr(download_module, "maybe_download_speech", offline)
     _REAL_TURN_FETCH(_Engine())  # no raise: turns end on a pause instead
+
+
+def test_a_model_kept_under_an_older_name_is_found_without_the_network(monkeypatch, tmp_path):
+    installed = {"speech-english-v2": tmp_path / "speech-english-v2"}
+    saved = {"oragon-speech-english-v2": types.SimpleNamespace(aliases=("speech-english-v2",))}
+    monkeypatch.setattr(download_module, "_is_model_name", lambda model: True)
+    monkeypatch.setattr(download_module, "_installed_dir", installed.get)
+    monkeypatch.setattr(download_module, "_last_read", lambda: types.SimpleNamespace(oragon=saved))
+    monkeypatch.setattr(download_module, "full_catalogue", lambda: pytest.fail("no network at engine start"))
+    assert download_module.installed_under_older_name("oragon-speech-english-v2") == tmp_path / "speech-english-v2"
+    assert download_module.installed_under_older_name("kokoro-82m") is None, "not installed, nothing to name"
+    installed["oragon-speech-english-v2"] = tmp_path / "oragon-speech-english-v2"
+    assert download_module.installed_under_older_name("oragon-speech-english-v2") is None, "the engine finds it itself"
+
+
+def test_the_engine_is_told_of_models_kept_under_older_names_only(monkeypatch, tmp_path):
+    older = {"oragon-speech-english-v2": tmp_path / "speech-english-v2"}
+    monkeypatch.setattr(download_module, "installed_under_older_name", older.get)
+    assert engine_module.LocalEngine._renamed_model_args(object()) == ["--speech-model", str(tmp_path / "speech-english-v2")]
+    older.clear()
+    assert engine_module.LocalEngine._renamed_model_args(object()) == []
 
 
 @pytest.mark.parametrize("kind,words", [
