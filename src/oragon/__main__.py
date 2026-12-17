@@ -850,7 +850,13 @@ def main() -> int:
 
     _messages.start()
 
+    from ._version import __version__, _installed_version
+
     parser = argparse.ArgumentParser(prog="python -m oragon")
+    # The version `doctor` reports first, so the two never disagree.
+    parser.add_argument(
+        "--version", action="version", version=f"oragon {_installed_version() or __version__}"
+    )
     commands = parser.add_subparsers(dest="command", required=True)
 
     guided = commands.add_parser(
@@ -1096,44 +1102,49 @@ def main() -> int:
 
     if args.command == "download":
         from ._core.api_error import ApiError
-        from .local.download import catalogue, download, download_speech, is_repo_ref
+        from .local.download import asked_by_user, catalogue, download, download_speech, is_repo_ref
 
-        try:
-            if args.model == "engine":
-                # This release's engine: what first use fetches by itself,
-                # fetched ahead of time (an image build, a machine going
-                # offline). Ignores ORAGON_AUTO_DOWNLOAD: this is the ask.
-                from .local import engine_fetch
+        # The user's own ask: ORAGON_AUTO_DOWNLOAD=0 stops only what the SDK does by itself.
+        with asked_by_user():
+            try:
+                if args.model == "engine":
+                    # This release's engine: what first use fetches by itself,
+                    # fetched ahead of time (an image build, a machine going
+                    # offline). Ignores ORAGON_AUTO_DOWNLOAD: this is the ask.
+                    from .local import engine_fetch
 
-                emit(str(engine_fetch.fetch_for_machine(force=args.force)))
-                return 0
-            if args.model == "cuda":
-                # This engine's NVIDIA support: what first use fetches by
-                # itself, fetched ahead of time (an image build, a machine
-                # going offline).
-                from .local import cuda
-                from .local.engine import _found_binary
+                    emit(str(engine_fetch.fetch_for_machine(force=args.force)))
+                    return 0
+                if args.model == "cuda":
+                    # This engine's NVIDIA support: what first use fetches by
+                    # itself, fetched ahead of time (an image build, a machine
+                    # going offline).
+                    from .local import cuda
+                    from .local.engine import _found_binary
 
-                binary = _found_binary()
-                if binary is None:
-                    log.error("no engine found to fetch NVIDIA support for")
-                    return 1
-                emit(str(cuda.fetch(binary, force=args.force)))
-                return 0
-            # An open model (in the catalogue, or named by repository) comes
-            # from its publisher; any other name is one of Oragon's sealed
-            # models, which the download service hands out. One command.
-            fetch_model = download if args.model in catalogue() or is_repo_ref(args.model) else download_speech
-            path = fetch_model(args.model, force=args.force)
-        except ApiError as exc:
-            log.error("%s", exc.body)
-            return 1
-        # The path alone on stdout, so a shell can capture it.
-        emit(str(path))
-        return 0
+                    binary = _found_binary()
+                    if binary is None:
+                        log.error("no engine found to fetch NVIDIA support for")
+                        return 1
+                    emit(str(cuda.fetch(binary, force=args.force)))
+                    return 0
+                # An open model (in the catalogue, or named by repository) comes
+                # from its publisher; any other name is one of Oragon's sealed
+                # models, which the download service hands out. One command.
+                fetch_model = download if args.model in catalogue() or is_repo_ref(args.model) else download_speech
+                path = fetch_model(args.model, force=args.force)
+            except ApiError as exc:
+                log.error("%s", exc.body)
+                return 1
+            # The path alone on stdout, so a shell can capture it.
+            emit(str(path))
+            return 0
 
     if args.command == "import":
-        return _import_model(args)
+        from .local.download import asked_by_user
+
+        with asked_by_user():  # the user's own ask, not stopped by ORAGON_AUTO_DOWNLOAD=0
+            return _import_model(args)
 
     if args.command == "template":
         return _show_template(args)
@@ -1166,17 +1177,18 @@ def main() -> int:
         return 0
 
     if args.command == "models":
-        from .local.download import describe_catalogue, full_catalogue
+        from .local.download import asked_by_user, describe_catalogue, full_catalogue
 
-        listed = full_catalogue()
-        if args.json:
-            emit(json.dumps({"oragon": {name: m._asdict() for name, m in listed.oragon.items()},
-                             "open": {name: {**e.source._asdict(), "gpu_repo": e.gpu_repo, "sampling": e.sampling}
-                                      for name, e in listed.open.items()}}))
-        else:
-            for line in describe_catalogue(listed):
-                emit(line)
-        return 0 if listed.oragon or listed.open else 1
+        with asked_by_user():  # the user asked for the list: not stopped by ORAGON_AUTO_DOWNLOAD=0
+            listed = full_catalogue()
+            if args.json:
+                emit(json.dumps({"oragon": {name: m._asdict() for name, m in listed.oragon.items()},
+                                 "open": {name: {**e.source._asdict(), "gpu_repo": e.gpu_repo, "sampling": e.sampling}
+                                          for name, e in listed.open.items()}}))
+            else:
+                for line in describe_catalogue(listed):
+                    emit(line)
+            return 0 if listed.oragon or listed.open else 1
 
     if args.command == "status":
         from . import _checkin

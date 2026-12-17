@@ -91,6 +91,15 @@ PUBLIC = {
     "ApiError",
     "ExtractionError",
     "LocalEngineError",
+    # Raised to callers, so they must be catchable by name, not only as a
+    # LocalEngineError or by reaching into a private module.
+    "AmbiguousModelError",
+    "ChatTemplateError",
+    "EmptyPromptError",
+    "EngineUnauthorizedError",
+    "InferenceError",
+    "MalformedRequestError",
+    "SpeechError",
     "ContextOverflowError",
     "EngineBusyError",
     # A warning, not an exception: raised by nothing, emitted while requests
