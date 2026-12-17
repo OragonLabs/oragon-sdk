@@ -1,7 +1,5 @@
 # Oragon
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge)](https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk)
-
 **Run AI models inside your own software, for many users at once.** On a
 laptop, your own server or your own datacenter, CPU or GPU. Your data never
 leaves the machine.
