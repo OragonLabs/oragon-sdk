@@ -3,7 +3,8 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge)](https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk)
 
 **Run AI models inside your own software, for many users at once.** Laptop,
-server or datacenter, CPU or GPU. Your data never leaves the machine.
+server or datacenter, CPU or GPU. With Oragon's engine, your data never
+leaves the machine.
 
 **Docs:** [sdk-app.oragonlabs.com/docs](https://sdk-app.oragonlabs.com/docs)
 
@@ -186,7 +187,7 @@ Guides: [any server](docs/any-server.md),
 
 | | GPU | CPU |
 |---|:---:|:---:|
-| macOS 11+, Apple silicon | ✅ Apple GPU | ✅ |
+| macOS 11+, Apple silicon (speech and voice: macOS 14+) | ✅ Apple GPU | ✅ |
 | Linux x86-64 (Ubuntu 24.04+, Debian 13+, Fedora 40+) | ✅ CUDA, Vulkan | ✅ |
 | Linux arm64 (same versions) | ❌ | ✅ |
 
