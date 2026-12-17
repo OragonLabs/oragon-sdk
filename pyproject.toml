@@ -78,7 +78,7 @@ oragon = "oragon.integrations.llm_plugin"
 
 [project.urls]
 Homepage = "https://www.oragonlabs.com"
-Documentation = "https://github.com/OragonLabs/oragon-sdk/tree/main/docs"
+Documentation = "https://sdk-app.oragonlabs.com/docs"
 Source = "https://github.com/OragonLabs/oragon-sdk"
 Issues = "https://github.com/OragonLabs/oragon-sdk/issues"
 
