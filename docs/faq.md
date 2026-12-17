@@ -33,8 +33,9 @@ No. It uses one automatically when there is one, and CPU is a first-class path.
 Yes, once models are downloaded. Free chat and speech need the internet about
 once a week; paid licences work offline for their whole validity.
 
-**Windows? Intel Macs? RHEL?**
-Coming. Today: macOS on Apple silicon, and Linux on x86-64 and arm64.
+**Which platforms?**
+macOS on Apple silicon, and Linux on x86-64 and arm64. See
+[Platforms](../README.md#platforms).
 
 **Where do I report a bug?**
 [GitHub Issues](../../../issues). Include the output of `oragon doctor`.
