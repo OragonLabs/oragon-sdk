@@ -26,6 +26,13 @@ from ._observability import set_request_filter
 from ._version import __version__, PROTOCOL_VERSION
 from .client import Oragon, AsyncOragon
 from .local.errors import (
+    AmbiguousModelError,
+    ChatTemplateError,
+    EmptyPromptError,
+    EngineUnauthorizedError,
+    InferenceError,
+    MalformedRequestError,
+    SpeechError,
     AudioError,
     ContextOverflowError,
     EngineBusyError,
@@ -143,6 +150,13 @@ __all__ = [
     "ApiError",
     "ExtractionError",
     "LocalEngineError",
+    "AmbiguousModelError",
+    "ChatTemplateError",
+    "EmptyPromptError",
+    "EngineUnauthorizedError",
+    "InferenceError",
+    "MalformedRequestError",
+    "SpeechError",
     "ContextOverflowError",
     "EngineBusyError",
     "EngineBusyWarning",

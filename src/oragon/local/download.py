@@ -22,6 +22,8 @@ handled the boring way:
 """
 
 import base64
+import contextlib
+import contextvars
 import hashlib
 import json
 import logging
@@ -164,6 +166,11 @@ def full_catalogue() -> Catalogue:
     global _catalogue, _catalogue_failed_at
     if _catalogue is not None:
         return _catalogue
+    if not (auto_download_enabled() or _ASKED.get()):
+        # The air-gap switch: nothing automatic reaches the network, so the
+        # list is read as an offline machine reads it. Not cached, so a
+        # command the user runs (`asked_by_user`) still reads the service.
+        return _last_read()
     if time.monotonic() - _catalogue_failed_at < _CATALOGUE_RETRY_S:
         return _last_read()
     from .._licensing import _require_transport_security, models_server
@@ -1368,7 +1375,7 @@ def refresh_speech_model(model: str) -> typing.Optional[threading.Thread]:
     or absent network slows no transcription. Offline, or with the service
     unreachable, nothing is said. A model named with ORAGON_SPEECH_MODEL is
     the operator's, never looked at."""
-    if model in _REFRESHED:
+    if model in _REFRESHED or not auto_download_enabled():
         return None
     _REFRESHED.add(model)
     if not _is_model_name(model) or os.environ.get("ORAGON_SPEECH_MODEL"):
@@ -1683,16 +1690,36 @@ def maybe_download_speech(model: str) -> typing.Optional[Path]:
 
 
 def auto_download_enabled() -> bool:
-    """Whether a missing shipped model may fetch itself on first use.
+    """Whether the SDK may reach Oragon's services and model publishers on
+    its own: fetch a missing model on first use, read the model list, check
+    for a newer speech model, read Oragon's messages.
 
     On unless deliberately switched off: `ORAGON_AUTO_DOWNLOAD=0` (or
-    "false"/"no"/"off") is the air-gap switch, and the only network the SDK
-    ever uses without it is this one, for exactly the model you named.
+    "false"/"no"/"off") is the air-gap switch. With it off, only a command the
+    user runs (`oragon download`, `oragon import`, `oragon models`; see
+    `asked_by_user`) goes to the network, and the check-ins free use and a
+    licence run on, which are not downloads.
     """
     from ..config import config
 
     raw = (getattr(config, "auto_download", None) or "").strip().lower()
     return raw not in ("0", "false", "no", "off")
+
+
+#: True while a command the user ran is reaching the network on purpose.
+_ASKED: contextvars.ContextVar[bool] = contextvars.ContextVar("oragon_asked_by_user", default=False)
+
+
+@contextlib.contextmanager
+def asked_by_user() -> typing.Iterator[None]:
+    """Mark the network use inside as asked for by the user, so the air-gap
+    switch (`ORAGON_AUTO_DOWNLOAD=0`) does not stop it: `oragon download`,
+    `oragon models`. Everything the SDK would do on its own stays stopped."""
+    token = _ASKED.set(True)
+    try:
+        yield
+    finally:
+        _ASKED.reset(token)
 
 
 def maybe_download(model: str) -> typing.Optional[Path]:
@@ -1811,6 +1838,7 @@ def gpu_server_repo(model: typing.Optional[str]) -> typing.Optional[str]:
 
 __all__ = [
     "DEFAULT_QUANT",
+    "asked_by_user",
     "CatalogueEntry",
     "ModelSource",
     "auto_download_enabled",
