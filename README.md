@@ -50,8 +50,9 @@ print(reply.choices[0].message.content)
 | Speech to text | ✅ | ✅ | ✅ |
 | Live speech | ❌ | ✅ | ✅ |
 | Speech tidy | ❌ | ✅ | ✅ |
-| Text to speech | ✅ | 🔜 | 🔜 |
-| Voice agents | ❌ | 🔜 | 🔜 |
+| Text to speech | ✅ | ✅ | ✅ |
+| Voice agents | ❌ | ✅ | ✅ |
+| Phone and browser calls | ❌ | ❌ | ✅ |
 | Checked JSON | ✅ | ✅ | ✅ |
 | JSON enforced while writing | ❌ | ✅ | ✅ |
 | Label decisions | ✅ | ✅ | ✅ |
@@ -119,8 +120,28 @@ code written for OpenAI's speech API keeps working:
 curl http://127.0.0.1:8080/v1/audio/transcriptions -F file=@meeting.wav -F model=oragon-speech-english-v2
 ```
 
-Live transcription, voice agents and the free hours are in
-[docs/speech.md](docs/speech.md).
+Live transcription and the free hours are in [docs/speech.md](docs/speech.md).
+
+## Text to speech and voice calls
+
+```python
+speech = client.audio.speak("Your order ships on March 3rd.")
+speech.save("order.wav")
+
+from oragon.voice import LocalAudio   # pip install "oragon[voice]"
+
+with client.voice.open(instructions="You book tables at Mama's Kitchen.") as call:
+    with LocalAudio(call):            # this computer's microphone and speaker
+        for event in call.events():
+            if event.type == "reply_text":
+                print(event.text)
+```
+
+An agent that listens and answers out loud: talk over it and it stops, it
+waits while you pause to think, and it can call your tools. On the paid
+engine it also answers phone numbers (Twilio, Telnyx, Vonage, SIP) and web
+pages, and places calls with `client.voice.dial()`. See
+[docs/voice.md](docs/voice.md).
 
 ## Already running a model server?
 

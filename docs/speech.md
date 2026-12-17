@@ -67,5 +67,7 @@ Live sessions run over a WebSocket at `/v1/audio/live`.
 
 `oragon status` shows how much free speech is left on this computer.
 
+Text to speech and voice calls are in [voice.md](voice.md).
+
 See [examples/06-speech](../examples/06-speech/): a recording, live transcription from a file or
 microphone, and speech over HTTP.

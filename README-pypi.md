@@ -365,6 +365,37 @@ curl http://127.0.0.1:8080/v1/audio/transcriptions \
   -F file=@meeting.wav -F model=oragon-speech-english-v2 -F response_format=srt
 ```
 
+### Speak
+
+```python
+speech = client.audio.speak("Your order ships on March 3rd.", voice="af_heart")
+speech.save("order.wav")
+```
+
+English text in a natural voice, made on your machine: 16-bit PCM at 24 kHz,
+or WAV. `speak_stream()` plays the first words while the rest is made, and
+`client.audio.voices()` lists the voices. Numbers, dates and amounts are read
+as people say them. Over HTTP it is OpenAI's `/v1/audio/speech`. Up to 4
+lanes free; more than 4 needs a paid plan.
+
+### Voice calls
+
+```python
+from oragon.voice import LocalAudio   # pip install "oragon[voice]"
+
+with client.voice.open(instructions="You book tables at Mama's Kitchen.") as call:
+    with LocalAudio(call):            # this computer's microphone and speaker
+        for event in call.events():
+            if event.type == "reply_text":
+                print(event.text)
+```
+
+An agent that listens and answers out loud. Talk over it and it stops to
+listen; it waits while you pause to think; it remembers only what you heard.
+It can call your tools while it talks. With a paid plan the engine also
+answers phone numbers (Twilio, Telnyx, Vonage or a SIP trunk), holds calls
+with a web page, and places calls (`client.voice.dial()`).
+
 ### Stream and run async
 
 ```python
@@ -749,6 +780,9 @@ counts to your account as with the key.
 | More than 4 lanes | No | ✅ |
 | Speech to text: up to 4 lanes; a 50-hour trial per computer with no account, then 10 hours a month per free account | ✅ | ✅ |
 | More speech than that | No | ✅ |
+| Text to speech: two voices, up to 4 lanes, a monthly allowance of minutes | ✅ | ✅ |
+| Voice calls: a monthly trial, one call at a time, on this computer | ✅ | ✅ |
+| Phone and browser calls, more calls at once, more minutes | No | ✅ |
 | Oragon's own licensed models, encrypted on disk | No | ✅ |
 | Production use above US$1M a year in revenue, funding or budget | No | ✅ |
 
@@ -812,7 +846,7 @@ deployments are fully supported.
 
 ## Not yet supported
 
-- Images and video, and text to speech. Speech to text is supported, in
+- Images and video. Speech to text and text to speech are supported, in
   English.
 - The `hosted` engine. Asking for it raises an error rather than pretending.
   Code written today will move to it by changing one word.
