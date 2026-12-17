@@ -16,14 +16,24 @@ class Settings(pydantic_v1.BaseModel):
     """
 
     temperature: typing.Optional[float] = None
-    """0 (or unset) is greedy and deterministic. Above 0 samples."""
+    """0 (or unset) is greedy and deterministic; below 0 is greedy too. Above 0
+    samples, and there is no upper limit: high values read as noise."""
 
     max_tokens: typing.Optional[int] = None
+    """The most tokens the answer may use: a whole number, 0 or more. 0 answers
+    nothing (the prompt is still read)."""
+
     stop: typing.Optional[typing.List[str]] = None
     top_p: typing.Optional[float] = None
+    """Sample only from the likeliest tokens whose chances add up to this: a
+    number from 0 to 1."""
+
     top_k: typing.Optional[int] = None
+    """Sample only from this many likeliest tokens. 0 or below turns it off."""
+
     seed: typing.Optional[int] = None
-    """Fixes the sampling draw, so a temperature above 0 stays reproducible."""
+    """Fixes the sampling draw, so a temperature above 0 stays reproducible:
+    a whole number, 0 or more."""
 
     reproducible: typing.Optional[bool] = None
     """Answer without reusing work from earlier requests.
@@ -99,10 +109,14 @@ class Settings(pydantic_v1.BaseModel):
     """Flat penalty on any token that has appeared at all. 0 disables."""
 
     repeat_penalty: typing.Optional[float] = None
-    """Multiplicative repetition penalty. 1.0 disables."""
+    """Multiplicative repetition penalty, above 0. 1.0 disables."""
 
     penalty_window: typing.Optional[int] = None
-    """How far back the penalties look, in tokens. -1 means the whole context."""
+    """How far back the penalties look, in tokens. -1 means the whole context.
+
+    A value the engine cannot read (a negative `max_tokens` or `seed`, a
+    wrong type) is refused at once with a `MalformedRequestError`; nothing
+    is generated."""
 
     penalty_last_n: typing.Optional[int] = None
     """The earlier name of `penalty_window`; still accepted for one release."""

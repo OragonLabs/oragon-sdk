@@ -60,6 +60,7 @@ from .errors import (
     EngineTimeoutError,
     InsufficientMemoryError,
     LocalEngineError,
+    MalformedRequestError,
     ModelLicenseError,
     _BY_CODE,
     error_for,
@@ -2357,11 +2358,21 @@ class LocalEngine:
         writer = self._writer
         if writer is None:
             raise ApiError(body="local engine is not connected")
+        # NaN and infinity are not JSON. Written as Python writes them, the
+        # engine could not read the line at all, not even its id, so the
+        # refusal it sent back could never find this caller.
+        try:
+            line = json.dumps(payload, allow_nan=False).encode("utf-8") + b"\n"
+        except ValueError:
+            raise MalformedRequestError(
+                body="a setting is NaN or infinite, which cannot be sent; use a finite number",
+                code=MalformedRequestError.code,
+            ) from None
         # One writer, many callers: a probe from a health-check thread must not
         # interleave its bytes with a request from another.
         try:
             with self._write_lock:
-                writer.write(json.dumps(payload).encode("utf-8") + b"\n")
+                writer.write(line)
                 writer.flush()
         except OSError as exc:
             # The engine went away between connecting and writing: it shut down,
