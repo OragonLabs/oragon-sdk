@@ -23,6 +23,7 @@ from ._logging import logger as _root_logger
 from .local.errors import ServerNotRunningError
 from .runtimes import Capabilities, Server, discover, identify, probe
 from .runtimes._discover import _client, _get_json, _in_container, _port_open, _split
+from .runtimes._probe import ENFORCED_OUTPUT, TURNS_AWAY_BUSY
 
 log = _root_logger.getChild("doctor")
 
@@ -118,7 +119,7 @@ def _can(caps: Capabilities) -> typing.List[str]:
 
 #: What Oragon's engine does that a server lacking it does not, in the
 #: words `Capabilities.lacks()` uses for it.
-_ENGINE_EXTRAS = ("output enforced while the model writes", "a bounded queue that answers busy")
+_ENGINE_EXTRAS = (ENFORCED_OUTPUT, TURNS_AWAY_BUSY)
 _HAS_LIVE_SPEECH = ("openai",)
 
 

@@ -2,21 +2,30 @@
 
 Reads only the header's key-value section, never tensor data, so it is
 instant on multi-GB files. Written defensively for untrusted files: every
-length is bounded before it is trusted, skipping is by seek, and nothing
-allocates in proportion to what the header claims.
+length is bounded before it is trusted, skipping is by offset, and nothing
+allocates in proportion to what the header claims: a string is remembered
+by where it sits and read only when asked for.
 """
 
+import functools
+import mmap
+import os
 import struct
 import typing
 from pathlib import Path
 
-# value-type id -> struct format for fixed-size scalar values.
+# value-type id -> struct reader for fixed-size scalar values.
 _SCALARS = {
-    0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
-    6: "<f", 7: "<B", 10: "<Q", 11: "<q", 12: "<d",
+    type_id: struct.Struct(fmt)
+    for type_id, fmt in {
+        0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
+        6: "<f", 7: "<B", 10: "<Q", 11: "<q", 12: "<d",
+    }.items()
 }
 _STRING = 8
 _ARRAY = 9
+_U32 = struct.Struct("<I")
+_U64 = struct.Struct("<Q")
 
 # A key or string value longer than this is not a real GGUF header.
 _MAX_STRING = 1 << 20
@@ -31,52 +40,117 @@ class NotGGUF(ValueError):
     """The file does not carry the model-file header this SDK expects."""
 
 
-def _read(handle: typing.BinaryIO, fmt: str) -> typing.Any:
-    size = struct.calcsize(fmt)
-    data = handle.read(size)
-    if len(data) != size:
-        raise NotGGUF("model file header ends prematurely")
-    return struct.unpack(fmt, data)[0]
+class _Span(typing.NamedTuple):
+    """Where a string value sits in the file."""
+
+    offset: int
+    length: int
 
 
-def _read_string(handle: typing.BinaryIO) -> str:
-    length = _read(handle, "<Q")
-    if length > _MAX_STRING:
-        raise NotGGUF("model file header names an implausible string size")
-    return handle.read(length).decode("utf-8", errors="replace")
+class _Header:
+    """A walk over the header held in memory, by offset: no seek or read per entry.
+
+    Every read is bounds-checked against the buffer, so a header that claims
+    more than the file holds ends the walk with `NotGGUF`, never a crash.
+    """
+
+    def __init__(self, buffer: typing.Any):
+        self.buffer, self.at, self.end = buffer, 0, len(buffer)
+
+    def take(self, reader: struct.Struct) -> typing.Any:
+        if self.at + reader.size > self.end:
+            raise NotGGUF("model file header ends prematurely")
+        value = reader.unpack_from(self.buffer, self.at)[0]
+        self.at += reader.size
+        return value
+
+    def skip(self, size: int) -> None:
+        if self.at + size > self.end:
+            raise NotGGUF("model file header ends prematurely")
+        self.at += size
+
+    def span(self) -> _Span:
+        length = self.take(_U64)
+        if length > _MAX_STRING:
+            raise NotGGUF("model file header names an implausible string size")
+        start = self.at
+        self.skip(length)
+        return _Span(start, length)
+
+    def key(self) -> str:
+        span = self.span()
+        return bytes(self.buffer[span.offset:span.offset + span.length]).decode("utf-8", errors="replace")
+
+    def skip_strings(self, count: int) -> None:
+        """Past `count` strings (tokenizer vocabularies run to hundreds of thousands)."""
+        buffer, at, end, unpack = self.buffer, self.at, self.end, _U64.unpack_from
+        for _ in range(count):
+            if at + 8 > end:
+                raise NotGGUF("model file header ends prematurely")
+            length = unpack(buffer, at)[0]
+            if length > _MAX_STRING:
+                raise NotGGUF("model file header names an implausible string size")
+            at += 8 + length
+        if at > end:
+            raise NotGGUF("model file header ends prematurely")
+        self.at = at
+
+    def value(self, value_type: int) -> typing.Any:
+        """One metadata value: strings as their span, arrays walked past and read as None."""
+        if value_type in _SCALARS:
+            return self.take(_SCALARS[value_type])
+        if value_type == _STRING:
+            return self.span()
+        if value_type == _ARRAY:
+            element_type = self.take(_U32)
+            count = self.take(_U64)
+            if element_type in _SCALARS:
+                self.skip(count * _SCALARS[element_type].size)
+            elif element_type == _STRING:
+                self.skip_strings(count)
+            else:
+                # Nested arrays, in principle: element by element.
+                for _ in range(count):
+                    self.value(element_type)
+            return None
+        raise NotGGUF(f"model file header uses unknown value type {value_type}")
 
 
-def _skip_string(handle: typing.BinaryIO) -> None:
-    length = _read(handle, "<Q")
-    if length > _MAX_STRING:
-        raise NotGGUF("model file header names an implausible string size")
-    handle.seek(length, 1)
+def _walk(path: str) -> typing.Tuple[typing.Dict[str, typing.Any], typing.Optional[NotGGUF]]:
+    """Every header entry (strings as spans, arrays as None), and the fault that ended the walk early, if any.
+
+    Entries read before a fault are kept, so a key that sits before a damaged
+    part of the header is still found, exactly as a reader that stopped at it would.
+    """
+    found: typing.Dict[str, typing.Any] = {}
+    with open(path, "rb") as handle:
+        if os.fstat(handle.fileno()).st_size == 0:
+            raise NotGGUF("not a model file this SDK can read (bad magic)")
+        with mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as mapped:
+            header = _Header(mapped)
+            if mapped[:4] != b"GGUF":
+                raise NotGGUF("not a model file this SDK can read (bad magic)")
+            header.skip(4)
+            version = header.take(_U32)
+            if version not in (2, 3):
+                raise NotGGUF(f"unsupported model file version {version}")
+            header.take(_U64)  # tensor count
+            kv_count = header.take(_U64)
+            if kv_count > _MAX_KVS:
+                raise NotGGUF("model file header names an implausible entry count")
+            try:
+                for _ in range(kv_count):
+                    key = header.key()
+                    found.setdefault(key, header.value(header.take(_U32)))
+            except NotGGUF as fault:
+                return found, fault
+    return found, None
 
 
-def _read_value(handle: typing.BinaryIO, value_type: int, want: bool) -> typing.Any:
-    """Read (or seek past, when not `want`ed) one metadata value."""
-    if value_type in _SCALARS:
-        if want:
-            return _read(handle, _SCALARS[value_type])
-        handle.seek(struct.calcsize(_SCALARS[value_type]), 1)
-        return None
-    if value_type == _STRING:
-        if want:
-            return _read_string(handle)
-        _skip_string(handle)
-        return None
-    if value_type == _ARRAY:
-        element_type = _read(handle, "<I")
-        count = _read(handle, "<Q")
-        if element_type in _SCALARS:
-            handle.seek(count * struct.calcsize(_SCALARS[element_type]), 1)
-        else:
-            # Strings (tokenizer vocabularies) or, in principle, nested
-            # arrays: element by element; never wanted, always skipped.
-            for _ in range(count):
-                _read_value(handle, element_type, want=False)
-        return None
-    raise NotGGUF(f"model file header uses unknown value type {value_type}")
+@functools.lru_cache(maxsize=16)
+def _entries(path: str, _file: int, _size: int, _modified_ns: int) -> typing.Tuple[typing.Dict[str, typing.Any], typing.Optional[NotGGUF]]:
+    """`_walk`, once per version of a file: its inode, size and modification time name the version."""
+    return _walk(path)
 
 
 def read_metadata(
@@ -85,29 +159,26 @@ def read_metadata(
 ) -> typing.Dict[str, typing.Any]:
     """The requested metadata keys present in `path`'s header.
 
-    Raises `NotGGUF` for anything that is not a plausible model file.
-    Stops reading as soon as every requested key has been seen.
+    Raises `NotGGUF` for anything that is not a plausible model file. The
+    header is read once per version of a file and kept, so asking again, for
+    any keys, reads nothing.
     """
+    path = os.fspath(path)
+    status = os.stat(path)
+    entries, fault = _entries(path, status.st_ino, status.st_size, status.st_mtime_ns)
     wanted = set(keys)
-    found: typing.Dict[str, typing.Any] = {}
-    with open(path, "rb") as handle:
-        if handle.read(4) != b"GGUF":
-            raise NotGGUF("not a model file this SDK can read (bad magic)")
-        version = _read(handle, "<I")
-        if version not in (2, 3):
-            raise NotGGUF(f"unsupported model file version {version}")
-        _tensor_count = _read(handle, "<Q")
-        kv_count = _read(handle, "<Q")
-        if kv_count > _MAX_KVS:
-            raise NotGGUF("model file header names an implausible entry count")
-        for _ in range(kv_count):
-            key = _read_string(handle)
-            value_type = _read(handle, "<I")
-            value = _read_value(handle, value_type, want=key in wanted)
-            if key in wanted:
-                found[key] = value
-                if len(found) == len(wanted):
-                    break
+    found = {key: entries[key] for key in wanted if key in entries}
+    if fault is not None and len(found) < len(wanted):
+        raise fault
+    spans = {key: value for key, value in found.items() if isinstance(value, _Span)}
+    if spans:
+        with open(path, "rb") as handle:
+            for key, span in spans.items():
+                handle.seek(span.offset)
+                data = handle.read(span.length)
+                if len(data) != span.length:
+                    raise NotGGUF("model file header ends prematurely")
+                found[key] = data.decode("utf-8", errors="replace")
     return found
 
 

@@ -393,9 +393,11 @@ def test_doctor_says_once_what_the_engine_adds(fakes):
     fake = fakes(flavor="ollama", models=["qwen2.5:1.5b"])
     report = _doctor_servers.check(fake.root)
     entry = report["found"][0]
-    assert entry["oragon_adds"] == [
-        "output enforced while the model writes", "a bounded queue that answers busy", "live speech",
-    ]
+    # Ollama takes JSON schemas and enforces them, so enforced output is not
+    # something the engine adds there.
+    from oragon.runtimes._probe import TURNS_AWAY_BUSY
+
+    assert entry["oragon_adds"] == [TURNS_AWAY_BUSY, "live speech"]
     out = _doctor_servers.lines(report)
     adds = [line for line in out if "Oragon's engine adds" in line]
     assert len(adds) == 1
