@@ -26,6 +26,8 @@ FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
 # categorical palette, with their own steps for a dark page.
 SERIES = {"oragon": 1, "ollama": 2}
 NAMES = {"oragon": "Oragon", "ollama": "Ollama"}
+# A second setting of the same runtime keeps its colour and is drawn dashed.
+DASHED = {"ollama_matched": "ollama"}
 
 
 def label(report: dict, name: str) -> str:
@@ -44,6 +46,7 @@ STYLE = """
 .ring { stroke: #ffffff; }
 .s1 { fill: #257de0; } .l1 { stroke: #257de0; fill: none; }
 .s2 { fill: #f47230; } .l2 { stroke: #f47230; fill: none; }
+.h1 { fill: #ffffff; stroke: #257de0; } .h2 { fill: #ffffff; stroke: #f47230; }
 @media (prefers-color-scheme: dark) {
   .surface { fill: #191919; }
   .ink { fill: #efefef; }
@@ -53,6 +56,7 @@ STYLE = """
   .ring { stroke: #191919; }
   .s1 { fill: #338ced; } .l1 { stroke: #338ced; }
   .s2 { fill: #e76624; } .l2 { stroke: #e76624; }
+  .h1 { fill: #191919; stroke: #338ced; } .h2 { fill: #191919; stroke: #e76624; }
 }
 text { font-family: %s; }
 """ % FONT
@@ -93,49 +97,63 @@ def series_by_runtime(report: dict, key: str) -> dict:
     return {name: points for name, points in lines.items() if name in SERIES}
 
 
-def line_panel(x0: float, title: str, note: str, unit: str, lines: dict, levels: list) -> list:
+def line_panel(x0: float, title: str, note: str, unit: str, lines: dict, levels: list,
+               panel_top: float = PANEL_TOP, panel_height: float = PANEL_HEIGHT,
+               width: float = PANEL_WIDTH) -> list:
     """One measure against requests at once: a line per runtime, one axis."""
-    parts = [text(x0, PANEL_TOP - 30, title, "ink", 14, weight="600"),
-             text(x0, PANEL_TOP - 12, note, "ink-2", 12)]
+    parts = [text(x0, panel_top - 30, title, "ink", 14, weight="600"),
+             text(x0, panel_top - 12, note, "ink-2", 12)]
     top = 4 * nice_step(max((value for points in lines.values() for _, value in points), default=1) * 1.08 / 4)
-    bottom = PANEL_TOP + PANEL_HEIGHT
+    bottom = panel_top + panel_height
 
     def y_of(value: float) -> float:
-        return bottom - value / top * PANEL_HEIGHT
+        return bottom - value / top * panel_height
 
     def x_of(level: int) -> float:
         index = levels.index(level)
-        return x0 + 12 + index * (PANEL_WIDTH - 24) / max(len(levels) - 1, 1)
+        return x0 + 12 + index * (width - 24) / max(len(levels) - 1, 1)
 
     for step in range(5):
         value = top * step / 4
         y = y_of(value)
-        parts.append(f'<line x1="{x0}" x2="{x0 + PANEL_WIDTH}" y1="{y:.1f}" y2="{y:.1f}" '
+        parts.append(f'<line x1="{x0}" x2="{x0 + width}" y1="{y:.1f}" y2="{y:.1f}" '
                      f'class="{"axis" if step == 0 else "grid"}"/>')
         parts.append(text(x0 - 6, y + 4, number(value), "ink-2", 11, "end"))
     for level in levels:
         parts.append(text(x_of(level), bottom + 16, str(level), "ink-2", 11, "middle"))
-    parts.append(text(x0 + PANEL_WIDTH / 2, bottom + 34, "requests at once", "ink-2", 11, "middle"))
+    parts.append(text(x0 + width / 2, bottom + 34, "requests at once", "ink-2", 11, "middle"))
 
     ends = []
     for name, points in lines.items():
-        slot = f"s{SERIES[name]}"
+        series = SERIES[DASHED.get(name, name)]
         coords = [(x_of(level), y_of(value)) for level, value in points if level in levels]
         if not coords:
             continue
         path = " ".join(f"{'M' if i == 0 else 'L'}{x:.1f},{y:.1f}" for i, (x, y) in enumerate(coords))
-        parts.append(f'<path d="{path}" class="l{SERIES[name]}" stroke-width="2" '
+        dash = ' stroke-dasharray="5 4"' if name in DASHED else ""
+        parts.append(f'<path d="{path}" class="l{series}" stroke-width="2"{dash} '
                      f'stroke-linejoin="round" stroke-linecap="round"/>')
         for x, y in coords:
-            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" class="{slot} ring" stroke-width="2" '
+            marker = f"h{series}" if name in DASHED else f"s{series} ring"
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" class="{marker}" stroke-width="2" '
                          f'paint-order="stroke"/>')
-        ends.append([coords[-1][0] + 8, coords[-1][1] + 4, f"{number(points[-1][1])} {unit}"])
-    # One label per line, at its end. Two ends close together move apart.
-    if len(ends) == 2 and abs(ends[0][1] - ends[1][1]) < 16:
-        upper, lower = sorted(ends, key=lambda end: end[1])
-        middle = (upper[1] + lower[1]) / 2
-        upper[1], lower[1] = middle - 8, middle + 8
-    parts += [text(x, y, words, "ink", 11) for x, y, words in ends]
+        ends.append([coords[-1][0] + 8, coords[-1][1] + 4, f"{number(points[-1][1])} {unit}", series,
+                     name in DASHED])
+    # One label per line, at its end. Ends closer than 14px move apart, in order.
+    ends.sort(key=lambda end: end[1])
+    for _ in range(len(ends)):
+        for upper, lower in zip(ends, ends[1:]):
+            if lower[1] - upper[1] < 14:
+                middle = (upper[1] + lower[1]) / 2
+                upper[1], lower[1] = middle - 7, middle + 7
+    # A small key before each label, so ends that sit close still say which line is which.
+    for x, y, words, series, dashed in ends:
+        if dashed:
+            parts.append(f'<line x1="{x:.1f}" x2="{x + 8:.1f}" y1="{y - 4:.1f}" y2="{y - 4:.1f}" class="l{series}" '
+                         f'stroke-width="2" stroke-dasharray="3 2"/>')
+        else:
+            parts.append(f'<rect x="{x:.1f}" y="{y - 8:.1f}" width="8" height="8" rx="2" class="s{series}"/>')
+        parts.append(text(x + 12, y, words, "ink", 11))
     return parts
 
 
@@ -235,6 +253,230 @@ def describe(report: dict) -> str:
     return " ".join(sentences)
 
 
+# ------------------------------------------------- scenarios.py results
+
+def _median(values: list):
+    values = [v for v in values if isinstance(v, (int, float))]
+    if not values:
+        return None
+    values.sort()
+    middle = len(values) // 2
+    return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
+
+
+def figures(report: dict) -> dict:
+    """The numbers the scenarios chart and tables show: the median over rounds, with the spread.
+
+    Each figure is {"value": median, "low": lowest round, "high": highest round}.
+    """
+    runs = [run for run in report.get("runs", []) if run.get("round", 0) > 0]
+
+    def over_rounds(runtime: str, config: str, pick) -> dict:
+        found = []
+        for run in runs:
+            if run.get("runtime") == runtime and run.get("config") == config:
+                try:
+                    found.append(pick(run))
+                except (KeyError, IndexError, TypeError):
+                    pass
+        found = [v for v in found if isinstance(v, (int, float))]
+        if not found:
+            return {"value": None, "low": None, "high": None}
+        return {"value": _median(found), "low": min(found), "high": max(found)}
+
+    def level(rows: list, at_once: int) -> dict:
+        return next(row for row in rows if row["at_once"] == at_once)
+
+    best, levels = "best settings", report.get("levels") or []
+    matched = f"OLLAMA_NUM_PARALLEL={report.get('free_lanes', 4)}"
+    out = {"levels": levels, "shared": {}, "first": {}, "repeat": {}, "flood": {}, "json": {}}
+    for name, runtime, config in (("oragon", "oragon", best), ("ollama", "ollama", best),
+                                  ("ollama_matched", "ollama", matched)):
+        out["shared"][name] = {
+            "tokens_per_second": [over_rounds(runtime, config, lambda r, n=n: level(r["shared_prompt"], n)
+                                              ["total_tokens_per_second"]) for n in levels],
+            "ttft_p95_ms": [over_rounds(runtime, config, lambda r, n=n: level(r["shared_prompt"], n)
+                                        ["ttft_ms"]["p95"]) for n in levels]}
+    for name in SERIES:
+        out["json"][name] = {key: over_rounds(name, best, lambda r, key=key: r["json_schema"][-1][key])
+                             for key in ("at_once", "requests", "valid", "answers_per_second")}
+        flood_config = "best settings + max_queue_wait=10" if name == "oragon" else "best settings, overload"
+        out["flood"][name] = {
+            key: over_rounds(name, flood_config, lambda r, key=key: r["flood"][-1][key])
+            for key in ("requests", "makespan_seconds", "answered_first_try", "answered_after_resending",
+                        "never_answered", "peak_memory_mb")}
+    out["first"] = {
+        "oragon_warm_prompt": over_rounds("oragon", "best settings + warm_prompt",
+                                          lambda r: r["first_request"]["first_with_system_prompt_ttft_ms"]),
+        "oragon": over_rounds("oragon", best, lambda r: r["first_request"]["first_with_system_prompt_ttft_ms"]),
+        "ollama": over_rounds("ollama", best, lambda r: r["first_request"]["first_with_system_prompt_ttft_ms"]),
+    }
+    out["repeat"] = {
+        "oragon_answer_cache": over_rounds("oragon", "best settings + answer_cache",
+                                           lambda r: r["repeated"]["repeat_answer_ms_p50"]),
+        "ollama": over_rounds("ollama", best, lambda r: r["repeated"]["repeat_answer_ms_p50"]),
+    }
+    return out
+
+
+def bar_panel(x0: float, top: float, width: float, title: str, note: str, rows: list) -> list:
+    """Horizontal bars from one zero baseline: (label, runtime, value, shown) per row."""
+    parts = [text(x0, top - 30, title, "ink", 14, weight="600"), text(x0, top - 12, note, "ink-2", 12)]
+    values = [value for _, _, value, _ in rows if isinstance(value, (int, float))]
+    if not values:
+        return parts + [text(x0, top + 20, "not measured", "ink-2", 12)]
+    longest = max(values) * 1.3
+    span = width - 8
+    y = top + 8
+    parts.append(f'<line x1="{x0}" x2="{x0}" y1="{top}" y2="{top + len(rows) * 42}" class="axis"/>')
+    for label_text, runtime, value, shown in rows:
+        parts.append(text(x0 + 6, y + 6, label_text, "ink", 12))
+        if isinstance(value, (int, float)):
+            length = max(value / longest * span, 3)
+            slot = f"s{SERIES[runtime]}"
+            if length > 4:
+                parts.append(f'<path d="M{x0:.1f},{y + 12:.1f} h{length - 4:.1f} a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 '
+                             f'h{-(length - 4):.1f} z" class="{slot}" stroke="none"/>')
+            else:
+                parts.append(f'<rect x="{x0:.1f}" y="{y + 12:.1f}" width="{length:.1f}" height="16" class="{slot}"/>')
+            parts.append(text(x0 + length + 6, y + 25, shown, "ink", 11))
+        y += 42
+    return parts
+
+
+SCENARIO_WIDTH, SCENARIO_HEIGHT = 1040, 600
+
+
+def _fmt(value, unit: str) -> str:
+    if not isinstance(value, (int, float)):
+        return "n/a"
+    if unit == "ms" and value < 10:
+        return f"{value:.1f} ms"
+    if unit == "per s":
+        return f"{value:.1f} per s"
+    if unit == "s" and value >= 60:
+        return f"{value / 60:.1f} min"
+    return f"{number(value)} {unit}"
+
+
+def render_scenarios(report: dict) -> str:
+    """One summary chart for a scenarios.py result: many requests at once first, then the rest."""
+    fig = figures(report)
+    levels = fig["levels"]
+    lanes = {"oragon": f"{report.get('free_lanes', 4)} lanes",
+             "ollama": f"{(report.get('chosen') or {}).get('ollama', {}).get('env', {}).get('OLLAMA_NUM_PARALLEL', '?')} parallel"}
+    names = {"oragon": f"Oragon, {lanes['oragon']}", "ollama": f"Ollama, {lanes['ollama']}",
+             "ollama_matched": f"Ollama, {report.get('free_lanes', 4)} parallel"}
+    left, width, gap = 64, 236, 116
+    columns = [left, left + width + gap, left + 2 * (width + gap)]
+    row_one, row_two = 120, 424
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{SCENARIO_WIDTH}" height="{SCENARIO_HEIGHT}" '
+             f'viewBox="0 0 {SCENARIO_WIDTH} {SCENARIO_HEIGHT}" role="img" aria-labelledby="title desc">',
+             '<title id="title">Oragon and Ollama on the same machine and model, scenario by scenario</title>',
+             f'<desc id="desc">{html.escape(describe_scenarios(fig, names))}</desc>',
+             f"<style>{STYLE}</style>",
+             f'<rect width="{SCENARIO_WIDTH}" height="{SCENARIO_HEIGHT}" rx="8" class="surface"/>',
+             text(left - 40, 30, "Oragon and Ollama, same model file, same machine, one at a time", "ink", 16,
+                  weight="600")]
+    x = left - 40
+    for name in ("oragon", "ollama", "ollama_matched"):
+        series = SERIES[DASHED.get(name, name)]
+        if name in DASHED:
+            parts.append(f'<line x1="{x}" x2="{x + 16}" y1="48" y2="48" class="l{series}" stroke-width="2" '
+                         f'stroke-dasharray="5 4"/>')
+            x += 4
+        else:
+            parts.append(f'<rect x="{x}" y="42" width="12" height="12" rx="2" class="s{series}" stroke="none"/>')
+        parts.append(text(x + 18, 52, names[name], "ink", 12))
+        x += 18 + 7 * len(names[name]) + 24
+
+    def line(name: str, key: str) -> list:
+        return [(n, v["value"]) for n, v in zip(levels, fig["shared"][name][key]) if v["value"] is not None]
+
+    shared_note = "1,577-token shared system prompt"
+    shown = ("oragon", "ollama", "ollama_matched")
+    parts += line_panel(columns[0], "Total tokens per second", shared_note + ", higher is better", "tok/s",
+                        {n: line(n, "tokens_per_second") for n in shown}, levels, row_one, 190, width)
+    parts += line_panel(columns[1], "First token, 95th percentile", "same requests, lower is better", "ms",
+                        {n: line(n, "ttft_p95_ms") for n in shown}, levels, row_one, 190, width)
+    flood = fig["flood"]
+    flood_rows = []
+    for name in SERIES:
+        f = flood[name]
+        flood_rows.append((f"{NAMES[name]}: {number(f['answered_first_try']['value'] or 0)} first try, "
+                           f"{number(f['answered_after_resending']['value'] or 0)} resent",
+                           name, f["makespan_seconds"]["value"], _fmt(f["makespan_seconds"]["value"], "s")))
+    count = flood["oragon"]["requests"]["value"] or flood["ollama"]["requests"]["value"] or 0
+    parts += bar_panel(columns[2], row_one, width, f"{number(count)} requests at once",
+                       "time until every one was answered", flood_rows)
+    never = sum((flood[name]["never_answered"]["high"] or 0) for name in SERIES)
+    parts.append(text(columns[2], row_one + 110, f"never answered: {never} on both" if never == 0 else
+                      "never answered: " + ", ".join(f"{NAMES[n]} {number(flood[n]['never_answered']['high'] or 0)}"
+                                                     for n in SERIES), "ink-2", 11))
+    parts.append(text(columns[2], row_one + 126, "declined requests kept and resent by the client", "ink-2", 11))
+
+    first = fig["first"]
+    parts += bar_panel(columns[0], row_two, width, "First request with the long prompt",
+                       "first token, lower is better", [
+        ("Oragon, warm_prompt", "oragon", first["oragon_warm_prompt"]["value"],
+         _fmt(first["oragon_warm_prompt"]["value"], "ms")),
+        ("Oragon, no warm-up", "oragon", first["oragon"]["value"], _fmt(first["oragon"]["value"], "ms")),
+        ("Ollama, model preloaded", "ollama", first["ollama"]["value"], _fmt(first["ollama"]["value"], "ms"))])
+    repeat = fig["repeat"]
+    parts += bar_panel(columns[1], row_two, width, "The same question again", "whole answer, lower is better", [
+        ("Oragon, answer_cache", "oragon", repeat["oragon_answer_cache"]["value"],
+         _fmt(repeat["oragon_answer_cache"]["value"], "ms")),
+        ("Ollama", "ollama", repeat["ollama"]["value"], _fmt(repeat["ollama"]["value"], "ms"))])
+    js = fig["json"]
+    at_once = number(js["oragon"]["at_once"]["value"] or js["ollama"]["at_once"]["value"] or 0)
+    parts += bar_panel(columns[2], row_two, width, "JSON that must match a schema",
+                       f"{at_once} at once, per second, higher is better", [
+        (f"{NAMES[n]}: {number(js[n]['valid']['low'] or 0)} of {number(js[n]['requests']['value'] or 0)} valid", n,
+         js[n]["answers_per_second"]["value"], _fmt(js[n]["answers_per_second"]["value"], "per s"))
+        for n in SERIES])
+    machine = report.get("machine") or {}
+    where = machine.get("chip") or machine.get("processor") or "unknown machine"
+    if machine.get("memory_gb"):
+        where += f", {number(machine['memory_gb'])} GB"
+    versions = report.get("versions") or {}
+    caption_text = " · ".join([where, f"Oragon {versions.get('oragon', '?')}", f"Ollama {versions.get('ollama', '?')}",
+                               "medians of " + str(max((r.get("round", 0) for r in report.get("runs", [])), default=0))
+                               + " rounds", str(machine.get("measured_at") or "")[:10]])
+    parts.append(text(left - 40, SCENARIO_HEIGHT - 14, caption_text, "ink-2", 11))
+    parts.append("</svg>")
+    return "\n".join(parts) + "\n"
+
+
+def describe_scenarios(fig: dict, names: dict) -> str:
+    """The chart's numbers in words, for screen readers."""
+    def value(figure: dict, unit: str) -> str:
+        return _fmt(figure.get("value"), unit)
+
+    sentences = []
+    matched = fig["shared"]["ollama_matched"]
+    sentences.append(f"{names['ollama_matched']}, shared system prompt: " + ", ".join(
+        f"{n} at once {value(v, 'tok/s')}" for n, v in zip(fig["levels"], matched["tokens_per_second"])) + ".")
+    for name in SERIES:
+        shared = fig["shared"][name]
+        points = ", ".join(f"{n} at once {value(v, 'tok/s')} (first token p95 {value(p, 'ms')})"
+                           for n, v, p in zip(fig["levels"], shared["tokens_per_second"], shared["ttft_p95_ms"]))
+        flood = fig["flood"][name]
+        sentences.append(f"{names[name]}, shared system prompt: {points}. "
+                         f"{number(flood['requests']['value'] or 0)} requests at once: every one answered in "
+                         f"{value(flood['makespan_seconds'], 's')}, {number(flood['never_answered']['high'] or 0)} "
+                         f"never answered.")
+    first, repeat = fig["first"], fig["repeat"]
+    sentences.append(f"First request with the system prompt: Oragon with warm_prompt "
+                     f"{value(first['oragon_warm_prompt'], 'ms')}, Oragon without {value(first['oragon'], 'ms')}, "
+                     f"Ollama with the model preloaded {value(first['ollama'], 'ms')}.")
+    sentences.append(f"The same question again: Oragon with answer_cache {value(repeat['oragon_answer_cache'], 'ms')}, "
+                     f"Ollama {value(repeat['ollama'], 'ms')}.")
+    js = fig["json"]
+    sentences.append(f"JSON that must match a schema: Oragon {value(js['oragon']['answers_per_second'], 'per s')}, "
+                     f"Ollama {value(js['ollama']['answers_per_second'], 'per s')}.")
+    return " ".join(sentences)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Draw a vs_ollama.py result as an SVG chart.")
     parser.add_argument("result", help="the JSON file vs_ollama.py wrote")
@@ -243,7 +485,7 @@ def main() -> int:
     source = pathlib.Path(args.result)
     report = json.loads(source.read_text())
     output = pathlib.Path(args.output) if args.output else source.with_suffix(".svg")
-    output.write_text(render(report))
+    output.write_text(render_scenarios(report) if "free_lanes" in report else render(report))
     print(output, file=sys.stderr)
     return 0
 
