@@ -468,13 +468,25 @@ class Counter:
 
 # ---------------------------------------------------------------- scenarios
 
-def first_request(runtime, numbers: Counter) -> dict:
-    """Process start to the first token, then the first request carrying the long system prompt."""
-    began = time.perf_counter()
-    runtime.start()
-    cold = runtime.stream(messages("short", numbers.take()[0]), 16)
-    out = {"start_to_first_token_ms": ms(cold["finished_at"] - cold["seconds"] + (cold["ttft"] or 0) - began),
-           "status": cold["status"]}
+#: Times each runtime is started for the start-up figure: one start is one
+#: moment of the machine, so the median of several is the figure.
+STARTS = 5
+
+
+def first_request(runtime, numbers: Counter, starts: int = STARTS) -> dict:
+    """Process start to the first token, as the median of `starts` starts (each one kept),
+    then the first request carrying the long system prompt."""
+    times, statuses = [], []
+    for start in range(starts):
+        if start:
+            runtime.stop()
+        began = time.perf_counter()
+        runtime.start()
+        cold = runtime.stream(messages("short", numbers.take()[0]), 16)
+        times.append(ms(cold["finished_at"] - cold["seconds"] + (cold["ttft"] or 0) - began))
+        statuses.append(cold["status"])
+    out = {"start_to_first_token_ms": pct(times, 50), "start_to_first_token_ms_each": times,
+           "status": "ok" if all(status == "ok" for status in statuses) else statuses}
     first = runtime.stream(messages("shared", numbers.take()[0]), 32)
     second = runtime.stream(messages("shared", numbers.take()[0]), 32)
     out.update({"first_with_system_prompt_ttft_ms": ms(first["ttft"]),
@@ -715,8 +727,8 @@ def main() -> int:
     parser.add_argument("--rounds", type=int, default=2, help="times every scenario runs (default 2)")
     parser.add_argument("--tune", action="store_true", help="first find each runtime's best settings by measuring")
     parser.add_argument("--settings-from", help="use the settings an earlier --tune result chose, instead of tuning")
-    parser.add_argument("--part", choices=["all", "overload"], default="all",
-                        help="every scenario (default), or only the overload tests")
+    parser.add_argument("--part", choices=["all", "overload", "startup"], default="all",
+                        help="every scenario (default), only the overload tests, or only start-up")
     parser.add_argument("--context", type=int, default=8192, help="tokens per request on both (default 8192)")
     parser.add_argument("--levels", default="1,2,4,8,16,32", help="requests at once (default 1,2,4,8,16,32)")
     parser.add_argument("--waves", type=int, default=3, help="requests per level = level x waves (default 3)")
@@ -925,7 +937,19 @@ def main() -> int:
                         "mixed": levels_of(runtime, numbers, mixed_kind, [8, 32], 2, 128),
                         "json_schema": json_schema(runtime, numbers, [1, 8], 16)}
 
+            def startup_steps(runtime, numbers):
+                return {"first_request": first_request(runtime, numbers)}
+
             for name in names:
+                if args.part == "startup":
+                    if name == "oragon":
+                        run_config(oragon(), "best settings", startup_steps, rows, round_no)
+                    else:
+                        run_config(ollama(), "best settings", startup_steps, rows, round_no)
+                        if ollama_best["env"]["OLLAMA_NUM_PARALLEL"] != str(FREE_LANES):
+                            run_config(ollama(env={"OLLAMA_NUM_PARALLEL": str(FREE_LANES)}),
+                                       f"OLLAMA_NUM_PARALLEL={FREE_LANES}", startup_steps, rows, round_no)
+                    continue
                 if name == "oragon":
                     if everything:
                         run_config(oragon(), "best settings", main_steps, rows, round_no)
