@@ -116,7 +116,8 @@ tuning runs and the raw figures).
 
 Oragon here is the 0.1.10 SDK with the engine of the **next release**, set
 with `ORAGON_SERVE_BIN`. That engine answers JSON with a schema faster and
-loads a speech model only when speech is used. With 0.1.10's own engine, the
+loads a speech model only when speech is used, and the voice model only when
+it is first used. With 0.1.10's own engine, the
 previous run of this script measured 1.0 JSON answers a second at 8 at once
 and up to 3.1 GB of memory.
 
@@ -125,12 +126,12 @@ waves per level:
 
 | At once | Oragon, 4 lanes | Ollama, 16 parallel | Ollama, 4 parallel | First token p50 / p95, Oragon | First token p50 / p95, Ollama 16 | Whole answer p99, Oragon / Ollama 16 |
 |---|---|---|---|---|---|---|
-| 1 | 260 tok/s (213 to 308) | 155 tok/s (150 to 161) | 161 tok/s | 20 / 22 ms | 24 / 24 ms | 0.4 / 0.5 s |
-| 2 | 280 tok/s (259 to 300) | 166 tok/s (153 to 179) | 172 tok/s | 23 / 50 ms | 32 / 516 ms | 0.8 / 1.2 s |
-| 4 | 416 tok/s (399 to 433) | 263 tok/s (255 to 272) | 303 tok/s | 25 / 90 ms | 48 / 547 ms | 1.2 / 1.8 s |
-| 8 | 461 tok/s (456 to 465) | 368 tok/s (351 to 384) | 377 tok/s | 484 / 968 ms | 76 / 448 ms | 2.2 / 2.5 s |
-| 16 | 482 tok/s (478 to 485) | 515 tok/s (510 to 519) | 394 tok/s | 1,738 / 2,322 ms | 128 / 243 ms | 3.5 / 3.8 s |
-| 32 | 485 tok/s (482 to 487) | 570 tok/s (552 to 588) | 389 tok/s | 3,585 / 4,098 ms | 1,598 / 2,128 ms | 5.4 / 5.4 s |
+| 1 | 260 tok/s (246 to 275) | 154 tok/s | 160 tok/s | 20 / 21 ms | 23 / 24 ms | 0.2 / 0.3 s |
+| 2 | 295 tok/s (286 to 304) | 186 tok/s (174 to 198) | 170 tok/s | 24 / 50 ms | 32 / 512 ms | 0.9 / 1.5 s |
+| 4 | 420 tok/s (403 to 436) | 289 tok/s (262 to 316) | 291 tok/s | 24 / 90 ms | 47 / 552 ms | 1.3 / 1.8 s |
+| 8 | 446 tok/s (441 to 451) | 433 tok/s (399 to 467) | 372 tok/s | 414 / 957 ms | 98 / 125 ms | 2.2 / 2.2 s |
+| 16 | 464 tok/s (460 to 467) | 491 tok/s (490 to 493) | 377 tok/s | 1,696 / 2,079 ms | 151 / 278 ms | 3.4 / 3.8 s |
+| 32 | 466 tok/s (458 to 474) | 541 tok/s (537 to 544) | 374 tok/s | 3,624 / 4,204 ms | 1,686 / 2,225 ms | 5.4 / 5.7 s |
 
 Past 4 at once, Oragon's free plan runs 4 and queues the rest; Ollama runs 16
 at its best setting, and 4 in its own column.
@@ -140,16 +141,16 @@ questions, 15% carry a document of about 500 tokens and 5% one of about 3,000.
 
 | At once | | Tokens per second | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
 |---|---|---|---|---|---|---|
-| 8 | Oragon, 4 lanes | 258 (254 to 261) | 586 / 2,664 / 2,664 ms | 3.7 / 3.7 s | 16 of 16 | 1.5 GB |
-| 8 | Ollama, 16 parallel | 165 (160 to 169) | 175 / 1,510 / 1,510 ms | 5.7 / 5.7 s | 16 of 16 | 3.7 GB |
-| 8 | Ollama, 4 parallel | 234 (221 to 247) | 751 / 2,424 / 2,424 ms | 3.7 / 3.7 s | 16 of 16 | 1.8 GB |
-| 32 | Oragon, 4 lanes | 224 (219 to 230) | 7,746 / 10,366 / 11,128 ms | 11.9 / 12.4 s | 64 of 64 | 1.3 GB |
-| 32 | Ollama, 16 parallel | 344 (334 to 355) | 3,080 / 4,120 / 4,407 ms | 8.3 / 10.5 s | 64 of 64 | 4.0 GB |
-| 32 | Ollama, 4 parallel | 289 (286 to 292) | 6,574 / 8,454 / 8,621 ms | 9.7 / 9.9 s | 64 of 64 | 2.1 GB |
+| 8 | Oragon, 4 lanes | 207 (205 to 210) | 1,409 / 2,715 / 2,715 ms | 3.9 / 3.9 s | 16 of 16 | 1.1 GB |
+| 8 | Ollama, 16 parallel | 156 (142 to 169) | 104 / 2,322 / 2,322 ms | 6.6 / 6.6 s | 16 of 16 | 3.2 GB |
+| 8 | Ollama, 4 parallel | 209 (206 to 213) | 1,102 / 2,480 / 2,480 ms | 4.8 / 4.8 s | 16 of 16 | 1.7 GB |
+| 32 | Oragon, 4 lanes | 234 (220 to 248) | 8,342 / 10,522 / 11,088 ms | 11.7 / 12.8 s | 64 of 64 | 1.1 GB |
+| 32 | Ollama, 16 parallel | 335 (320 to 349) | 3,311 / 5,446 / 5,738 ms | 7.7 / 10.4 s | 64 of 64 | 2.8 GB |
+| 32 | Ollama, 4 parallel | 270 (265 to 276) | 6,895 / 8,953 / 9,364 ms | 10.1 / 10.4 s | 64 of 64 | 1.9 GB |
 
 **Production overload.** The same mix, 64 tokens per answer. Each runtime's
-capacity was measured first, at 32 at once: 3.9 requests a second for
-Oragon, 3.8 for Ollama at 16 parallel and 4.4 at 4. A declined request is
+capacity was measured first, at 32 at once: 3.7 requests a second for
+Oragon, 3.8 for Ollama at 16 parallel and 4.1 at 4. A declined request is
 never dropped. The client keeps it and sends it again (`ClientQueue` in the
 script: a short pause of its own, or the server's Retry-After, then a window
 that grows with each answer and halves when a resent request is declined
@@ -158,26 +159,27 @@ itself, up to three times, as documented.
 
 | Test | | Every one answered in | First try / resent / never | Declines | Timed out | Latency p50 / p95 / p99 | Tokens per second | Peak memory |
 |---|---|---|---|---|---|---|---|---|
-| 500 at once | Oragon, 4 lanes | 122 s (117 to 126) | 95 / 405 / 0 | 453 | 0 | 60 / 116 / 121 s | 189 | 1.4 GB |
-| 500 at once | Ollama, 16 parallel | 81 s (80 to 82) | 500 / 0 / 0 | 0 | 0 | 41 / 78 / 80 s | 257 | 4.7 GB |
-| 500 at once | Ollama, 4 parallel | 104 s (103 to 105) | 500 / 0 / 0 | 0 | 0 | 52 / 99 / 103 s | 214 | 3.4 GB |
-| 2,000 at once | Oragon, 4 lanes | 470 s (464 to 476) | 94 / 1,906 / 0 | 2,174 | 0 | 228 / 438 / 465 s | 198 | 1.3 GB |
-| 2,000 at once | Ollama, 16 parallel | 342 s (340 to 344) | 2,000 / 0 / 0 | 0 | 0 | 165 / 325 / 339 s | 270 | 3.3 GB |
-| 2,000 at once | Ollama, 4 parallel | 418 s (418 to 419) | 2,000 / 0 / 0 | 0 | 0 | 207 / 396 / 413 s | 224 | 6.4 GB |
-| 1.5 times capacity for 60 s | Oragon, 4 lanes | 91 s (90 to 91) | 293 / 58 / 0 | 66 | 0 | 11 / 49 / 60 s | 169 | 1.3 GB |
-| 1.5 times capacity for 60 s | Ollama, 16 parallel | 64 s (63 to 66) | 344 / 0 / 0 | 0 | 0 | 5 / 6 / 7 s | 237 | 3.1 GB |
-| 1.5 times capacity for 60 s | Ollama, 4 parallel | 87 s (86 to 89) | 396 / 0 / 0 | 0 | 0 | 14 / 26 / 28 s | 212 | 1.9 GB |
-| 3 times capacity for 60 s | Oragon, 4 lanes | 162 s (157 to 168) | 332 / 372 / 0 | 425 | 0 | 47 / 108 / 134 s | 204 | 1.3 GB |
-| 3 times capacity for 60 s | Ollama, 16 parallel | 129 s (126 to 132) | 689 / 0 / 0 | 0 | 0 | 37 / 67 / 69 s | 246 | 3.2 GB |
-| 3 times capacity for 60 s | Ollama, 4 parallel | 178 s (176 to 181) | 792 / 0 / 0 | 0 | 0 | 60 / 112 / 117 s | 205 | 2.0 GB |
+| 500 at once | Oragon, 4 lanes | 122 s (121 to 124) | 91 / 409 / 0 | 452 | 0 | 60 / 115 / 121 s | 181 | 1.1 GB |
+| 500 at once | Ollama, 16 parallel | 86 s (85 to 88) | 500 / 0 / 0 | 0 | 0 | 44 / 83 / 86 s | 257 | 3.7 GB |
+| 500 at once | Ollama, 4 parallel | 112 s | 500 / 0 / 0 | 0 | 0 | 57 / 107 / 111 s | 196 | 3.2 GB |
+| 2,000 at once | Oragon, 4 lanes | 490 s (481 to 500) | 88 / 1,912 / 0 | 2,134 | 0 | 250 / 467 / 487 s | 190 | 1.1 GB |
+| 2,000 at once | Ollama, 16 parallel | 372 s (365 to 378) | 2,000 / 0 / 0 | 0 | 0 | 181 / 353 / 368 s | 252 | 3.1 GB |
+| 2,000 at once | Ollama, 4 parallel | 454 s (452 to 455) | 2,000 / 0 / 0 | 0 | 0 | 223 / 428 / 448 s | 204 | 4.2 GB |
+| 1.5 times capacity for 60 s | Oragon, 4 lanes | 86 s (85 to 87) | 268 / 61 / 0 | 65 | 0 | 11 / 41 / 54 s | 175 | 1.1 GB |
+| 1.5 times capacity for 60 s | Ollama, 16 parallel | 69 s (64 to 73) | 345 / 0 / 0 | 0 | 0 | 7 / 10 / 11 s | 222 | 2.9 GB |
+| 1.5 times capacity for 60 s | Ollama, 4 parallel | 87 s | 370 / 0 / 0 | 0 | 0 | 14 / 27 / 28 s | 198 | 1.7 GB |
+| 3 times capacity for 60 s | Oragon, 4 lanes | 164 s (163 to 165) | 256 / 402 / 0 | 442 | 0 | 70 / 112 / 137 s | 185 | 1.1 GB |
+| 3 times capacity for 60 s | Ollama, 16 parallel | 136 s (127 to 145) | 690 / 0 / 0 | 0 | 0 | 41 / 74 / 76 s | 237 | 3.0 GB |
+| 3 times capacity for 60 s | Ollama, 4 parallel | 178 s (176 to 181) | 740 / 0 / 0 | 0 | 0 | 60 / 112 / 117 s | 191 | 1.7 GB |
 
 On both, every request was answered, none timed out or hung, and no server
 crashed or restarted. Oragon turned work away at once whenever a request
 would have waited more than 10 seconds, and its memory did not grow during
-any test (1,339, 1,339 and 1,339 MB across the thirds of one 2,000 run).
+any test (1,120, 1,120 and 1,120 MB across the thirds of one 2,000 run).
 Ollama queued everything itself without declining and finished sooner at 16
 parallel; its memory rose while its queue was long and fell as it drained
-(at 4 parallel: 4,619, then 3,113, then 1,678 MB). Tokens per second is the
+(at 4 parallel, one 2,000 run: 2,862, then 1,489, then 1,427 MB, after a peak
+of 4,307 MB). Tokens per second is the
 mean of 10-second buckets; the result file has the whole series.
 
 **First request, repeats and long documents**
@@ -185,48 +187,50 @@ mean of 10-second buckets; the result file has the whole series.
 | | Oragon | Ollama |
 |---|---|---|
 | Process start to the first token of a short answer, median of 5 starts (see below) | 0.28 s (0.26 to 0.29) | 0.69 s at its best setting (0.69 to 0.69); 0.68 s at 4 parallel (0.67 to 0.69) |
-| First request carrying the 1,577-token prompt, model loaded | 474 ms (462 to 487) | 474 ms (474 to 475) |
-| The same, Oragon with `warm_prompt=` | 41 ms | |
-| Second request carrying that prompt | 22 ms | 24 ms |
-| The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.3 ms in one round (9 of 10 from the cache), 96 ms in the other (none from the cache); 94 ms without | 96 ms |
-| A different 3,000-token document each time, first token | 1,439 ms (1,387 to 1,490) | 1,153 ms (1,152 to 1,153) |
+| First request carrying the 1,577-token prompt, model loaded | 476 ms (463 to 489) | 476 ms (475 to 477) |
+| The same, Oragon with `warm_prompt=` | 41 ms (41 to 42) | |
+| Second request carrying that prompt | 21 ms | 24 to 25 ms |
+| The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.2 ms in both rounds (9 of 10 from the cache); 96 ms without | 98 ms |
+| A different 3,000-token document each time, first token | 1,399 ms (1,332 to 1,466) | 1,296 ms (1,286 to 1,305) |
 
 Start-up is timed on its own, with `--part startup`: each runtime is started,
 asked for a short answer and stopped five times in a row, the other one never
 running, and the median is the figure
 ([result](results/m4-macbook-16gb-startup.json), every start kept; tuned
 again, which chose `OLLAMA_NUM_PARALLEL=8` that time). The full run above
-timed one start per round, and measured 2.5 s for Oragon and 0.96 s for
-Ollama; the 10 Oragon starts in this result took 0.26 to 0.47 s.
+timed five starts per round too: medians of 0.29 and 0.26 s for Oragon and
+0.69 s for Ollama. In every set of five the first start was the slowest, 2.4 s
+for Oragon and 0.95 to 0.96 s for Ollama; the 10 Oragon starts in the start-up
+result took 0.26 to 0.47 s.
 
 **JSON that must match a schema**, 16 order extractions:
 
 | | Oragon, `response_schema=` | Ollama, 16 parallel, `format` | Ollama, 4 parallel, `format` |
 |---|---|---|---|
 | Matched the schema | 16 of 16, both rounds | 16 of 16, both rounds | 16 of 16, both rounds |
-| One at a time | 1.78 a second (1.76 to 1.80), 0.56 s each | 1.52 a second, 0.66 s each | 1.52 a second, 0.66 s each |
-| 8 at once | 4.6 a second (4.5 to 4.7) | 2.4 a second (2.3 to 2.6) | 3.3 a second |
+| One at a time | 1.76 a second, 0.57 s each | 1.48 a second, 0.68 s each | 1.50 a second, 0.66 s each |
+| 8 at once | 4.4 a second (4.3 to 4.4) | 2.4 a second (2.2 to 2.6) | 3.3 a second |
 
 **Conversations**: 4 at once, 5 turns each, the history growing, all sharing
-the system prompt. First token on turns 2 to 5, p50 / p95: Oragon 31 / 45 ms,
-Oragon with `session=` 33 / 68 ms, Ollama 60 / 78 ms. `session=` keeps a
+the system prompt. First token on turns 2 to 5, p50 / p95: Oragon 33 / 59 ms,
+Oragon with `session=` 27 / 55 ms, Ollama 55 / 72 ms. `session=` keeps a
 conversation through idle time and restarts; this test has neither.
 
 **One request alone**, 256-token answers:
 
 | | Oragon | Ollama |
 |---|---|---|
-| 0.5B, generation | 170 tok/s (169 to 171) | 175 tok/s (174 to 175) |
+| 0.5B, generation | 175 tok/s (168 to 182) | 170 tok/s |
 | 0.5B, first token | 23 ms | 21 ms |
-| 1.5B, generation | 86 tok/s | 85 tok/s (83 to 86) |
-| 1.5B with `draft_model=` | 82 tok/s | |
+| 1.5B, generation | 84 tok/s | 85 tok/s |
+| 1.5B with `draft_model=` | 81 tok/s | |
 
 With `draft_model=`, the SDK reported that the draft confirmed about half of
 what it proposed, which usually slows generation; here it did, slightly.
 
 **Memory**, the server and its child processes at 32 at once with the shared
-prompt: Oragon 1.5 GB in both rounds, Ollama 3.4 GB at 16 parallel and 1.6 GB
-at 4.
+prompt: Oragon 1.1 GB in both rounds, Ollama 3.1 to 3.2 GB at 16 parallel and
+1.4 to 1.5 GB at 4.
 
 ### What each runtime adds
 
@@ -234,12 +238,12 @@ What Oragon adds, as measured here:
 
 - `warm_prompt=`: the first request carrying a long system prompt in 41 ms
   instead of 474 ms.
-- `answer_cache="auto"`: a repeated question answered in 0.3 ms.
+- `answer_cache="auto"`: a repeated question answered in 0.2 ms.
 - A bounded queue with a wait limit: past it a request is declined at once
   (`EngineBusyError` in the SDK, `429` over HTTP), safe to send again. Its
-  memory stayed at 1.3 to 1.5 GB in every test with the 0.5B model, overload
+  memory stayed at 1.0 to 1.1 GB in every test with the 0.5B model, overload
   included.
-- JSON with a schema: 4.6 answers a second at 8 at once.
+- JSON with a schema: 4.4 answers a second at 8 at once.
 - A start in 0.28 s to the first token, against 0.69 s.
 - With a shared system prompt, more tokens per second than Ollama at 1 to 8
   at once, and lower median first-token times up to 4 at once.
@@ -247,11 +251,12 @@ What Oragon adds, as measured here:
 What Ollama adds, as measured here:
 
 - More than 4 requests in parallel without a paid plan. At 16 it gave more
-  tokens per second from 16 at once, on mixed traffic at 32 at once (344
-  against 224) and finished every overload test sooner.
+  tokens per second from 16 at once, on mixed traffic at 32 at once (335
+  against 234) and finished every overload test sooner.
 - It held 2,000 requests in its own queue without declining any.
-- A faster first token on a new long document and on mixed traffic, and
-  slightly faster generation for one request alone.
+- A faster first token on a new long document and on mixed traffic.
+
+For one request alone the two generate at the same speed, within 3%.
 
 ## Against llama.cpp's own server
 
