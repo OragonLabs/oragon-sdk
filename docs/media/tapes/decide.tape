@@ -1,7 +1,7 @@
 # A label decision: exactly one of your labels, or no match.
 
 Output ../decide.gif
-Set Height 520
+Set Height 540
 Source common.tape
 
 Type "cat decide.py"

@@ -27,6 +27,14 @@ FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
 SERIES = {"oragon": 1, "ollama": 2}
 NAMES = {"oragon": "Oragon", "ollama": "Ollama"}
 
+
+def label(report: dict, name: str) -> str:
+    """A runtime's name with how many requests it answers at once, as run."""
+    lanes = (report.get("lanes") or {}).get(name)
+    if not isinstance(lanes, int):
+        return NAMES[name] if name == "oragon" else f"{NAMES[name]}, default settings"
+    return f"{NAMES[name]}, {lanes} {'lanes' if name == 'oragon' else 'parallel'}"
+
 STYLE = """
 .surface { fill: #ffffff; }
 .ink { fill: #191919; }
@@ -174,6 +182,8 @@ def caption(report: dict) -> str:
     models = report.get("models") or {}
     model = models.get("oragon") or models.get("ollama") or "unknown model"
     date = str(machine.get("measured_at") or "")[:10]
+    if report.get("same_file"):
+        model = f"the same file on both ({model})"
     pieces = [where, model, f"Oragon {versions.get('oragon', '?')}", f"Ollama {versions.get('ollama', '?')}",
               f"{report.get('max_tokens', '?')} tokens per answer", date]
     return " · ".join(piece for piece in pieces if piece)
@@ -196,8 +206,8 @@ def render(report: dict) -> str:
     for name in SERIES:
         if any(run.get("runtime") == name for run in report.get("runs", [])):
             parts.append(f'<rect x="{x}" y="42" width="12" height="12" rx="2" class="s{SERIES[name]}" stroke="none"/>')
-            parts.append(text(x + 18, 52, NAMES[name], "ink", 12))
-            x += 18 + 8 * len(NAMES[name]) + 24
+            parts.append(text(x + 18, 52, label(report, name), "ink", 12))
+            x += 18 + 7 * len(label(report, name)) + 24
 
     panel = PANEL_LEFT
     parts += line_panel(panel, "Total tokens per second", "higher is better", "tok/s",
@@ -219,7 +229,7 @@ def describe(report: dict) -> str:
     for run in report.get("runs", []):
         if run.get("runtime") in SERIES:
             sentences.append(
-                f"{NAMES[run['runtime']]} at {run['concurrency']} at once: "
+                f"{label(report, run['runtime'])}, {run['concurrency']} at once: "
                 f"{run.get('total_tokens_per_second')} tokens per second, first token "
                 f"{run.get('ttft_median_ms')} ms, peak memory {run.get('peak_memory_mb')} MB.")
     return " ".join(sentences)
