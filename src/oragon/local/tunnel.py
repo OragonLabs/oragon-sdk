@@ -103,8 +103,37 @@ def _asset() -> str:
     return f"cloudflared-linux-{arch}"
 
 
+def tunnels_allowed() -> bool:
+    """Whether this machine may open a public tunnel.
+
+    `ORAGON_TUNNEL=0` (or "false"/"no"/"off") switches public tunnels off,
+    for a fleet whose administrator sets it in the system environment. Read
+    from the real environment only, never from a `.env` file, so a file in a
+    project folder cannot turn it back on. It is a policy switch, not a lock:
+    someone who controls the machine can still run a tunnel tool of their
+    own, which only a network rule stops.
+    """
+    raw = os.environ.get("ORAGON_TUNNEL", "").strip().lower()
+    return raw not in ("0", "false", "no", "off")
+
+
+#: What a caller hears where tunnels are switched off.
+SWITCHED_OFF = (
+    "public tunnels are switched off on this machine (ORAGON_TUNNEL=0). "
+    "Use --expose to serve your own network instead, or ask whoever "
+    "administers this machine."
+)
+
+
+def _refuse_if_switched_off() -> None:
+    if not tunnels_allowed():
+        raise TunnelError(SWITCHED_OFF)
+
+
 def ensure_cloudflared() -> Path:
-    """The tunnel helper binary, fetched, checked and cached on first use."""
+    """The tunnel helper binary, fetched, checked and cached on first use.
+    Refused, before anything is fetched, where tunnels are switched off."""
+    _refuse_if_switched_off()
     chosen = os.environ.get("ORAGON_CLOUDFLARED", "").strip()
     if chosen:
         return _chosen_helper(chosen)
@@ -236,6 +265,7 @@ def open_tunnel(
     process: it logs freely, and an unread pipe would eventually block it.
     Only the URL is interesting; everything else is discarded.
     """
+    _refuse_if_switched_off()
     proc = subprocess.Popen(
         [
             str(binary),

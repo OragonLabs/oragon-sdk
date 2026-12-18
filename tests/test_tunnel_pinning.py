@@ -33,6 +33,7 @@ def _tgz(member: bytes) -> bytes:
 def home(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     monkeypatch.delenv("ORAGON_CLOUDFLARED", raising=False)
+    monkeypatch.delenv("ORAGON_TUNNEL", raising=False)
     return tmp_path
 
 
@@ -136,3 +137,35 @@ def test_a_cached_helper_that_was_replaced_is_fetched_again(home, serve, monkeyp
 
     assert again.read_bytes() == program
     assert len(asked) == 2
+
+
+# --- the administrator's switch ---------------------------------------------
+
+
+@pytest.mark.parametrize("value", ["0", "off", "False", "no"])
+def test_the_switch_refuses_a_tunnel_before_anything_is_fetched(home, serve, monkeypatch, value):
+    """ORAGON_TUNNEL=0, set for a fleet: no helper is fetched, none already on
+    the machine is used, and a helper handed straight to open_tunnel is not
+    started either."""
+    monkeypatch.setenv("ORAGON_TUNNEL", value)
+    monkeypatch.setenv("ORAGON_CLOUDFLARED", "path")
+    asked = serve("cloudflared-linux-amd64", b"never fetched")
+    with pytest.raises(tunnel.TunnelError, match="switched off"):
+        tunnel.ensure_cloudflared()
+    with pytest.raises(tunnel.TunnelError, match="switched off"):
+        tunnel.open_tunnel(home / "cloudflared", 8080)
+    assert asked == []
+    assert not tunnel.tunnels_allowed()
+
+
+@pytest.mark.parametrize("command", [["serve", "--tunnel"], ["try", "--tunnel"]])
+def test_oragon_stops_with_the_reason_before_looking_for_an_engine(home, monkeypatch, caplog, command):
+    from oragon import __main__ as cli
+    from oragon import _messages
+
+    monkeypatch.setenv("ORAGON_TUNNEL", "0")
+    monkeypatch.setattr(_messages, "start", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["oragon", *command])
+    with caplog.at_level("ERROR"):
+        assert cli.main() == 1
+    assert "switched off" in caplog.text and "engine" not in caplog.text
