@@ -94,10 +94,12 @@ def stream_one(url: str, model: str, n: int, max_tokens: int, timeout: float) ->
 
 class MemoryWatch:
     """The peak resident memory of a process and everything it started, sampled
-    from outside with `ps` (macOS and Linux)."""
+    from outside with `ps` (macOS and Linux). With `include_root=False`, only
+    what it started: a script measuring the servers it runs, not itself."""
 
-    def __init__(self, pid: int, every: float = 0.25):
+    def __init__(self, pid: int, every: float = 0.25, include_root: bool = True):
         self.pid, self.every, self.peak_mb = pid, every, 0.0
+        self.include_root = include_root
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, daemon=True)
 
@@ -116,7 +118,8 @@ class MemoryWatch:
         total, todo = 0, [self.pid]
         while todo:
             pid = todo.pop()
-            total += rss.get(pid, 0)
+            if pid != self.pid or self.include_root:
+                total += rss.get(pid, 0)
             todo += children.get(pid, [])
         return total / 1024
 
