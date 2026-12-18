@@ -797,6 +797,8 @@ def main() -> int:
     report = {"machine": concurrency.machine(),
               "versions": {"oragon": vs_llama_cpp.oragon_version(),
                            "ollama": vs_llama_cpp.version_of([args.ollama, "--version"]).split()[-1]},
+              # An engine other than the SDK's own, named without its path.
+              "oragon_engine": "ORAGON_SERVE_BIN" if os.environ.get("ORAGON_SERVE_BIN") else "the SDK's",
               "model": gguf.name, "model_large": large.name if large else None, "same_file": True,
               "context": args.context, "levels": levels, "waves": args.waves,
               "free_lanes": FREE_LANES, "tuning": [], "runs": []}
@@ -919,7 +921,9 @@ def main() -> int:
                 runtime.start()
                 runtime.ready()
                 runtime.stream(messages("shared", numbers.take()[0]), 8)
-                return {"shared_prompt": levels_of(runtime, numbers, shared, levels, args.waves, 128)}
+                return {"shared_prompt": levels_of(runtime, numbers, shared, levels, args.waves, 128),
+                        "mixed": levels_of(runtime, numbers, mixed_kind, [8, 32], 2, 128),
+                        "json_schema": json_schema(runtime, numbers, [1, 8], 16)}
 
             for name in names:
                 if name == "oragon":
@@ -943,6 +947,9 @@ def main() -> int:
                                    f"OLLAMA_NUM_PARALLEL={FREE_LANES}",
                                    matched_steps, rows, round_no)
                     run_config(ollama(), "best settings, overload", overload_steps, rows, round_no)
+                    if ollama_best["env"]["OLLAMA_NUM_PARALLEL"] != str(FREE_LANES):
+                        run_config(ollama(env={"OLLAMA_NUM_PARALLEL": str(FREE_LANES)}),
+                                   f"OLLAMA_NUM_PARALLEL={FREE_LANES}, overload", overload_steps, rows, round_no)
                     if large and everything:
                         run_config(ollama(model=large), "larger model", alone_steps, rows, round_no)
     finally:

@@ -102,7 +102,7 @@ flowchart LR
 Nothing is lost or left hanging. Up to 4 lanes free; more than 4 needs a paid
 plan. See [docs/many-requests.md](docs/many-requests.md).
 
-![Oragon with 4 lanes and Ollama with 8 and 4 parallel on an Apple M4, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama.svg)
+![Oragon with 4 lanes and Ollama with 16 and 4 parallel on an Apple M4, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama.svg)
 
 Same model file, one runtime at a time, each with its best documented
 settings. Each is ahead in some tests; every number and setting is in
