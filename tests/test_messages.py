@@ -3,7 +3,6 @@ published for every installed copy without an SDK release, and trusted only
 when Oragon signed them."""
 
 import base64
-import hashlib
 import json
 import logging
 import socket
@@ -15,6 +14,9 @@ import pytest
 from oragon import _ed25519, _messages
 from oragon.local.errors import SpeechUnavailableError
 
+#: Ed25519's group order, L (RFC 8032, section 5.1).
+_GROUP_ORDER = 2**252 + 27742317777372353535851937790883648493
+
 # RFC 8032, section 7.1, tests 1 and 2: (public key, message, signature).
 RFC_VECTORS = [
     ("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a", "",
@@ -24,28 +26,18 @@ RFC_VECTORS = [
 ]
 
 
-def _encode(point):
-    inverse = pow(point[2], _ed25519._P - 2, _ed25519._P)
-    x, y = point[0] * inverse % _ed25519._P, point[1] * inverse % _ed25519._P
-    return (y | (x & 1) << 255).to_bytes(32, "little")
-
-
 class _Signer:
-    """RFC 8032 signing, for tests only: the SDK never signs."""
+    """Ed25519 signing, for tests only: the SDK never signs."""
 
     def __init__(self, seed: bytes):
-        digest = hashlib.sha512(seed).digest()
-        scalar = int.from_bytes(digest[:32], "little")
-        scalar &= (1 << 254) - 8
-        scalar |= 1 << 254
-        self._scalar, self._prefix = scalar, digest[32:]
-        self.public = _encode(_ed25519._multiply(scalar, _ed25519._BASE))
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        self._key = Ed25519PrivateKey.from_private_bytes(seed)
+        self.public = self._key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
 
     def sign(self, message: bytes) -> bytes:
-        r = int.from_bytes(hashlib.sha512(self._prefix + message).digest(), "little") % _ed25519._L
-        big_r = _encode(_ed25519._multiply(r, _ed25519._BASE))
-        k = int.from_bytes(hashlib.sha512(big_r + self.public + message).digest(), "little") % _ed25519._L
-        return big_r + ((r + k * self._scalar) % _ed25519._L).to_bytes(32, "little")
+        return self._key.sign(message)
 
 
 #: The real fetch: conftest stands it in for every test, these included.
@@ -84,7 +76,7 @@ def test_the_verifier_is_rfc_8032(public, message, signature):
     tampered = bytes([signature[0] ^ 1]) + signature[1:]
     assert not _ed25519.verify(public, message, tampered)
     # S at or above the group order is refused (no malleable twin).
-    s = int.from_bytes(signature[32:], "little") + _ed25519._L
+    s = int.from_bytes(signature[32:], "little") + _GROUP_ORDER
     assert not _ed25519.verify(public, message, signature[:32] + s.to_bytes(32, "little"))
     assert not _ed25519.verify(public[:31], message, signature)
 

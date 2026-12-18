@@ -289,7 +289,9 @@ def test_batch_keeps_input_order(server):
 def test_capabilities_say_what_the_server_cannot_do_before_anything_is_sent(server):
     client = _client(server)
     caps = client.capabilities
-    assert caps.tools is False and not caps.enforced_schema
+    assert caps.tools is False
+    # A server that takes JSON schemas enforces them; one that does not, does not.
+    assert caps.enforced_schema is (caps.json_schema is True)
     assert any("tool calling" in item for item in caps.lacks())
     with pytest.raises(FeatureUnsupportedError):
         client.chat.generate(messages=[user("x")], tools=TOOLS)

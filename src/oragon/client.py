@@ -500,8 +500,8 @@ class Oragon:
     `base_url="auto"` finds one running on this machine. Nothing is
     downloaded and nothing is sent to Oragon. The same calls work, with the
     same typed errors; `client.capabilities` says what that server cannot
-    guarantee that the engine does (output enforced while the model writes,
-    a bounded queue, speech).
+    do that the engine does (turning away work it cannot start in time,
+    live speech, and enforced output where the server takes no JSON schema).
 
     `fallback_urls=` (off by default) lists servers to use, in order, when
     the `base_url` server is not running, stays busy after retries, or fails

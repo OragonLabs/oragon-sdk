@@ -734,6 +734,37 @@ def upload_in_background(key: typing.Optional[LicenseKey] = None) -> None:
     threading.Thread(target=run, name="oragon-usage-upload", daemon=True).start()
 
 
+_renewals: typing.Dict[typing.Optional[LicenseKey], threading.Event] = {}
+_renewals_lock = threading.Lock()
+
+
+def renew_in_background(key: typing.Optional[LicenseKey] = None) -> typing.Optional[threading.Event]:
+    """Renew the licence if it is due, then send waiting records, on a thread
+    of its own, so a slow or silent licence server never holds up the caller.
+    Returns an event set when the renewal has finished (the one already
+    running, if there is one), or None when this machine has no key to renew
+    with."""
+    if load_credentials(key=key) is None:
+        return None
+    with _renewals_lock:
+        running = _renewals.get(key)
+        if running is not None and not running.is_set():
+            return running
+        done = _renewals[key] = threading.Event()
+
+    def run() -> None:
+        try:
+            check_in(key=key)
+        except Exception as problem:  # noqa: BLE001 - a missed renewal is retried at the next start
+            log.debug("licence not renewed: %s", problem)
+        finally:
+            done.set()
+        upload_in_background(key=key)
+
+    threading.Thread(target=run, name="oragon-licence-renewal", daemon=True).start()
+    return done
+
+
 def _parse_period(line: str) -> typing.Optional[dict]:
     """One of the engine's per-period figures, parsed leniently: a line that
     is not a JSON object is None, never uploaded."""

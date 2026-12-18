@@ -2,9 +2,9 @@
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge)](https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk)
 
-**Run AI models inside your own software, for many users at once.** Laptop,
-server or datacenter, CPU or GPU. With Oragon's engine, your data never
-leaves the machine.
+**Private voice agents and AI your code can trust, inside your own
+software.** Laptop, server or datacenter, CPU or GPU, for many users at once.
+With Oragon's engine, your data never leaves the machine.
 
 **Docs:** [sdk-app.oragonlabs.com/docs](https://sdk-app.oragonlabs.com/docs)
 
@@ -13,22 +13,6 @@ pip install oragon
 ```
 
 ![A Python script streams a chat answer word by word from a local model](docs/media/chat.gif)
-
-## How it fits
-
-```mermaid
-flowchart LR
-    subgraph machine["Your laptop, server or datacenter"]
-        app(["Your app"]) --> sdk["Oragon SDK<br/>Python, open source"]
-        clients(["Any OpenAI client<br/>curl, JavaScript, LangChain"]) -->|"oragon serve"| engine
-        sdk --> engine["Oragon engine<br/>free, closed source"]
-        engine --> models[("Models on your disk<br/>chat, speech, voice")]
-    end
-    sdk -.->|"base_url"| other["Your model server<br/>Ollama, vLLM, LM Studio,<br/>llama.cpp server or<br/>a cloud API"]
-```
-
-The SDK and this repository are Apache 2.0. The engine downloads on first
-use: no compiler, no API key. It is free under the [Oragon licence](LICENSING.md).
 
 ## Try it
 
@@ -46,34 +30,37 @@ reply = client.chat.generate(messages=[user("Name one primary color.")])
 print(reply.choices[0].message.content)
 ```
 
-## What you get
+## Speech and voice
 
-| | Your server¹ ² | Oragon free | Oragon paid |
-|---|:---:|:---:|:---:|
-| Chat, streaming, tool calling | ✅ | ✅ | ✅ |
-| Open models and your fine-tunes | ✅ | ✅ | ✅ |
-| Checked JSON, label decisions | ✅ | ✅ | ✅ |
-| JSON enforced while writing | ❌ | ✅ | ✅ |
-| Document answers with citations | ✅ | ✅ | ✅ |
-| Embeddings, rerank² | ✅ | ✅ | ✅ |
-| MCP tools² | ✅ | ✅ | ✅ |
-| Speech to text | ✅ | ✅ | ✅ |
-| Live speech, speech tidy | ❌ | ✅ | ✅ |
-| Text to speech² | ✅ | ✅ | ✅ |
-| Voice agents² | ❌ | ✅ | ✅ |
-| Phone and browser calls² | ❌ | ❌ | ✅ |
-| Batching, bounded queue | ❌ | ✅ | ✅ |
-| More than 4 lanes | ❌ | ❌ | ✅ |
-| One model for all processes | ❌ | ❌ | ✅ |
-| Sealed models | ❌ | ❌ | ✅ |
-| Usage records, audit export | ❌ | ❌ | ✅ |
-| OpenAI-compatible API, offline | ✅ | ✅ | ✅ |
-| `doctor`, `bench`², `eval`², OpenTelemetry² | ✅ | ✅ | ✅ |
+Private voice agents on your own hardware: speech to text, text to speech
+and voice calls in one install. On your own machine, the audio never leaves it.
 
-¹ Ollama, vLLM, LM Studio, the llama.cpp server or a cloud API, through `base_url`.
-² Next release: on `main`, not yet in `pip install oragon`.
+```python
+transcript = client.audio.transcribe("meeting.wav")   # WAV, MP3, M4A, FLAC, Ogg or Opus
+print(transcript.text)
+```
 
-Up to 4 lanes free; more than 4 needs a paid plan.
+![A WAV file becomes text with timed segments](docs/media/transcribe.gif)
+
+Text to speech and voice calls:
+
+```python
+client.audio.speak("Your order ships on March 3rd.").save("order.wav")
+
+from oragon.voice import LocalAudio   # pip install "oragon[voice]"
+
+with client.voice.open(instructions="You book tables at Mama's Kitchen.") as call:
+    with LocalAudio(call):            # this computer's microphone and speaker
+        for event in call.events():
+            if event.type == "reply_text":
+                print(event.text)
+```
+
+![client.audio.speak turns a sentence into a WAV file](docs/media/speak.gif)
+![A voice call as its event stream: the caller's words, then the spoken reply's text](docs/media/voice-call.gif)
+
+Guides: [speech](docs/speech.md), [voice](docs/voice.md),
+[phone calls](docs/phone-calls.md), [browser calls](docs/browser-calls.md).
 
 ## Answers your code can trust
 
@@ -89,6 +76,59 @@ Up to 4 lanes free; more than 4 needs a paid plan.
 
 Guides: [structured output](docs/structured-output.md),
 [documents](docs/documents.md).
+
+## What you get
+
+| | Your server¹ | Oragon free | Oragon paid |
+|---|:---:|:---:|:---:|
+| Chat, streaming, tool calling | ✅ | ✅ | ✅ |
+| Open models and your fine-tunes | ✅ | ✅ | ✅ |
+| Checked JSON, label decisions | ✅ | ✅ | ✅ |
+| JSON enforced while writing | ✅² | ✅ | ✅ |
+| Document answers with citations | ✅ | ✅ | ✅ |
+| Embeddings, rerank | ✅ | ✅ | ✅ |
+| MCP tools | ✅ | ✅ | ✅ |
+| Speech to text | ✅ | ✅ | ✅ |
+| Live speech, speech tidy | ❌ | ✅ | ✅ |
+| Text to speech | ✅ | ✅ | ✅ |
+| Voice agents | ❌ | ✅ | ✅ |
+| Phone and browser calls | ❌ | ❌ | ✅ |
+| Many requests at once | ✅³ | ✅ | ✅ |
+| Turns away work it cannot start in time, with a retryable "busy" | ❌ | ✅ | ✅ |
+| More than 4 lanes | ✅³ | ❌ | ✅ |
+| One model for all processes | ✅ | ❌ | ✅ |
+| Sealed models | ❌ | ❌ | ✅ |
+| Usage records, audit export | ❌ | ❌ | ✅ |
+| OpenAI-compatible API | ✅ | ✅ | ✅ |
+| Fully offline | ✅ | ⚠️⁴ | ✅ |
+| `doctor`, `bench`, `eval`, OpenTelemetry | ✅ | ✅ | ✅ |
+
+¹ Ollama, vLLM, LM Studio, the llama.cpp server or a cloud API, through `base_url`.
+² When the server takes JSON schemas, as Ollama, the llama.cpp server, vLLM,
+LM Studio and OpenAI do. The SDK checks the output either way.
+³ In the server's own way: vLLM batches; the llama.cpp server and Ollama run
+parallel slots.
+⁴ Free chat and speech check in about once a week and work offline in
+between, and speech needs the internet to start. Fully offline needs a paid
+licence.
+
+Up to 4 lanes free; more than 4 needs a paid plan.
+
+## How it fits
+
+```mermaid
+flowchart LR
+    subgraph machine["Your laptop, server or datacenter"]
+        app(["Your app"]) --> sdk["Oragon SDK<br/>Python, open source"]
+        clients(["Any OpenAI client<br/>curl, JavaScript, LangChain"]) -->|"oragon serve"| engine
+        sdk --> engine["Oragon engine<br/>free, closed source"]
+        engine --> models[("Models on your disk<br/>chat, speech, voice")]
+    end
+    sdk -.->|"base_url"| other["Your model server<br/>Ollama, vLLM, LM Studio,<br/>llama.cpp server or<br/>a cloud API"]
+```
+
+The SDK and this repository are Apache 2.0. The engine downloads on first
+use: no compiler, no API key. It is free under the [Oragon licence](LICENSING.md).
 
 ## Many requests at once
 
@@ -128,38 +168,9 @@ oragon serve my-finetune
 
 See [docs/models.md](docs/models.md).
 
-## Speech and voice
-
-```python
-transcript = client.audio.transcribe("meeting.wav")   # WAV, MP3, M4A, FLAC, Ogg or Opus
-print(transcript.text)
-```
-
-![A WAV file becomes text with timed segments](docs/media/transcribe.gif)
-
-Text to speech and voice calls²:
-
-```python
-client.audio.speak("Your order ships on March 3rd.").save("order.wav")
-
-from oragon.voice import LocalAudio   # pip install "oragon[voice]"
-
-with client.voice.open(instructions="You book tables at Mama's Kitchen.") as call:
-    with LocalAudio(call):            # this computer's microphone and speaker
-        for event in call.events():
-            if event.type == "reply_text":
-                print(event.text)
-```
-
-![client.audio.speak turns a sentence into a WAV file](docs/media/speak.gif)
-![A voice call as its event stream: the caller's words, then the spoken reply's text](docs/media/voice-call.gif)
-
-Guides: [speech](docs/speech.md), [voice](docs/voice.md),
-[phone calls](docs/phone-calls.md), [browser calls](docs/browser-calls.md).
-
 ## Already running a model server?
 
-Point Oragon at it². Nothing is downloaded and nothing is sent to Oragon.
+Point Oragon at it. Nothing is downloaded and nothing is sent to Oragon.
 
 ```python
 client = Oragon(base_url="auto")   # finds the server running on this machine
