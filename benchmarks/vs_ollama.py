@@ -12,12 +12,14 @@ results as JSON and draws them as a chart (chart.py). Standard library only.
 
     python benchmarks/vs_ollama.py --chart docs/media/benchmark-vs-ollama.svg
     python benchmarks/vs_ollama.py --gguf ./qwen2.5-0.5b-instruct-q4_k_m.gguf   # the very same file on both
-    python benchmarks/vs_ollama.py --ollama-parallel 8                          # Ollama with more parallel requests
+    python benchmarks/vs_ollama.py --ollama-parallel 8 --oragon-args "--lanes 8"  # both at 8 (a paid plan)
 
-Both servers run with their own defaults unless you say otherwise
-(`--oragon-args`, `--ollama-parallel`); the settings used are recorded in the
-result. Up to 4 lanes are free on Oragon; more than 4 needs a paid plan. Run
-it on a quiet machine: other programs change the numbers.
+Both answer the same number of requests at once: Oragon runs with its
+defaults (4 lanes on the free plan), and Ollama gets OLLAMA_NUM_PARALLEL=4 to
+match, not its own default. Change either with `--oragon-args` and
+`--ollama-parallel`; the settings used are recorded in the result. Up to 4
+lanes are free on Oragon; more than 4 needs a paid plan. Run it on a quiet
+machine: other programs change the numbers.
 """
 
 import argparse
@@ -44,6 +46,9 @@ import vs_llama_cpp  # noqa: E402  (starting and stopping a server)
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_OUT = HERE / "results" / "vs-ollama.local.json"
+# Oragon runs up to 4 lanes free (more than 4 needs a paid plan); Ollama is
+# given the same parallelism unless told otherwise.
+FREE_LANES = 4
 
 
 def stream_one(url: str, model: str, n: int, max_tokens: int, timeout: float) -> dict:
@@ -175,6 +180,19 @@ def ready(url: str, process: subprocess.Popen, wait: float) -> None:
     raise RuntimeError(f"nothing answered at {url} after {wait:.0f} s")
 
 
+def served_name(url: str, model: str) -> str:
+    """The name the server lists the model under: a server given a file path
+    may list it by its own name, and answers 404 to the path."""
+    try:
+        with urllib.request.urlopen(url + "/models", timeout=10) as response:
+            listed = [entry.get("id") for entry in json.load(response).get("data") or []]
+    except (urllib.error.URLError, OSError, ValueError, AttributeError):
+        return model
+    if model in listed or len(listed) != 1 or not isinstance(listed[0], str):
+        return model
+    return listed[0]
+
+
 def in_use(port: int) -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2):
@@ -193,6 +211,7 @@ def measure(name: str, command: list, env: dict, url: str, model: str, args, lev
         ready(url, process, args.startup_timeout)
         if prepare:
             prepare()
+        model = served_name(url, model)
         warm = stream_one(url, model, 0, 8, args.timeout)   # load the model before the clock starts
         if not warm["ok"]:
             raise RuntimeError(f"the first request failed ({warm['status']})")
@@ -247,8 +266,9 @@ def main() -> int:
     parser.add_argument("--oragon", default="oragon", help="the oragon command (default: oragon)")
     parser.add_argument("--ollama", default="ollama", help="the ollama command (default: ollama)")
     parser.add_argument("--oragon-args", default="", help="extra flags for oragon serve")
-    parser.add_argument("--ollama-parallel", type=int,
-                        help="OLLAMA_NUM_PARALLEL for Ollama (default: Ollama's own default)")
+    parser.add_argument("--ollama-parallel", type=int, default=FREE_LANES,
+                        help=f"OLLAMA_NUM_PARALLEL for Ollama (default {FREE_LANES}, the lanes Oragon's "
+                             "free plan runs, so both answer as many requests at once; 0 for Ollama's own default)")
     parser.add_argument("--only", choices=["oragon", "ollama"], help="measure just this one")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help=f"the JSON result (default {DEFAULT_OUT.name})")
     parser.add_argument("--chart", help="where to draw the chart (default: the JSON's name, .svg)")
@@ -287,15 +307,26 @@ def main() -> int:
             with tempfile.TemporaryDirectory() as folder:
                 modelfile = pathlib.Path(folder) / "Modelfile"
                 modelfile.write_text(f"FROM {gguf}\n")
-                subprocess.run([args.ollama, "create", ollama_model, "-f", str(modelfile)], env=env, check=True)
+                subprocess.run([args.ollama, "create", ollama_model, "-f", str(modelfile)], env=env, check=True,
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:
             subprocess.run([args.ollama, "pull", ollama_model], env=env, check=True)
+
+    def oragon_lanes() -> None:
+        """Record how many lanes the Oragon server runs, as it reports them."""
+        try:
+            with urllib.request.urlopen(oragon_url + "/status", timeout=10) as response:
+                total = (json.load(response).get("lanes") or {}).get("total")
+        except (urllib.error.URLError, OSError, ValueError, AttributeError):
+            return
+        if isinstance(total, int):
+            report["lanes"]["oragon"] = total
 
     oragon_url = f"http://127.0.0.1:{args.oragon_port}/v1"
     ollama_url = f"http://127.0.0.1:{args.ollama_port}/v1"
     servers = {
         "oragon": ([args.oragon, "serve", oragon_model, "--host", "127.0.0.1", "--port", str(args.oragon_port),
-                    *shlex.split(args.oragon_args)], None, oragon_url, oragon_model, None),
+                    *shlex.split(args.oragon_args)], None, oragon_url, oragon_model, oragon_lanes),
         "ollama": ([args.ollama, "serve"], ollama_env, ollama_url, ollama_model, ollama_model_ready),
     }
 
@@ -311,6 +342,9 @@ def main() -> int:
         "settings": {"oragon": args.oragon_args or "defaults",
                      "ollama": f"OLLAMA_NUM_PARALLEL={args.ollama_parallel}" if args.ollama_parallel
                      else "defaults"},
+        # Requests each answers at once: Oragon's lanes as its server reports
+        # them, Ollama's OLLAMA_NUM_PARALLEL (None: Ollama's own default).
+        "lanes": {"oragon": None, "ollama": args.ollama_parallel or None},
         "runs": [],
     }
     for name in names:

@@ -12,7 +12,7 @@ leaves the machine.
 pip install oragon
 ```
 
-<!-- GIF slot: chat with streaming. File: docs/media/chat.gif, recorded by docs/media/tapes/record.sh. -->
+![A Python script streams a chat answer word by word from a local model](docs/media/chat.gif)
 
 ## How it fits
 
@@ -83,9 +83,9 @@ Up to 4 lanes free; more than 4 needs a paid plan.
 | `response_format={"type": "choice", ...}` | Exactly one of your labels, or `matched=False` |
 | `DocumentQA(...).ask()` | A cited answer, or `refused=True` |
 
-<!-- GIF slot: structured output. File: docs/media/structured.gif -->
-<!-- GIF slot: a label decision. File: docs/media/decide.gif -->
-<!-- GIF slot: document answers with citations. File: docs/media/documents.gif -->
+![An invoice sentence comes back as JSON that matches the schema](docs/media/structured.gif)
+![Four support messages each get one team label, and an off-topic one goes to a person](docs/media/decide.gif)
+![A handbook question gets a cited answer, and a question it does not cover is refused](docs/media/documents.gif)
 
 Guides: [structured output](docs/structured-output.md),
 [documents](docs/documents.md).
@@ -102,9 +102,12 @@ flowchart LR
 Nothing is lost or left hanging. Up to 4 lanes free; more than 4 needs a paid
 plan. See [docs/many-requests.md](docs/many-requests.md).
 
-<!-- Benchmark chart slot: Oragon and Ollama, same model, same machine. File: docs/media/benchmark-vs-ollama.svg, made by:
-     python benchmarks/vs_ollama.py --chart docs/media/benchmark-vs-ollama.svg -->
-<!-- GIF slot: python -m oragon bench. File: docs/media/bench.gif -->
+![Oragon with 4 lanes and Ollama with 4 parallel on an Apple M4, same model file: tokens per second, time to first token and peak memory at 1, 2, 4 and 8 requests at once](docs/media/benchmark-vs-ollama.svg)
+
+Same model file, both answering 4 requests at once. Numbers and settings in
+[benchmarks/](benchmarks/README.md#results-we-have-published).
+
+![python -m oragon bench measures a running server at 1, 2, 4 and 8 requests at once](docs/media/bench.gif)
 
 Every number we publish comes from a script in [benchmarks/](benchmarks/),
 with the machine it ran on. Run them on yours.
@@ -131,7 +134,7 @@ transcript = client.audio.transcribe("meeting.wav")   # WAV, MP3, M4A, FLAC, Ogg
 print(transcript.text)
 ```
 
-<!-- GIF slot: speech to text of a WAV. File: docs/media/transcribe.gif -->
+![A WAV file becomes text with timed segments](docs/media/transcribe.gif)
 
 Text to speech and voice calls²:
 
@@ -147,8 +150,8 @@ with client.voice.open(instructions="You book tables at Mama's Kitchen.") as cal
                 print(event.text)
 ```
 
-<!-- GIF slot: client.audio.speak. File: docs/media/speak.gif -->
-<!-- GIF slot: a voice call as its event stream. File: docs/media/voice-call.gif -->
+![client.audio.speak turns a sentence into a WAV file](docs/media/speak.gif)
+![A voice call as its event stream: the caller's words, then the spoken reply's text](docs/media/voice-call.gif)
 
 Guides: [speech](docs/speech.md), [voice](docs/voice.md),
 [phone calls](docs/phone-calls.md), [browser calls](docs/browser-calls.md).

@@ -3,7 +3,9 @@ import json
 from oragon import Oragon, user
 
 INVOICE = {"type": "object", "required": ["seller", "total", "due"],
-           "properties": {"seller": {"type": "string"}, "total": {"type": "number"}, "due": {"type": "string"}}}
+           "properties": {"seller": {"type": "string"},
+                          "total": {"type": "number"},
+                          "due": {"type": "string"}}}
 
 with Oragon(model="qwen2.5-0.5b") as client:
     data = client.chat.generate(

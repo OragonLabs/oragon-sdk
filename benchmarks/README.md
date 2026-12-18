@@ -35,16 +35,20 @@ one at a time, each on its own port, sends both the same streamed requests at
 first token and the peak memory of each server's processes. It writes the
 results as JSON and draws them with [chart.py](chart.py).
 
+Both answer the same number of requests at once: Oragon runs with its
+defaults (4 lanes on the free plan), and Ollama gets `OLLAMA_NUM_PARALLEL=4`
+to match, not its own default.
+
 ```sh
 pip install oragon                   # and install Ollama
 python benchmarks/vs_ollama.py       # qwen2.5-0.5b on both
-python benchmarks/vs_ollama.py --chart docs/media/benchmark-vs-ollama.svg   # the README's chart
+python benchmarks/vs_ollama.py --gguf ./qwen2.5-0.5b-instruct-q4_k_m.gguf --chart docs/media/benchmark-vs-ollama.svg   # the README's chart
 ```
 
 | Option | What it does |
 |---|---|
 | `--gguf FILE` | The very same model file on both, instead of each one's own download |
-| `--ollama-parallel N` | Sets `OLLAMA_NUM_PARALLEL`; without it, Ollama runs with its default |
+| `--ollama-parallel N` | Sets `OLLAMA_NUM_PARALLEL` (default 4, matching Oragon's free lanes; 0 for Ollama's own default) |
 | `--oragon-args "..."` | Extra flags for `oragon serve`; without them, its defaults |
 | `--concurrency 1,2,4,8` | The levels to measure; each sends 3 waves of requests (`--waves`) |
 | `--out FILE` | The JSON result (default `results/vs-ollama.local.json`) |
@@ -75,10 +79,10 @@ a result.
 ## Rules we follow when quoting numbers
 
 - **Same model file, same machine, one runtime loaded at a time.**
-- **Say the settings.** Ollama answers one request at a time by default
-  (`OLLAMA_NUM_PARALLEL` raises it). We report both its default and a raised
-  setting, and say which is which.
-- **Show where we lose.** For a single request on a Mac GPU, Ollama is faster
+- **Match the parallelism, and say it.** Oragon answers 4 requests at once on
+  the free plan, so Ollama gets `OLLAMA_NUM_PARALLEL=4`. Every result names
+  the settings of both.
+- **Show where Ollama is ahead.** For a single request on a Mac GPU, it is faster
   today, and our tables say so.
 - **Say "requests at once", not "users".** A request is not a person.
 - **Keep speed and quality apart.** Accuracy comes from the model, not the
@@ -86,22 +90,39 @@ a result.
 
 ## Results we have published
 
-Same model file, same Apple M4 MacBook, one runtime at a time, Ollama 0.40.19,
-December 2026.
+Apple M4 MacBook, 16 GB, December 2026. Oragon 0.1.10 with its defaults (4
+lanes, the free plan) and Ollama 0.40.19 with `OLLAMA_NUM_PARALLEL=4`, the
+same qwen2.5-0.5b Q4_K_M file on both, one runtime loaded at a time, 128
+tokens per answer, 3 waves of requests per level
+([result](results/m4-macbook-16gb-vs-ollama.json)).
+
+| At once | Oragon, 4 lanes | Ollama, 4 parallel | First token, Oragon (median / p95) | First token, Ollama (median / p95) |
+|---|---|---|---|---|
+| 1 | 169 tok/s | 168 tok/s | 16 / 17 ms | 18 / 24 ms |
+| 2 | 284 tok/s | 273 tok/s | 17 / 38 ms | 29 / 32 ms |
+| 4 | 483 tok/s | 462 tok/s | 17 / 69 ms | 51 / 72 ms |
+| 8 | 496 tok/s | 471 tok/s | 1,040 / 1,135 ms | 1,131 / 1,141 ms |
+
+Peak memory, the server and its child processes: Oragon 1,345 MB, Ollama
+952 MB. With 8 at once, both run 4 and queue the rest, so the first token
+waits for a free lane on both. Every request was answered on both.
+
+Earlier measurements on the same machine, Ollama 0.40.19, the same
+qwen2.5-1.5b Q4_K_M file on both:
 
 | Test | Oragon | Ollama |
 |---|---|---|
-| 16 requests at once, Apple M4 GPU, default settings | **6 s** | 14 s |
-| 32 requests at once, Apple M4 GPU, default settings | **11 s** | 29 s |
-| 16 requests at once, CPU, default settings | **13 to 16 s** | 26 s |
-| 1,000 different requests, CPU, both at 16 parallel | **859 s** | 1,280 s |
-| 32 requests at once, Apple M4 GPU, both at 16 parallel | **6.5 s** | 8.2 s |
-| 8 requests at once, Apple M4 GPU, both at 16 parallel | 2.8 s | **2.2 s** |
-| One request, generation speed, Apple M4 GPU | 83 tokens/s | **101 tokens/s** |
+| 1,000 different requests, CPU, both at 16 parallel | 859 s | 1,280 s |
+| 32 requests at once, Apple M4 GPU, both at 16 parallel | 6.5 s | 8.2 s |
+| 8 requests at once, Apple M4 GPU, both at 16 parallel | 2.8 s | 2.2 s |
+| One request, generation speed, Apple M4 GPU | 83 tokens/s | 101 tokens/s |
+| One request, time to first token, Apple M4 GPU | 289 to 312 ms | 278 to 280 ms |
 
-Ollama answers one request at a time by default; tuned to 16 parallel it is
-ahead of us at 8 requests and behind from 16 up. For a single request on a
-Mac GPU it is faster today.
+More than 4 lanes needs a paid plan. For a single request on a Mac GPU,
+Ollama is faster today. Accuracy is the model's, not the runtime's: the same
+file answers equally well on both. What Oragon adds is around the model: many
+requests at once with a bounded queue so nothing hangs, checked JSON, cited
+answers and refusals.
 
 ## Share your results
 
