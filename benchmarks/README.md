@@ -78,7 +78,7 @@ python benchmarks/chart.py benchmarks/results/scenarios.local.json -o scenarios.
 Oragon is driven through its Python SDK, where all of its options are, and
 Ollama through its own HTTP API. Up to 4 lanes free; more than 4 needs a paid
 plan. These runs use 4. A full run with `--tune` takes about an hour and a
-half; `--rounds 1` and `--part overload` shorten it.
+half; `--rounds 1`, `--part overload` and `--part startup` shorten it.
 
 ### Settings each runtime used
 
@@ -184,12 +184,20 @@ mean of 10-second buckets; the result file has the whole series.
 
 | | Oragon | Ollama |
 |---|---|---|
-| Process start to the first token of a short answer | 2.5 s (2.4 to 2.5) | 0.96 s |
+| Process start to the first token of a short answer, median of 5 starts (see below) | 0.28 s (0.26 to 0.29) | 0.69 s at its best setting (0.69 to 0.69); 0.68 s at 4 parallel (0.67 to 0.69) |
 | First request carrying the 1,577-token prompt, model loaded | 474 ms (462 to 487) | 474 ms (474 to 475) |
 | The same, Oragon with `warm_prompt=` | 41 ms | |
 | Second request carrying that prompt | 22 ms | 24 ms |
 | The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.3 ms in one round (9 of 10 from the cache), 96 ms in the other (none from the cache); 94 ms without | 96 ms |
 | A different 3,000-token document each time, first token | 1,439 ms (1,387 to 1,490) | 1,153 ms (1,152 to 1,153) |
+
+Start-up is timed on its own, with `--part startup`: each runtime is started,
+asked for a short answer and stopped five times in a row, the other one never
+running, and the median is the figure
+([result](results/m4-macbook-16gb-startup.json), every start kept; tuned
+again, which chose `OLLAMA_NUM_PARALLEL=8` that time). The full run above
+timed one start per round, and measured 2.5 s for Oragon and 0.96 s for
+Ollama; the 10 Oragon starts in this result took 0.26 to 0.47 s.
 
 **JSON that must match a schema**, 16 order extractions:
 
@@ -232,6 +240,7 @@ What Oragon adds, as measured here:
   memory stayed at 1.3 to 1.5 GB in every test with the 0.5B model, overload
   included.
 - JSON with a schema: 4.6 answers a second at 8 at once.
+- A start in 0.28 s to the first token, against 0.69 s.
 - With a shared system prompt, more tokens per second than Ollama at 1 to 8
   at once, and lower median first-token times up to 4 at once.
 
@@ -241,9 +250,8 @@ What Ollama adds, as measured here:
   tokens per second from 16 at once, on mixed traffic at 32 at once (344
   against 224) and finished every overload test sooner.
 - It held 2,000 requests in its own queue without declining any.
-- A faster start (0.96 s to the first token against 2.5 s), a faster first
-  token on a new long document and on mixed traffic, and slightly faster
-  generation for one request alone.
+- A faster first token on a new long document and on mixed traffic, and
+  slightly faster generation for one request alone.
 
 ## Against llama.cpp's own server
 
