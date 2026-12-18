@@ -1,7 +1,7 @@
 # Document answers with citations, and a refusal when the documents do not say.
 
 Output ../documents.gif
-Set Height 640
+Set Height 540
 Source common.tape
 
 Type "cat documents.py"
