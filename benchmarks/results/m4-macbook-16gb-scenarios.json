@@ -4,7 +4,7 @@
   "processor": "arm",
   "cpu_count": 10,
   "python": "3.12.0",
-  "measured_at": "2026-12-18T07:22:42+00:00",
+  "measured_at": "2026-12-18T13:41:27+00:00",
   "memory_gb": 16.0,
   "chip": "Apple M4"
  },
@@ -45,38 +45,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 1.28,
-     "total_tokens_per_second": 439.0,
+     "wall_seconds": 1.32,
+     "total_tokens_per_second": 428.0,
      "ttft_ms": {
-      "p50": 472,
-      "p95": 570,
-      "p99": 603
+      "p50": 476,
+      "p95": 581,
+      "p99": 599
      },
      "latency_s": {
-      "p50": 0.56,
-      "p95": 0.73,
-      "p99": 0.88
+      "p50": 0.58,
+      "p95": 0.84,
+      "p99": 0.89
      },
-     "peak_memory_mb": 1436
+     "peak_memory_mb": 1071
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 3.09,
-     "total_tokens_per_second": 394.7,
+     "wall_seconds": 3.22,
+     "total_tokens_per_second": 378.3,
      "ttft_ms": {
-      "p50": 1036,
-      "p95": 1103,
-      "p99": 1171
+      "p50": 1080,
+      "p95": 1164,
+      "p99": 1191
      },
      "latency_s": {
-      "p50": 1.13,
-      "p95": 1.26,
-      "p99": 1.95
+      "p50": 1.18,
+      "p95": 1.32,
+      "p99": 2.01
      },
-     "peak_memory_mb": 1436
+     "peak_memory_mb": 1071
     }
    ],
    "lanes_or_parallel": 4,
@@ -103,38 +103,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 1.79,
-     "total_tokens_per_second": 467.2,
+     "wall_seconds": 1.89,
+     "total_tokens_per_second": 442.1,
      "ttft_ms": {
-      "p50": 604,
-      "p95": 697,
-      "p99": 742
+      "p50": 601,
+      "p95": 732,
+      "p99": 737
      },
      "latency_s": {
-      "p50": 0.69,
-      "p95": 1.21,
-      "p99": 1.79
+      "p50": 0.73,
+      "p95": 1.0,
+      "p99": 1.89
      },
-     "peak_memory_mb": 1470
+     "peak_memory_mb": 1106
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 4.89,
-     "total_tokens_per_second": 481.1,
+     "wall_seconds": 5.01,
+     "total_tokens_per_second": 469.5,
      "ttft_ms": {
-      "p50": 1667,
-      "p95": 1979,
-      "p99": 2106
+      "p50": 1488,
+      "p95": 2546,
+      "p99": 2627
      },
      "latency_s": {
-      "p50": 1.81,
-      "p95": 2.9,
-      "p99": 3.02
+      "p50": 1.73,
+      "p95": 3.17,
+      "p99": 3.65
      },
-     "peak_memory_mb": 1471
+     "peak_memory_mb": 1106
     }
    ],
    "lanes_or_parallel": 4,
@@ -160,38 +160,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 1.79,
-     "total_tokens_per_second": 432.3,
+     "wall_seconds": 1.76,
+     "total_tokens_per_second": 431.4,
      "ttft_ms": {
-      "p50": 621,
+      "p50": 643,
       "p95": 732,
-      "p99": 734
+      "p99": 779
      },
      "latency_s": {
-      "p50": 0.75,
-      "p95": 1.02,
-      "p99": 1.64
+      "p50": 0.74,
+      "p95": 1.04,
+      "p99": 1.72
      },
-     "peak_memory_mb": 1298
+     "peak_memory_mb": 930
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 3.31,
-     "total_tokens_per_second": 437.9,
+     "wall_seconds": 3.29,
+     "total_tokens_per_second": 443.2,
      "ttft_ms": {
-      "p50": 1376,
-      "p95": 1519,
-      "p99": 1569
+      "p50": 1413,
+      "p95": 1533,
+      "p99": 1572
      },
      "latency_s": {
-      "p50": 1.49,
-      "p95": 1.77,
-      "p99": 3.2
+      "p50": 1.5,
+      "p95": 1.71,
+      "p99": 3.29
      },
-     "peak_memory_mb": 1298
+     "peak_memory_mb": 930
     }
    ],
    "lanes_or_parallel": 4,
@@ -218,38 +218,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 1.87,
-     "total_tokens_per_second": 427.9,
+     "wall_seconds": 1.91,
+     "total_tokens_per_second": 417.0,
      "ttft_ms": {
-      "p50": 622,
-      "p95": 770,
-      "p99": 799
+      "p50": 645,
+      "p95": 714,
+      "p99": 742
      },
      "latency_s": {
-      "p50": 0.76,
-      "p95": 1.1,
-      "p99": 1.18
+      "p50": 0.75,
+      "p95": 1.06,
+      "p99": 1.31
      },
-     "peak_memory_mb": 1303
+     "peak_memory_mb": 929
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 6.87,
-     "total_tokens_per_second": 435.1,
+     "wall_seconds": 7.25,
+     "total_tokens_per_second": 418.4,
      "ttft_ms": {
-      "p50": 2234,
-      "p95": 2974,
-      "p99": 3667
+      "p50": 2416,
+      "p95": 3499,
+      "p99": 3713
      },
      "latency_s": {
-      "p50": 2.37,
-      "p95": 4.03,
-      "p99": 4.35
+      "p50": 2.57,
+      "p95": 4.26,
+      "p99": 4.91
      },
-     "peak_memory_mb": 1306
+     "peak_memory_mb": 933
     }
    ],
    "lanes_or_parallel": 4,
@@ -284,38 +284,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 3.6,
-     "total_tokens_per_second": 165.8,
+     "wall_seconds": 3.61,
+     "total_tokens_per_second": 165.0,
      "ttft_ms": {
-      "p50": 894,
-      "p95": 2247,
-      "p99": 2373
+      "p50": 905,
+      "p95": 2265,
+      "p99": 2322
      },
      "latency_s": {
-      "p50": 1.16,
-      "p95": 2.5,
-      "p99": 2.58
+      "p50": 1.14,
+      "p95": 2.49,
+      "p99": 2.57
      },
-     "peak_memory_mb": 1202
+     "peak_memory_mb": 1127
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 4.33,
-     "total_tokens_per_second": 270.4,
+     "wall_seconds": 4.86,
+     "total_tokens_per_second": 264.0,
      "ttft_ms": {
-      "p50": 1862,
-      "p95": 1980,
-      "p99": 2016
+      "p50": 1807,
+      "p95": 1978,
+      "p99": 2031
      },
      "latency_s": {
-      "p50": 2.08,
-      "p95": 2.21,
-      "p99": 2.25
+      "p50": 2.02,
+      "p95": 2.18,
+      "p99": 2.9
      },
-     "peak_memory_mb": 1469
+     "peak_memory_mb": 1412
     }
    ],
    "lanes_or_parallel": 4,
@@ -350,38 +350,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 4.03,
-     "total_tokens_per_second": 175.4,
+     "wall_seconds": 4.43,
+     "total_tokens_per_second": 183.2,
      "ttft_ms": {
-      "p50": 1045,
-      "p95": 2451,
-      "p99": 2551
+      "p50": 1265,
+      "p95": 2671,
+      "p99": 2726
      },
      "latency_s": {
-      "p50": 1.36,
-      "p95": 2.69,
-      "p99": 2.79
+      "p50": 1.66,
+      "p95": 2.98,
+      "p99": 3.14
      },
-     "peak_memory_mb": 932
+     "peak_memory_mb": 941
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 7.04,
-     "total_tokens_per_second": 308.4,
+     "wall_seconds": 7.45,
+     "total_tokens_per_second": 297.2,
      "ttft_ms": {
-      "p50": 2407,
-      "p95": 3607,
-      "p99": 3679
+      "p50": 2618,
+      "p95": 3422,
+      "p99": 3456
      },
      "latency_s": {
-      "p50": 2.65,
-      "p95": 4.0,
-      "p99": 4.58
+      "p50": 2.96,
+      "p95": 4.13,
+      "p99": 4.62
      },
-     "peak_memory_mb": 1067
+     "peak_memory_mb": 1049
     }
    ],
    "lanes_or_parallel": 4,
@@ -416,19 +416,19 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 4.93,
-     "total_tokens_per_second": 142.1,
+     "wall_seconds": 5.3,
+     "total_tokens_per_second": 132.0,
      "ttft_ms": {
-      "p50": 556,
-      "p95": 3640,
-      "p99": 3643
+      "p50": 574,
+      "p95": 3940,
+      "p99": 3991
      },
      "latency_s": {
-      "p50": 1.03,
-      "p95": 3.98,
-      "p99": 4.05
+      "p50": 1.08,
+      "p95": 4.33,
+      "p99": 4.42
      },
-     "peak_memory_mb": 1686
+     "peak_memory_mb": 1633
     },
     {
      "at_once": 32,
@@ -438,16 +438,16 @@
      "wall_seconds": 3.95,
      "total_tokens_per_second": 383.3,
      "ttft_ms": {
-      "p50": 1431,
-      "p95": 1700,
-      "p99": 1715
+      "p50": 1435,
+      "p95": 1663,
+      "p99": 1749
      },
      "latency_s": {
-      "p50": 1.79,
-      "p95": 2.1,
-      "p99": 3.75
+      "p50": 1.82,
+      "p95": 2.06,
+      "p99": 3.31
      },
-     "peak_memory_mb": 2139
+     "peak_memory_mb": 2054
     }
    ],
    "lanes_or_parallel": 8,
@@ -482,38 +482,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 6.0,
-     "total_tokens_per_second": 152.4,
+     "wall_seconds": 6.33,
+     "total_tokens_per_second": 144.2,
      "ttft_ms": {
-      "p50": 775,
-      "p95": 3738,
-      "p99": 3809
+      "p50": 779,
+      "p95": 3994,
+      "p99": 4071
      },
      "latency_s": {
-      "p50": 1.63,
-      "p95": 4.93,
-      "p99": 5.99
+      "p50": 1.68,
+      "p95": 5.17,
+      "p99": 6.32
      },
-     "peak_memory_mb": 1239
+     "peak_memory_mb": 1200
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 8.18,
-     "total_tokens_per_second": 389.0,
+     "wall_seconds": 7.98,
+     "total_tokens_per_second": 387.8,
      "ttft_ms": {
-      "p50": 2172,
-      "p95": 2699,
-      "p99": 2807
+      "p50": 2122,
+      "p95": 2810,
+      "p99": 3037
      },
      "latency_s": {
-      "p50": 2.61,
-      "p95": 4.78,
-      "p99": 5.17
+      "p50": 2.51,
+      "p95": 4.89,
+      "p99": 5.21
      },
-     "peak_memory_mb": 1418
+     "peak_memory_mb": 1451
     }
    ],
    "lanes_or_parallel": 8,
@@ -548,38 +548,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 9.97,
-     "total_tokens_per_second": 94.2,
+     "wall_seconds": 10.41,
+     "total_tokens_per_second": 90.2,
      "ttft_ms": {
-      "p50": 303,
-      "p95": 7013,
-      "p99": 7486
+      "p50": 392,
+      "p95": 7772,
+      "p99": 8419
      },
      "latency_s": {
-      "p50": 1.88,
-      "p95": 8.29,
-      "p99": 9.82
+      "p50": 3.83,
+      "p95": 9.03,
+      "p99": 10.1
      },
-     "peak_memory_mb": 2432
+     "peak_memory_mb": 2325
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 5.78,
-     "total_tokens_per_second": 389.5,
+     "wall_seconds": 5.61,
+     "total_tokens_per_second": 401.6,
      "ttft_ms": {
-      "p50": 878,
-      "p95": 1310,
-      "p99": 1460
+      "p50": 965,
+      "p95": 1427,
+      "p99": 1482
      },
      "latency_s": {
-      "p50": 1.55,
-      "p95": 3.96,
-      "p99": 4.91
+      "p50": 1.63,
+      "p95": 3.87,
+      "p99": 4.85
      },
-     "peak_memory_mb": 3005
+     "peak_memory_mb": 2753
     }
    ],
    "lanes_or_parallel": 16,
@@ -614,38 +614,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 9.21,
-     "total_tokens_per_second": 86.9,
+     "wall_seconds": 9.16,
+     "total_tokens_per_second": 78.0,
      "ttft_ms": {
-      "p50": 207,
-      "p95": 7039,
-      "p99": 7435
+      "p50": 332,
+      "p95": 7368,
+      "p99": 7845
      },
      "latency_s": {
-      "p50": 1.09,
-      "p95": 8.29,
-      "p99": 9.21
+      "p50": 1.49,
+      "p95": 8.51,
+      "p99": 8.64
      },
-     "peak_memory_mb": 1637
+     "peak_memory_mb": 1633
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 5.57,
-     "total_tokens_per_second": 367.9,
+     "wall_seconds": 5.1,
+     "total_tokens_per_second": 373.7,
      "ttft_ms": {
-      "p50": 970,
-      "p95": 1294,
-      "p99": 1654
+      "p50": 905,
+      "p95": 1312,
+      "p99": 1489
      },
      "latency_s": {
-      "p50": 1.65,
-      "p95": 4.35,
-      "p99": 4.85
+      "p50": 1.58,
+      "p95": 3.54,
+      "p99": 4.49
      },
-     "peak_memory_mb": 2031
+     "peak_memory_mb": 1969
     }
    ],
    "lanes_or_parallel": 16,
@@ -680,38 +680,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 9.73,
-     "total_tokens_per_second": 89.6,
+     "wall_seconds": 10.08,
+     "total_tokens_per_second": 86.5,
      "ttft_ms": {
-      "p50": 385,
-      "p95": 7880,
-      "p99": 8327
+      "p50": 393,
+      "p95": 8072,
+      "p99": 8546
      },
      "latency_s": {
-      "p50": 3.87,
-      "p95": 9.32,
-      "p99": 9.72
+      "p50": 4.1,
+      "p95": 9.44,
+      "p99": 10.08
      },
-     "peak_memory_mb": 3758
+     "peak_memory_mb": 3667
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 5.31,
-     "total_tokens_per_second": 332.5,
+     "wall_seconds": 5.3,
+     "total_tokens_per_second": 333.3,
      "ttft_ms": {
-      "p50": 308,
-      "p95": 614,
-      "p99": 615
+      "p50": 303,
+      "p95": 637,
+      "p99": 639
      },
      "latency_s": {
-      "p50": 1.41,
-      "p95": 2.96,
-      "p99": 3.88
+      "p50": 1.52,
+      "p95": 2.79,
+      "p99": 3.77
      },
-     "peak_memory_mb": 4245
+     "peak_memory_mb": 4119
     }
    ],
    "lanes_or_parallel": 32,
@@ -746,38 +746,38 @@
      "requests": 32,
      "answered": 32,
      "not_answered": {},
-     "wall_seconds": 10.07,
-     "total_tokens_per_second": 86.2,
+     "wall_seconds": 9.92,
+     "total_tokens_per_second": 88.6,
      "ttft_ms": {
-      "p50": 394,
-      "p95": 8012,
-      "p99": 8437
+      "p50": 484,
+      "p95": 7423,
+      "p99": 7907
      },
      "latency_s": {
-      "p50": 3.82,
-      "p95": 9.29,
-      "p99": 10.06
+      "p50": 1.55,
+      "p95": 9.28,
+      "p99": 9.92
      },
-     "peak_memory_mb": 2447
+     "peak_memory_mb": 2436
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 8.34,
-     "total_tokens_per_second": 285.8,
+     "wall_seconds": 9.1,
+     "total_tokens_per_second": 269.3,
      "ttft_ms": {
-      "p50": 266,
-      "p95": 647,
-      "p99": 648
+      "p50": 469,
+      "p95": 539,
+      "p99": 540
      },
      "latency_s": {
-      "p50": 1.75,
-      "p95": 6.64,
-      "p99": 7.31
+      "p50": 1.66,
+      "p95": 7.22,
+      "p99": 7.98
      },
-     "peak_memory_mb": 2703
+     "peak_memory_mb": 2727
     }
    ],
    "lanes_or_parallel": 32,
@@ -809,8 +809,8 @@
    },
    "long_document": {
     "documents": 3,
-    "ttft_ms_p50": 995,
-    "ttft_ms_max": 1548
+    "ttft_ms_p50": 1005,
+    "ttft_ms_max": 1527
    },
    "lanes_or_parallel": 16,
    "stopped": {
@@ -841,8 +841,8 @@
    },
    "long_document": {
     "documents": 3,
-    "ttft_ms_p50": 1133,
-    "ttft_ms_max": 1689
+    "ttft_ms_p50": 1172,
+    "ttft_ms_max": 1698
    },
    "lanes_or_parallel": 16,
    "stopped": {
@@ -865,10 +865,17 @@
     "shared_cache": "auto"
    },
    "first_request": {
-    "start_to_first_token_ms": 2372,
+    "start_to_first_token_ms": 292,
+    "start_to_first_token_ms_each": [
+     2434,
+     298,
+     292,
+     286,
+     280
+    ],
     "status": "ok",
-    "first_with_system_prompt_ttft_ms": 487,
-    "second_with_system_prompt_ttft_ms": 23
+    "first_with_system_prompt_ttft_ms": 489,
+    "second_with_system_prompt_ttft_ms": 21
    },
    "shared_prompt": [
     {
@@ -876,114 +883,114 @@
      "requests": 3,
      "answered": 3,
      "not_answered": {},
-     "wall_seconds": 0.24,
-     "total_tokens_per_second": 308.0,
+     "wall_seconds": 0.37,
+     "total_tokens_per_second": 274.6,
      "ttft_ms": {
       "p50": 21,
       "p95": 22,
       "p99": 22
      },
      "latency_s": {
-      "p50": 0.07,
-      "p95": 0.09,
-      "p99": 0.09
+      "p50": 0.09,
+      "p95": 0.22,
+      "p99": 0.22
      },
-     "peak_memory_mb": 1459
+     "peak_memory_mb": 1086
     },
     {
      "at_once": 2,
      "requests": 6,
      "answered": 6,
      "not_answered": {},
-     "wall_seconds": 1.05,
-     "total_tokens_per_second": 259.0,
+     "wall_seconds": 1.19,
+     "total_tokens_per_second": 303.7,
      "ttft_ms": {
-      "p50": 26,
+      "p50": 27,
       "p95": 50,
       "p99": 50
      },
      "latency_s": {
-      "p50": 0.12,
-      "p95": 0.74,
-      "p99": 0.74
+      "p50": 0.11,
+      "p95": 0.94,
+      "p99": 0.94
      },
-     "peak_memory_mb": 1467
+     "peak_memory_mb": 1093
     },
     {
      "at_once": 4,
      "requests": 12,
      "answered": 12,
      "not_answered": {},
-     "wall_seconds": 1.37,
-     "total_tokens_per_second": 399.3,
+     "wall_seconds": 1.61,
+     "total_tokens_per_second": 403.3,
      "ttft_ms": {
-      "p50": 29,
-      "p95": 90,
-      "p99": 90
+      "p50": 21,
+      "p95": 91,
+      "p99": 91
      },
      "latency_s": {
-      "p50": 0.14,
-      "p95": 1.25,
-      "p99": 1.25
+      "p50": 0.19,
+      "p95": 1.39,
+      "p99": 1.39
      },
-     "peak_memory_mb": 1480
+     "peak_memory_mb": 1097
     },
     {
      "at_once": 8,
      "requests": 24,
      "answered": 24,
      "not_answered": {},
-     "wall_seconds": 3.51,
-     "total_tokens_per_second": 456.5,
+     "wall_seconds": 3.63,
+     "total_tokens_per_second": 450.8,
      "ttft_ms": {
-      "p50": 379,
-      "p95": 925,
-      "p99": 932
+      "p50": 402,
+      "p95": 811,
+      "p99": 835
      },
      "latency_s": {
-      "p50": 0.88,
-      "p95": 1.83,
-      "p99": 2.25
+      "p50": 0.79,
+      "p95": 1.84,
+      "p99": 2.1
      },
-     "peak_memory_mb": 1480
+     "peak_memory_mb": 1097
     },
     {
      "at_once": 16,
      "requests": 48,
      "answered": 48,
      "not_answered": {},
-     "wall_seconds": 6.84,
-     "total_tokens_per_second": 478.3,
+     "wall_seconds": 7.01,
+     "total_tokens_per_second": 466.7,
      "ttft_ms": {
-      "p50": 1615,
-      "p95": 2270,
-      "p99": 2424
+      "p50": 1488,
+      "p95": 1900,
+      "p99": 1951
      },
      "latency_s": {
-      "p50": 1.86,
-      "p95": 3.24,
-      "p99": 3.47
+      "p50": 1.8,
+      "p95": 2.89,
+      "p99": 3.31
      },
-     "peak_memory_mb": 1485
+     "peak_memory_mb": 1113
     },
     {
      "at_once": 32,
      "requests": 96,
      "answered": 96,
      "not_answered": {},
-     "wall_seconds": 11.29,
-     "total_tokens_per_second": 486.8,
+     "wall_seconds": 11.58,
+     "total_tokens_per_second": 474.4,
      "ttft_ms": {
-      "p50": 3069,
-      "p95": 3717,
-      "p99": 3750
+      "p50": 3097,
+      "p95": 3844,
+      "p99": 3898
      },
      "latency_s": {
-      "p50": 3.29,
-      "p95": 4.61,
-      "p99": 4.95
+      "p50": 3.25,
+      "p95": 4.58,
+      "p99": 5.0
      },
-     "peak_memory_mb": 1485
+     "peak_memory_mb": 1113
     }
    ],
    "mixed": [
@@ -992,44 +999,44 @@
      "requests": 16,
      "answered": 16,
      "not_answered": {},
-     "wall_seconds": 4.65,
-     "total_tokens_per_second": 254.3,
+     "wall_seconds": 5.6,
+     "total_tokens_per_second": 205.0,
      "ttft_ms": {
-      "p50": 611,
-      "p95": 2731,
-      "p99": 2731
+      "p50": 1473,
+      "p95": 2668,
+      "p99": 2668
      },
      "latency_s": {
-      "p50": 1.86,
-      "p95": 3.7,
-      "p99": 3.7
+      "p50": 2.63,
+      "p95": 4.14,
+      "p99": 4.14
      },
-     "peak_memory_mb": 1485
+     "peak_memory_mb": 1114
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 20.21,
-     "total_tokens_per_second": 219.4,
+     "wall_seconds": 20.4,
+     "total_tokens_per_second": 219.8,
      "ttft_ms": {
-      "p50": 7175,
-      "p95": 10833,
-      "p99": 11747
+      "p50": 8598,
+      "p95": 10879,
+      "p99": 11145
      },
      "latency_s": {
-      "p50": 7.8,
-      "p95": 12.05,
-      "p99": 12.76
+      "p50": 9.68,
+      "p95": 11.89,
+      "p99": 13.75
      },
-     "peak_memory_mb": 1327
+     "peak_memory_mb": 1114
     }
    ],
    "long_document": {
     "documents": 3,
-    "ttft_ms_p50": 1490,
-    "ttft_ms_max": 1496
+    "ttft_ms_p50": 1466,
+    "ttft_ms_max": 1473
    },
    "json_schema": [
     {
@@ -1037,36 +1044,36 @@
      "requests": 16,
      "valid": 16,
      "answers_per_second": 1.76,
-     "seconds_per_answer_p50": 0.56
+     "seconds_per_answer_p50": 0.57
     },
     {
      "at_once": 8,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 4.72,
-     "seconds_per_answer_p50": 1.6
+     "answers_per_second": 4.32,
+     "seconds_per_answer_p50": 1.76
     }
    ],
    "conversations": {
     "users": 4,
     "turns": 5,
-    "first_turn_ttft_ms_p50": 1565,
+    "first_turn_ttft_ms_p50": 1568,
     "later_turns_ttft_ms_p50": 33,
-    "later_turns_ttft_ms_p95": 58,
-    "wall_seconds": 2.98
+    "later_turns_ttft_ms_p95": 53,
+    "wall_seconds": 2.86
    },
    "conversations_with_session": {
     "users": 4,
     "turns": 5,
-    "first_turn_ttft_ms_p50": 56,
-    "later_turns_ttft_ms_p50": 34,
-    "later_turns_ttft_ms_p95": 73,
-    "wall_seconds": 1.47
+    "first_turn_ttft_ms_p50": 58,
+    "later_turns_ttft_ms_p50": 25,
+    "later_turns_ttft_ms_p95": 39,
+    "wall_seconds": 1.37
    },
    "repeated": {
-    "first_answer_ms": 123,
+    "first_answer_ms": 121,
     "repeat_answer_ms_p50": 95.4,
-    "repeat_answer_ms_max": 98.9,
+    "repeat_answer_ms_max": 98.7,
     "repeats": 10,
     "answered": 10,
     "served_from_answer_cache": 0
@@ -1074,7 +1081,7 @@
    "alone": {
     "requests": 3,
     "ttft_ms_p50": 23,
-    "tokens_per_second_p50": 169.1
+    "tokens_per_second_p50": 167.7
    },
    "lanes_or_parallel": 4,
    "stopped": {
@@ -1119,12 +1126,12 @@
     "answer_cache": "auto"
    },
    "repeated": {
-    "first_answer_ms": 142,
-    "repeat_answer_ms_p50": 95.6,
-    "repeat_answer_ms_max": 120.8,
+    "first_answer_ms": 143,
+    "repeat_answer_ms_p50": 0.2,
+    "repeat_answer_ms_max": 103.9,
     "repeats": 10,
     "answered": 10,
-    "served_from_answer_cache": 0
+    "served_from_answer_cache": 9
    },
    "lanes_or_parallel": 4,
    "stopped": {
@@ -1145,120 +1152,121 @@
     "shared_cache": "auto",
     "max_queue_wait": 10
    },
-   "capacity_requests_per_second": 3.8,
+   "capacity_requests_per_second": 3.68,
    "flood": [
     {
      "requests": 500,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 126.4,
-     "answered_first_try": 97,
-     "answered_after_resending": 403,
+     "makespan_seconds": 123.5,
+     "answered_first_try": 93,
+     "answered_after_resending": 407,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 467,
+     "declines_total": 446,
      "connection_refusals_total": 0,
      "timed_out": 0,
-     "most_tries": 4,
+     "most_tries": 3,
      "latency_s": {
-      "p50": 63.2,
-      "p95": 122.0,
-      "p99": 125.9
+      "p50": 55.8,
+      "p95": 117.5,
+      "p99": 121.5
      },
      "tokens_per_second_by_10s": [
-      150.2,
-      264.4,
-      150.5,
-      244.0,
-      77.2,
-      181.2,
-      227.7,
-      208.3,
-      148.6,
-      199.9,
-      172.6,
-      142.6,
-      156.2
+      162.3,
+      168.9,
+      246.4,
+      290.7,
+      182.4,
+      160.9,
+      129.3,
+      265.0,
+      173.0,
+      189.7,
+      128.4,
+      156.7,
+      73.4
      ],
-     "peak_memory_mb": 1477,
+     "peak_memory_mb": 1105,
      "memory_mb_by_third": [
-      1366,
-      1338,
-      1339
+      1105,
+      1097,
+      1009
      ],
      "server_processes_changed": false
     },
     {
      "requests": 2000,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 476.1,
-     "answered_first_try": 98,
-     "answered_after_resending": 1902,
+     "makespan_seconds": 481.4,
+     "answered_first_try": 81,
+     "answered_after_resending": 1919,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 2161,
+     "declines_total": 2157,
      "connection_refusals_total": 0,
      "timed_out": 0,
      "most_tries": 4,
      "latency_s": {
-      "p50": 237.2,
-      "p95": 447.9,
-      "p99": 472.4
+      "p50": 268.4,
+      "p95": 462.4,
+      "p99": 478.8
      },
      "tokens_per_second_by_10s": [
-      176.0,
+      156.8,
+      137.9,
+      269.0,
+      184.9,
+      190.4,
+      122.5,
+      204.3,
+      106.2,
+      108.6,
+      180.2,
+      155.0,
+      193.0,
       188.8,
-      191.4,
-      266.2,
-      247.3,
-      219.4,
-      311.5,
-      164.2,
-      82.5,
-      219.5,
-      145.7,
-      250.9,
-      177.0,
-      243.4,
-      163.9,
-      248.5,
-      243.6,
-      190.5,
-      168.9,
-      300.7,
-      145.0,
-      94.0,
-      161.1,
-      198.3,
-      219.0,
-      242.4,
-      225.5,
-      141.6,
-      290.3,
-      280.3,
-      223.3,
-      164.0,
-      123.0,
-      175.2,
-      180.1,
-      207.3,
-      216.2,
-      175.8,
-      218.0,
-      184.2,
-      114.0,
-      155.5,
-      209.6,
-      213.7,
-      191.2,
-      149.2,
-      153.3,
-      113.7
+      103.3,
+      199.3,
+      169.0,
+      206.3,
+      161.2,
+      187.7,
+      212.4,
+      175.3,
+      181.3,
+      191.9,
+      173.0,
+      127.4,
+      191.6,
+      192.2,
+      202.2,
+      172.0,
+      257.2,
+      202.2,
+      154.4,
+      225.2,
+      158.3,
+      269.7,
+      256.7,
+      226.0,
+      206.6,
+      124.7,
+      224.7,
+      314.3,
+      283.5,
+      147.6,
+      132.0,
+      190.6,
+      357.1,
+      259.9,
+      260.3,
+      72.0
      ],
-     "peak_memory_mb": 1341,
+     "peak_memory_mb": 1017,
      "memory_mb_by_third": [
-      1339,
-      1339,
-      1339
+      1017,
+      1016,
+      1006
      ],
      "server_processes_changed": false
     }
@@ -1266,85 +1274,85 @@
    "arrival_rate": [
     {
      "times_capacity": 1.5,
-     "requests_per_second": 5.7,
-     "requests": 341,
+     "requests_per_second": 5.53,
+     "requests": 331,
      "arrival_seconds": 59.7,
-     "makespan_seconds": 90.3,
-     "answered_first_try": 287,
-     "answered_after_resending": 54,
+     "makespan_seconds": 84.9,
+     "answered_first_try": 268,
+     "answered_after_resending": 63,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 62,
+     "declines_total": 68,
      "connection_refusals_total": 0,
      "timed_out": 0,
-     "most_tries": 4,
+     "most_tries": 3,
      "latency_s": {
-      "p50": 10.6,
-      "p95": 49.0,
-      "p99": 57.7
+      "p50": 10.7,
+      "p95": 37.9,
+      "p99": 48.9
      },
      "tokens_per_second_by_10s": [
-      179.0,
-      184.9,
-      185.0,
-      158.3,
-      166.6,
-      222.5,
-      183.8,
-      152.6,
-      200.0,
-      19.2
+      163.7,
+      193.8,
+      179.7,
+      165.7,
+      218.3,
+      145.0,
+      152.4,
+      254.6,
+      130.8
      ],
-     "peak_memory_mb": 1341,
+     "peak_memory_mb": 1007,
      "memory_mb_by_third": [
-      1341,
-      1341,
-      1341
+      1005,
+      1005,
+      1006
      ],
      "server_processes_changed": false
     },
     {
      "times_capacity": 3.0,
-     "requests_per_second": 11.4,
-     "requests": 683,
-     "arrival_seconds": 59.8,
-     "makespan_seconds": 156.8,
-     "answered_first_try": 341,
-     "answered_after_resending": 342,
+     "requests_per_second": 11.05,
+     "requests": 663,
+     "arrival_seconds": 59.9,
+     "makespan_seconds": 163.0,
+     "answered_first_try": 261,
+     "answered_after_resending": 402,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 398,
+     "declines_total": 432,
      "connection_refusals_total": 0,
      "timed_out": 0,
-     "most_tries": 5,
+     "most_tries": 4,
      "latency_s": {
-      "p50": 28.8,
-      "p95": 105.8,
-      "p99": 132.9
+      "p50": 74.2,
+      "p95": 109.2,
+      "p99": 136.0
      },
      "tokens_per_second_by_10s": [
-      209.0,
-      230.7,
-      161.7,
-      147.3,
-      314.5,
-      208.7,
-      222.0,
-      265.5,
-      250.0,
-      195.9,
-      214.1,
-      172.4,
-      163.7,
-      204.7,
-      213.9,
-      126.2
+      146.5,
+      185.0,
+      214.3,
+      121.8,
+      173.0,
+      160.5,
+      171.1,
+      245.1,
+      165.2,
+      205.3,
+      219.4,
+      306.1,
+      193.8,
+      145.9,
+      208.2,
+      223.3,
+      113.3
      ],
-     "peak_memory_mb": 1341,
+     "peak_memory_mb": 1007,
      "memory_mb_by_third": [
-      1341,
-      1341,
-      1341
+      1007,
+      1007,
+      1007
      ],
      "server_processes_changed": false
     }
@@ -1369,12 +1377,12 @@
    },
    "alone": {
     "requests": 3,
-    "ttft_ms_p50": 40,
-    "tokens_per_second_p50": 85.7
+    "ttft_ms_p50": 41,
+    "tokens_per_second_p50": 83.5
    },
    "lanes_or_parallel": 4,
    "stopped": {
-    "seconds_to_stop": 0.0,
+    "seconds_to_stop": 0.1,
     "processes_left": 0
    }
   },
@@ -1393,12 +1401,12 @@
    },
    "alone": {
     "requests": 3,
-    "ttft_ms_p50": 40,
-    "tokens_per_second_p50": 82.3
+    "ttft_ms_p50": 43,
+    "tokens_per_second_p50": 80.5
    },
    "lanes_or_parallel": 4,
    "stopped": {
-    "seconds_to_stop": 0.0,
+    "seconds_to_stop": 0.1,
     "processes_left": 0
    }
   },
@@ -1424,9 +1432,16 @@
     "keep_alive": -1
    },
    "first_request": {
-    "start_to_first_token_ms": 957,
+    "start_to_first_token_ms": 690,
+    "start_to_first_token_ms_each": [
+     960,
+     685,
+     690,
+     688,
+     693
+    ],
     "status": "ok",
-    "first_with_system_prompt_ttft_ms": 474,
+    "first_with_system_prompt_ttft_ms": 475,
     "second_with_system_prompt_ttft_ms": 24
    },
    "shared_prompt": [
@@ -1435,38 +1450,38 @@
      "requests": 3,
      "answered": 3,
      "not_answered": {},
-     "wall_seconds": 0.51,
-     "total_tokens_per_second": 149.5,
+     "wall_seconds": 0.66,
+     "total_tokens_per_second": 153.8,
      "ttft_ms": {
-      "p50": 24,
+      "p50": 23,
       "p95": 24,
       "p99": 24
      },
      "latency_s": {
-      "p50": 0.16,
-      "p95": 0.2,
-      "p99": 0.2
+      "p50": 0.2,
+      "p95": 0.27,
+      "p99": 0.27
      },
-     "peak_memory_mb": 2210
+     "peak_memory_mb": 2217
     },
     {
      "at_once": 2,
      "requests": 6,
      "answered": 6,
      "not_answered": {},
-     "wall_seconds": 1.8,
-     "total_tokens_per_second": 153.2,
+     "wall_seconds": 2.09,
+     "total_tokens_per_second": 174.2,
      "ttft_ms": {
-      "p50": 31,
-      "p95": 515,
-      "p99": 515
+      "p50": 32,
+      "p95": 512,
+      "p99": 512
      },
      "latency_s": {
-      "p50": 0.27,
-      "p95": 0.86,
-      "p99": 0.86
+      "p50": 0.25,
+      "p95": 1.5,
+      "p99": 1.5
      },
-     "peak_memory_mb": 2213
+     "peak_memory_mb": 2219
     },
     {
      "at_once": 4,
@@ -1474,75 +1489,75 @@
      "answered": 12,
      "not_answered": {},
      "wall_seconds": 2.98,
-     "total_tokens_per_second": 254.8,
+     "total_tokens_per_second": 261.8,
      "ttft_ms": {
-      "p50": 36,
-      "p95": 544,
-      "p99": 544
+      "p50": 47,
+      "p95": 550,
+      "p99": 550
      },
      "latency_s": {
-      "p50": 0.72,
-      "p95": 1.74,
-      "p99": 1.74
+      "p50": 0.6,
+      "p95": 1.84,
+      "p99": 1.84
      },
-     "peak_memory_mb": 2238
+     "peak_memory_mb": 2265
     },
     {
      "at_once": 8,
      "requests": 24,
      "answered": 24,
      "not_answered": {},
-     "wall_seconds": 4.96,
-     "total_tokens_per_second": 351.4,
+     "wall_seconds": 3.98,
+     "total_tokens_per_second": 467.3,
      "ttft_ms": {
-      "p50": 70,
-      "p95": 682,
-      "p99": 1091
+      "p50": 90,
+      "p95": 120,
+      "p99": 120
      },
      "latency_s": {
-      "p50": 1.43,
-      "p95": 2.7,
-      "p99": 2.7
+      "p50": 0.75,
+      "p95": 1.87,
+      "p99": 1.87
      },
-     "peak_memory_mb": 2309
+     "peak_memory_mb": 2373
     },
     {
      "at_once": 16,
      "requests": 48,
      "answered": 48,
      "not_answered": {},
-     "wall_seconds": 7.23,
-     "total_tokens_per_second": 519.4,
+     "wall_seconds": 7.67,
+     "total_tokens_per_second": 489.7,
      "ttft_ms": {
-      "p50": 130,
-      "p95": 248,
-      "p99": 248
+      "p50": 195,
+      "p95": 298,
+      "p99": 299
      },
      "latency_s": {
-      "p50": 1.34,
-      "p95": 3.64,
-      "p99": 3.64
+      "p50": 1.32,
+      "p95": 3.99,
+      "p99": 3.99
      },
-     "peak_memory_mb": 2607
+     "peak_memory_mb": 2671
     },
     {
      "at_once": 32,
      "requests": 96,
      "answered": 96,
      "not_answered": {},
-     "wall_seconds": 10.95,
-     "total_tokens_per_second": 552.4,
+     "wall_seconds": 11.26,
+     "total_tokens_per_second": 536.9,
      "ttft_ms": {
-      "p50": 1464,
-      "p95": 1979,
-      "p99": 2050
+      "p50": 1502,
+      "p95": 2026,
+      "p99": 2183
      },
      "latency_s": {
-      "p50": 2.46,
-      "p95": 5.06,
-      "p99": 5.4
+      "p50": 2.4,
+      "p95": 5.2,
+      "p99": 5.57
      },
-     "peak_memory_mb": 3369
+     "peak_memory_mb": 3328
     }
    ],
    "mixed": [
@@ -1551,73 +1566,73 @@
      "requests": 16,
      "answered": 16,
      "not_answered": {},
-     "wall_seconds": 7.14,
-     "total_tokens_per_second": 168.7,
+     "wall_seconds": 8.23,
+     "total_tokens_per_second": 142.0,
      "ttft_ms": {
-      "p50": 199,
-      "p95": 1512,
-      "p99": 1512
+      "p50": 116,
+      "p95": 2355,
+      "p99": 2355
      },
      "latency_s": {
-      "p50": 2.61,
-      "p95": 5.48,
-      "p99": 5.48
+      "p50": 3.48,
+      "p95": 7.09,
+      "p99": 7.09
      },
-     "peak_memory_mb": 3669
+     "peak_memory_mb": 3328
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 13.86,
-     "total_tokens_per_second": 333.9,
+     "wall_seconds": 14.55,
+     "total_tokens_per_second": 320.4,
      "ttft_ms": {
-      "p50": 2926,
-      "p95": 4092,
-      "p99": 4215
+      "p50": 2935,
+      "p95": 5344,
+      "p99": 5552
      },
      "latency_s": {
-      "p50": 4.81,
-      "p95": 8.18,
-      "p99": 10.3
+      "p50": 5.6,
+      "p95": 7.91,
+      "p99": 10.22
      },
-     "peak_memory_mb": 2968
+     "peak_memory_mb": 2760
     }
    ],
    "long_document": {
     "documents": 3,
-    "ttft_ms_p50": 1152,
-    "ttft_ms_max": 1173
+    "ttft_ms_p50": 1286,
+    "ttft_ms_max": 1328
    },
    "json_schema": [
     {
      "at_once": 1,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 1.52,
-     "seconds_per_answer_p50": 0.65
+     "answers_per_second": 1.49,
+     "seconds_per_answer_p50": 0.67
     },
     {
      "at_once": 8,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 2.29,
-     "seconds_per_answer_p50": 3.42
+     "answers_per_second": 2.24,
+     "seconds_per_answer_p50": 3.54
     }
    ],
    "conversations": {
     "users": 4,
     "turns": 5,
-    "first_turn_ttft_ms_p50": 86,
-    "later_turns_ttft_ms_p50": 56,
-    "later_turns_ttft_ms_p95": 68,
-    "wall_seconds": 2.36
+    "first_turn_ttft_ms_p50": 81,
+    "later_turns_ttft_ms_p50": 60,
+    "later_turns_ttft_ms_p95": 86,
+    "wall_seconds": 2.24
    },
    "repeated": {
-    "first_answer_ms": 116,
-    "repeat_answer_ms_p50": 95.6,
-    "repeat_answer_ms_max": 96.9,
+    "first_answer_ms": 118,
+    "repeat_answer_ms_p50": 97.9,
+    "repeat_answer_ms_max": 98.5,
     "repeats": 10,
     "answered": 10,
     "served_from_answer_cache": 0
@@ -1625,7 +1640,7 @@
    "alone": {
     "requests": 3,
     "ttft_ms_p50": 21,
-    "tokens_per_second_p50": 174.4
+    "tokens_per_second_p50": 170.2
    },
    "lanes_or_parallel": 16,
    "stopped": {
@@ -1661,113 +1676,113 @@
      "answered": 3,
      "not_answered": {},
      "wall_seconds": 1.74,
-     "total_tokens_per_second": 160.7,
+     "total_tokens_per_second": 160.8,
      "ttft_ms": {
-      "p50": 24,
-      "p95": 36,
-      "p99": 36
+      "p50": 25,
+      "p95": 26,
+      "p99": 26
      },
      "latency_s": {
       "p50": 0.78,
       "p95": 0.8,
       "p99": 0.8
      },
-     "peak_memory_mb": 1052
+     "peak_memory_mb": 1050
     },
     {
      "at_once": 2,
      "requests": 6,
      "answered": 6,
      "not_answered": {},
-     "wall_seconds": 1.66,
-     "total_tokens_per_second": 170.3,
+     "wall_seconds": 1.7,
+     "total_tokens_per_second": 170.2,
      "ttft_ms": {
-      "p50": 31,
+      "p50": 30,
       "p95": 514,
       "p99": 514
      },
      "latency_s": {
-      "p50": 0.34,
-      "p95": 1.01,
-      "p99": 1.01
+      "p50": 0.4,
+      "p95": 1.02,
+      "p99": 1.02
      },
-     "peak_memory_mb": 1054
+     "peak_memory_mb": 1053
     },
     {
      "at_once": 4,
      "requests": 12,
      "answered": 12,
      "not_answered": {},
-     "wall_seconds": 3.25,
-     "total_tokens_per_second": 308.2,
+     "wall_seconds": 3.41,
+     "total_tokens_per_second": 293.4,
      "ttft_ms": {
-      "p50": 48,
-      "p95": 545,
-      "p99": 545
+      "p50": 49,
+      "p95": 560,
+      "p99": 560
      },
      "latency_s": {
-      "p50": 0.92,
-      "p95": 1.66,
-      "p99": 1.66
+      "p50": 0.91,
+      "p95": 1.68,
+      "p99": 1.68
      },
-     "peak_memory_mb": 1099
+     "peak_memory_mb": 1100
     },
     {
      "at_once": 8,
      "requests": 24,
      "answered": 24,
      "not_answered": {},
-     "wall_seconds": 5.26,
-     "total_tokens_per_second": 373.5,
+     "wall_seconds": 4.9,
+     "total_tokens_per_second": 381.8,
      "ttft_ms": {
-      "p50": 898,
-      "p95": 1254,
-      "p99": 1293
+      "p50": 785,
+      "p95": 1183,
+      "p99": 1310
      },
      "latency_s": {
       "p50": 1.4,
-      "p95": 2.38,
-      "p99": 2.49
+      "p95": 2.2,
+      "p99": 2.25
      },
-     "peak_memory_mb": 1200
+     "peak_memory_mb": 1222
     },
     {
      "at_once": 16,
      "requests": 48,
      "answered": 48,
      "not_answered": {},
-     "wall_seconds": 9.6,
-     "total_tokens_per_second": 398.7,
+     "wall_seconds": 10.11,
+     "total_tokens_per_second": 377.5,
      "ttft_ms": {
-      "p50": 2345,
-      "p95": 2688,
-      "p99": 2879
+      "p50": 2516,
+      "p95": 3386,
+      "p99": 3488
      },
      "latency_s": {
-      "p50": 2.9,
-      "p95": 3.77,
-      "p99": 3.98
+      "p50": 2.99,
+      "p95": 4.36,
+      "p99": 4.67
      },
-     "peak_memory_mb": 1358
+     "peak_memory_mb": 1418
     },
     {
      "at_once": 32,
      "requests": 96,
      "answered": 96,
      "not_answered": {},
-     "wall_seconds": 18.26,
-     "total_tokens_per_second": 388.4,
+     "wall_seconds": 18.61,
+     "total_tokens_per_second": 375.0,
      "ttft_ms": {
-      "p50": 5232,
-      "p95": 5826,
-      "p99": 5966
+      "p50": 5339,
+      "p95": 5948,
+      "p99": 6157
      },
      "latency_s": {
-      "p50": 5.81,
-      "p95": 6.89,
-      "p99": 7.07
+      "p50": 5.95,
+      "p95": 7.1,
+      "p99": 7.19
      },
-     "peak_memory_mb": 1583
+     "peak_memory_mb": 1545
     }
    ],
    "mixed": [
@@ -1776,38 +1791,38 @@
      "requests": 16,
      "answered": 16,
      "not_answered": {},
-     "wall_seconds": 4.88,
-     "total_tokens_per_second": 246.9,
+     "wall_seconds": 5.85,
+     "total_tokens_per_second": 206.0,
      "ttft_ms": {
-      "p50": 714,
-      "p95": 2309,
-      "p99": 2309
+      "p50": 1157,
+      "p95": 2463,
+      "p99": 2463
      },
      "latency_s": {
-      "p50": 1.51,
-      "p95": 3.58,
-      "p99": 3.58
+      "p50": 2.56,
+      "p95": 4.74,
+      "p99": 4.74
      },
-     "peak_memory_mb": 1781
+     "peak_memory_mb": 1706
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 16.79,
-     "total_tokens_per_second": 292.5,
+     "wall_seconds": 17.81,
+     "total_tokens_per_second": 275.6,
      "ttft_ms": {
-      "p50": 6669,
-      "p95": 8315,
-      "p99": 8489
+      "p50": 6993,
+      "p95": 8906,
+      "p99": 9124
      },
      "latency_s": {
-      "p50": 7.2,
-      "p95": 9.63,
-      "p99": 9.86
+      "p50": 7.58,
+      "p95": 10.04,
+      "p99": 10.11
      },
-     "peak_memory_mb": 2073
+     "peak_memory_mb": 1996
     }
    ],
    "json_schema": [
@@ -1815,15 +1830,15 @@
      "at_once": 1,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 1.52,
+     "answers_per_second": 1.5,
      "seconds_per_answer_p50": 0.66
     },
     {
      "at_once": 8,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 3.32,
-     "seconds_per_answer_p50": 2.33
+     "answers_per_second": 3.31,
+     "seconds_per_answer_p50": 2.37
     }
    ],
    "lanes_or_parallel": 4,
@@ -1853,12 +1868,12 @@
     },
     "keep_alive": -1
    },
-   "capacity_requests_per_second": 3.89,
+   "capacity_requests_per_second": 3.6,
    "flood": [
     {
      "requests": 500,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 80.2,
+     "makespan_seconds": 84.9,
      "answered_first_try": 500,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -1868,33 +1883,33 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 40.5,
-      "p95": 77.2,
-      "p99": 79.2
+      "p50": 43.0,
+      "p95": 80.7,
+      "p99": 84.0
      },
      "tokens_per_second_by_10s": [
-      240.4,
-      244.4,
-      269.5,
-      279.1,
-      312.2,
-      280.9,
-      297.6,
-      277.3,
-      19.2
+      226.8,
+      243.0,
+      260.1,
+      279.8,
+      261.9,
+      267.8,
+      254.0,
+      257.9,
+      170.4
      ],
-     "peak_memory_mb": 4113,
+     "peak_memory_mb": 3780,
      "memory_mb_by_third": [
-      3303,
-      3676,
-      2853
+      3325,
+      2895,
+      2820
      ],
      "server_processes_changed": false
     },
     {
      "requests": 2000,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 340.3,
+     "makespan_seconds": 364.6,
      "answered_first_try": 2000,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -1904,52 +1919,54 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 164.4,
-      "p95": 323.0,
-      "p99": 336.9
+      "p50": 176.7,
+      "p95": 346.4,
+      "p99": 361.6
      },
      "tokens_per_second_by_10s": [
-      241.5,
-      272.5,
-      256.1,
-      288.4,
-      268.7,
-      283.3,
-      295.5,
-      277.9,
-      309.9,
-      294.0,
-      305.0,
-      288.8,
-      294.6,
-      279.6,
-      269.8,
-      291.3,
-      280.5,
-      275.8,
-      286.2,
-      284.9,
-      260.2,
-      254.8,
-      232.6,
-      253.1,
-      289.2,
-      228.9,
-      283.0,
+      221.9,
       220.9,
-      299.1,
-      278.8,
-      256.9,
-      254.2,
-      265.3,
-      307.2,
-      19.2
+      260.8,
+      262.7,
+      306.2,
+      206.3,
+      309.6,
+      277.4,
+      250.6,
+      235.3,
+      286.3,
+      266.2,
+      277.1,
+      269.8,
+      256.1,
+      248.9,
+      274.8,
+      266.7,
+      277.5,
+      262.8,
+      217.9,
+      280.0,
+      259.6,
+      231.5,
+      205.2,
+      262.5,
+      206.2,
+      260.5,
+      255.2,
+      260.3,
+      253.8,
+      218.9,
+      261.3,
+      236.3,
+      262.1,
+      281.2,
+      143.9
      ],
-     "peak_memory_mb": 3307,
+     "peak_memory_mb": 3174,
      "memory_mb_by_third": [
-      2954,
-      3109,
-      3132
+      2807,
+      2852,
+      2959
      ],
      "server_processes_changed": false
     }
@@ -1957,11 +1974,11 @@
    "arrival_rate": [
     {
      "times_capacity": 1.5,
-     "requests_per_second": 5.83,
-     "requests": 349,
+     "requests_per_second": 5.41,
+     "requests": 324,
      "arrival_seconds": 59.7,
-     "makespan_seconds": 65.5,
-     "answered_first_try": 349,
+     "makespan_seconds": 64.4,
+     "answered_first_try": 324,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -1970,34 +1987,34 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 5.3,
-      "p95": 7.4,
-      "p99": 8.3
+      "p50": 4.7,
+      "p95": 6.9,
+      "p99": 7.3
      },
      "tokens_per_second_by_10s": [
-      189.6,
-      243.3,
-      240.5,
-      288.7,
-      290.8,
-      258.7,
-      187.0
+      164.4,
+      226.9,
+      283.1,
+      238.3,
+      249.5,
+      278.0,
+      134.1
      ],
-     "peak_memory_mb": 3137,
+     "peak_memory_mb": 2989,
      "memory_mb_by_third": [
-      3037,
-      3028,
-      3048
+      2847,
+      2803,
+      2814
      ],
      "server_processes_changed": false
     },
     {
      "times_capacity": 3.0,
-     "requests_per_second": 11.67,
-     "requests": 699,
+     "requests_per_second": 10.81,
+     "requests": 648,
      "arrival_seconds": 59.8,
-     "makespan_seconds": 131.6,
-     "answered_first_try": 699,
+     "makespan_seconds": 126.6,
+     "answered_first_try": 648,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -2006,31 +2023,30 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 37.5,
-      "p95": 70.5,
-      "p99": 72.4
+      "p50": 36.1,
+      "p95": 65.1,
+      "p99": 67.4
      },
      "tokens_per_second_by_10s": [
-      184.8,
-      252.2,
-      291.3,
-      270.5,
-      234.2,
-      263.2,
-      260.2,
-      232.2,
-      287.6,
-      208.5,
-      279.5,
-      275.8,
-      241.8,
-      107.5
+      166.7,
+      297.2,
+      200.2,
+      286.5,
+      211.1,
+      263.0,
+      227.6,
+      265.1,
+      275.6,
+      214.5,
+      279.3,
+      205.9,
+      253.5
      ],
-     "peak_memory_mb": 3202,
+     "peak_memory_mb": 3035,
      "memory_mb_by_third": [
-      3007,
-      2888,
-      3090
+      2861,
+      2895,
+      2863
      ],
      "server_processes_changed": false
     }
@@ -2062,12 +2078,12 @@
     },
     "keep_alive": -1
    },
-   "capacity_requests_per_second": 4.45,
+   "capacity_requests_per_second": 4.14,
    "flood": [
     {
      "requests": 500,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 104.8,
+     "makespan_seconds": 112.5,
      "answered_first_try": 500,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -2077,35 +2093,36 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 51.4,
-      "p95": 99.4,
-      "p99": 103.6
+      "p50": 56.8,
+      "p95": 106.8,
+      "p99": 111.4
      },
      "tokens_per_second_by_10s": [
       223.8,
-      216.0,
-      250.1,
-      209.2,
-      248.9,
-      242.5,
-      194.6,
-      252.2,
-      209.9,
-      234.6,
-      117.7
+      206.7,
+      185.7,
+      224.3,
+      229.0,
+      184.2,
+      215.9,
+      222.0,
+      225.0,
+      226.1,
+      194.1,
+      60.9
      ],
-     "peak_memory_mb": 3301,
+     "peak_memory_mb": 3261,
      "memory_mb_by_third": [
-      1811,
-      2391,
-      2971
+      1766,
+      2353,
+      2967
      ],
      "server_processes_changed": false
     },
     {
      "requests": 2000,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 418.6,
+     "makespan_seconds": 455.1,
      "answered_first_try": 2000,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -2115,59 +2132,63 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 208.5,
-      "p95": 396.3,
-      "p99": 413.6
+      "p50": 223.0,
+      "p95": 428.1,
+      "p99": 449.3
      },
      "tokens_per_second_by_10s": [
-      222.3,
-      221.2,
-      249.6,
-      227.6,
-      206.6,
-      259.1,
-      197.4,
-      241.3,
-      227.8,
-      217.2,
-      249.0,
-      195.5,
-      248.9,
-      228.7,
-      203.3,
-      249.9,
-      213.8,
-      236.7,
-      205.5,
-      231.0,
-      242.9,
-      202.4,
-      241.5,
-      198.5,
-      229.9,
-      239.4,
+      208.5,
+      219.2,
+      183.9,
+      221.3,
+      233.3,
+      206.9,
+      202.9,
+      215.5,
+      227.2,
+      226.3,
+      181.3,
+      220.3,
+      224.6,
+      199.1,
       202.5,
-      251.0,
-      191.0,
-      252.1,
-      187.9,
-      240.3,
-      246.4,
-      208.2,
-      236.9,
-      221.2,
-      201.7,
-      233.7,
-      235.7,
-      210.2,
+      218.4,
+      234.5,
+      189.7,
+      211.7,
+      202.6,
+      219.4,
+      215.2,
+      189.4,
+      202.5,
+      222.0,
+      209.1,
+      196.6,
+      216.6,
+      221.4,
+      193.7,
+      198.1,
+      216.8,
+      216.9,
       220.5,
-      198.9
+      179.5,
+      210.9,
+      180.5,
+      199.5,
+      199.1,
+      200.4,
+      215.2,
+      205.2,
+      202.4,
+      181.1,
+      166.7,
+      101.7
      ],
-     "peak_memory_mb": 6373,
+     "peak_memory_mb": 4307,
      "memory_mb_by_third": [
-      4619,
-      3113,
-      1678
+      2862,
+      1489,
+      1427
      ],
      "server_processes_changed": false
     }
@@ -2175,11 +2196,11 @@
    "arrival_rate": [
     {
      "times_capacity": 1.5,
-     "requests_per_second": 6.68,
-     "requests": 400,
-     "arrival_seconds": 59.7,
-     "makespan_seconds": 88.6,
-     "answered_first_try": 400,
+     "requests_per_second": 6.21,
+     "requests": 372,
+     "arrival_seconds": 59.8,
+     "makespan_seconds": 86.8,
+     "answered_first_try": 372,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -2188,36 +2209,36 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 14.3,
-      "p95": 27.2,
-      "p99": 28.7
+      "p50": 14.2,
+      "p95": 26.8,
+      "p99": 27.2
      },
      "tokens_per_second_by_10s": [
-      210.1,
-      242.5,
-      201.8,
-      219.3,
-      242.6,
-      197.2,
-      215.6,
-      226.0,
-      181.6
+      186.6,
+      224.1,
+      211.9,
+      203.1,
+      211.3,
+      185.5,
+      205.6,
+      202.5,
+      180.7
      ],
-     "peak_memory_mb": 1776,
+     "peak_memory_mb": 1586,
      "memory_mb_by_third": [
-      1641,
-      1686,
-      1711
+      1368,
+      1413,
+      1521
      ],
      "server_processes_changed": false
     },
     {
      "times_capacity": 3.0,
-     "requests_per_second": 13.36,
-     "requests": 801,
+     "requests_per_second": 12.41,
+     "requests": 744,
      "arrival_seconds": 59.9,
      "makespan_seconds": 180.6,
-     "answered_first_try": 801,
+     "answered_first_try": 744,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -2226,36 +2247,36 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 61.0,
-      "p95": 114.3,
+      "p50": 60.7,
+      "p95": 114.2,
       "p99": 119.1
      },
      "tokens_per_second_by_10s": [
-      206.4,
-      225.1,
-      218.0,
-      185.4,
-      209.1,
-      231.5,
-      224.2,
+      192.2,
+      190.1,
+      198.3,
       190.8,
-      205.2,
-      214.6,
-      244.2,
+      183.8,
+      193.9,
+      196.9,
+      199.3,
       205.9,
-      198.4,
-      219.3,
-      233.9,
-      215.4,
-      194.5,
-      223.0,
-      12.8
+      216.9,
+      212.6,
+      209.1,
+      192.3,
+      192.9,
+      197.3,
+      202.6,
+      187.5,
+      195.7,
+      15.4
      ],
-     "peak_memory_mb": 1879,
+     "peak_memory_mb": 1684,
      "memory_mb_by_third": [
-      1757,
-      1770,
-      1670
+      1579,
+      1549,
+      1391
      ],
      "server_processes_changed": false
     }
@@ -2290,7 +2311,7 @@
    "alone": {
     "requests": 3,
     "ttft_ms_p50": 43,
-    "tokens_per_second_p50": 86.1
+    "tokens_per_second_p50": 84.7
    },
    "lanes_or_parallel": 16,
    "stopped": {
@@ -2311,9 +2332,16 @@
     "shared_cache": "auto"
    },
    "first_request": {
-    "start_to_first_token_ms": 2539,
+    "start_to_first_token_ms": 256,
+    "start_to_first_token_ms_each": [
+     2429,
+     256,
+     253,
+     257,
+     256
+    ],
     "status": "ok",
-    "first_with_system_prompt_ttft_ms": 462,
+    "first_with_system_prompt_ttft_ms": 463,
     "second_with_system_prompt_ttft_ms": 21
    },
    "shared_prompt": [
@@ -2322,38 +2350,38 @@
      "requests": 3,
      "answered": 3,
      "not_answered": {},
-     "wall_seconds": 0.84,
-     "total_tokens_per_second": 212.8,
+     "wall_seconds": 0.4,
+     "total_tokens_per_second": 245.6,
      "ttft_ms": {
       "p50": 20,
-      "p95": 21,
-      "p99": 21
+      "p95": 20,
+      "p99": 20
      },
      "latency_s": {
-      "p50": 0.1,
-      "p95": 0.67,
-      "p99": 0.67
+      "p50": 0.09,
+      "p95": 0.22,
+      "p99": 0.22
      },
-     "peak_memory_mb": 1453
+     "peak_memory_mb": 1086
     },
     {
      "at_once": 2,
      "requests": 6,
      "answered": 6,
      "not_answered": {},
-     "wall_seconds": 1.2,
-     "total_tokens_per_second": 300.3,
+     "wall_seconds": 1.68,
+     "total_tokens_per_second": 285.8,
      "ttft_ms": {
-      "p50": 20,
-      "p95": 50,
-      "p99": 50
+      "p50": 21,
+      "p95": 49,
+      "p99": 49
      },
      "latency_s": {
-      "p50": 0.25,
-      "p95": 0.78,
-      "p99": 0.78
+      "p50": 0.19,
+      "p95": 0.93,
+      "p99": 0.93
      },
-     "peak_memory_mb": 1459
+     "peak_memory_mb": 1094
     },
     {
      "at_once": 4,
@@ -2361,75 +2389,75 @@
      "answered": 12,
      "not_answered": {},
      "wall_seconds": 2.19,
-     "total_tokens_per_second": 432.9,
+     "total_tokens_per_second": 436.0,
      "ttft_ms": {
-      "p50": 21,
+      "p50": 28,
       "p95": 89,
       "p99": 89
      },
      "latency_s": {
-      "p50": 0.32,
-      "p95": 1.22,
-      "p99": 1.22
+      "p50": 0.42,
+      "p95": 1.28,
+      "p99": 1.28
      },
-     "peak_memory_mb": 1463
+     "peak_memory_mb": 1098
     },
     {
      "at_once": 8,
      "requests": 24,
      "answered": 24,
      "not_answered": {},
-     "wall_seconds": 4.15,
-     "total_tokens_per_second": 465.2,
+     "wall_seconds": 4.59,
+     "total_tokens_per_second": 440.7,
      "ttft_ms": {
-      "p50": 589,
-      "p95": 1012,
-      "p99": 1039
+      "p50": 425,
+      "p95": 1103,
+      "p99": 1192
      },
      "latency_s": {
-      "p50": 1.19,
-      "p95": 2.14,
-      "p99": 2.19
+      "p50": 1.22,
+      "p95": 2.26,
+      "p99": 2.37
      },
-     "peak_memory_mb": 1467
+     "peak_memory_mb": 1102
     },
     {
      "at_once": 16,
      "requests": 48,
      "answered": 48,
      "not_answered": {},
-     "wall_seconds": 8.06,
-     "total_tokens_per_second": 484.9,
+     "wall_seconds": 8.49,
+     "total_tokens_per_second": 460.3,
      "ttft_ms": {
-      "p50": 1862,
-      "p95": 2373,
-      "p99": 2404
+      "p50": 1905,
+      "p95": 2258,
+      "p99": 2320
      },
      "latency_s": {
-      "p50": 2.35,
-      "p95": 3.39,
-      "p99": 3.47
+      "p50": 2.29,
+      "p95": 3.29,
+      "p99": 3.5
      },
-     "peak_memory_mb": 1468
+     "peak_memory_mb": 1103
     },
     {
      "at_once": 32,
      "requests": 96,
      "answered": 96,
      "not_answered": {},
-     "wall_seconds": 14.65,
-     "total_tokens_per_second": 482.4,
+     "wall_seconds": 15.47,
+     "total_tokens_per_second": 458.3,
      "ttft_ms": {
-      "p50": 4101,
-      "p95": 4478,
-      "p99": 4662
+      "p50": 4150,
+      "p95": 4563,
+      "p99": 4683
      },
      "latency_s": {
-      "p50": 4.4,
-      "p95": 5.46,
-      "p99": 5.77
+      "p50": 4.52,
+      "p95": 5.66,
+      "p99": 5.85
      },
-     "peak_memory_mb": 1469
+     "peak_memory_mb": 1113
     }
    ],
    "mixed": [
@@ -2438,89 +2466,89 @@
      "requests": 16,
      "answered": 16,
      "not_answered": {},
-     "wall_seconds": 4.58,
-     "total_tokens_per_second": 261.0,
+     "wall_seconds": 5.54,
+     "total_tokens_per_second": 209.5,
      "ttft_ms": {
-      "p50": 562,
-      "p95": 2597,
-      "p99": 2597
+      "p50": 1345,
+      "p95": 2762,
+      "p99": 2762
      },
      "latency_s": {
-      "p50": 1.98,
-      "p95": 3.68,
-      "p99": 3.68
+      "p50": 1.95,
+      "p95": 3.64,
+      "p99": 3.64
      },
-     "peak_memory_mb": 1364
+     "peak_memory_mb": 1115
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 21.46,
-     "total_tokens_per_second": 229.6,
+     "wall_seconds": 20.32,
+     "total_tokens_per_second": 247.6,
      "ttft_ms": {
-      "p50": 8318,
-      "p95": 9898,
-      "p99": 10508
+      "p50": 8087,
+      "p95": 10166,
+      "p99": 11031
      },
      "latency_s": {
-      "p50": 8.86,
-      "p95": 11.65,
-      "p99": 12.03
+      "p50": 8.89,
+      "p95": 11.49,
+      "p99": 11.79
      },
-     "peak_memory_mb": 1365
+     "peak_memory_mb": 1115
     }
    ],
    "long_document": {
     "documents": 3,
-    "ttft_ms_p50": 1387,
-    "ttft_ms_max": 1389
+    "ttft_ms_p50": 1332,
+    "ttft_ms_max": 1480
    },
    "json_schema": [
     {
      "at_once": 1,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 1.8,
-     "seconds_per_answer_p50": 0.55
+     "answers_per_second": 1.76,
+     "seconds_per_answer_p50": 0.57
     },
     {
      "at_once": 8,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 4.52,
-     "seconds_per_answer_p50": 1.68
+     "answers_per_second": 4.42,
+     "seconds_per_answer_p50": 1.72
     }
    ],
    "conversations": {
     "users": 4,
     "turns": 5,
-    "first_turn_ttft_ms_p50": 1470,
-    "later_turns_ttft_ms_p50": 29,
-    "later_turns_ttft_ms_p95": 32,
-    "wall_seconds": 2.77
+    "first_turn_ttft_ms_p50": 1625,
+    "later_turns_ttft_ms_p50": 33,
+    "later_turns_ttft_ms_p95": 64,
+    "wall_seconds": 2.86
    },
    "conversations_with_session": {
     "users": 4,
     "turns": 5,
-    "first_turn_ttft_ms_p50": 55,
-    "later_turns_ttft_ms_p50": 31,
-    "later_turns_ttft_ms_p95": 63,
-    "wall_seconds": 1.38
+    "first_turn_ttft_ms_p50": 56,
+    "later_turns_ttft_ms_p50": 28,
+    "later_turns_ttft_ms_p95": 70,
+    "wall_seconds": 1.36
    },
    "repeated": {
-    "first_answer_ms": 126,
-    "repeat_answer_ms_p50": 93.0,
-    "repeat_answer_ms_max": 96.3,
+    "first_answer_ms": 120,
+    "repeat_answer_ms_p50": 95.6,
+    "repeat_answer_ms_max": 99.7,
     "repeats": 10,
     "answered": 10,
     "served_from_answer_cache": 0
    },
    "alone": {
     "requests": 3,
-    "ttft_ms_p50": 22,
-    "tokens_per_second_p50": 171.1
+    "ttft_ms_p50": 23,
+    "tokens_per_second_p50": 181.5
    },
    "lanes_or_parallel": 4,
    "stopped": {
@@ -2542,7 +2570,7 @@
     "warm_prompt": "the shared system prompt"
    },
    "first_request": {
-    "first_with_system_prompt_ttft_ms": 41,
+    "first_with_system_prompt_ttft_ms": 42,
     "status": "ok"
    },
    "lanes_or_parallel": 4,
@@ -2565,9 +2593,9 @@
     "answer_cache": "auto"
    },
    "repeated": {
-    "first_answer_ms": 137,
-    "repeat_answer_ms_p50": 0.3,
-    "repeat_answer_ms_max": 93.1,
+    "first_answer_ms": 130,
+    "repeat_answer_ms_p50": 0.2,
+    "repeat_answer_ms_max": 97.6,
     "repeats": 10,
     "answered": 10,
     "served_from_answer_cache": 9
@@ -2591,118 +2619,122 @@
     "shared_cache": "auto",
     "max_queue_wait": 10
    },
-   "capacity_requests_per_second": 4.02,
+   "capacity_requests_per_second": 3.63,
    "flood": [
     {
      "requests": 500,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 117.0,
-     "answered_first_try": 93,
-     "answered_after_resending": 407,
+     "makespan_seconds": 121.0,
+     "answered_first_try": 89,
+     "answered_after_resending": 411,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 439,
+     "declines_total": 457,
      "connection_refusals_total": 0,
      "timed_out": 0,
      "most_tries": 3,
      "latency_s": {
-      "p50": 57.7,
-      "p95": 109.6,
-      "p99": 116.2
+      "p50": 63.8,
+      "p95": 112.6,
+      "p99": 120.5
      },
      "tokens_per_second_by_10s": [
-      161.3,
-      196.0,
-      223.0,
-      268.8,
-      168.9,
-      216.0,
-      238.7,
-      202.6,
-      155.1,
-      216.8,
-      223.8,
-      113.7
+      170.2,
+      220.6,
+      226.1,
+      158.4,
+      197.7,
+      161.7,
+      205.4,
+      215.8,
+      157.5,
+      218.7,
+      265.1,
+      148.6,
+      41.6
      ],
-     "peak_memory_mb": 1482,
+     "peak_memory_mb": 1111,
      "memory_mb_by_third": [
-      1382,
-      1324,
-      1324
+      1111,
+      1111,
+      1111
      ],
      "server_processes_changed": false
     },
     {
      "requests": 2000,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 463.8,
-     "answered_first_try": 90,
-     "answered_after_resending": 1910,
+     "makespan_seconds": 499.6,
+     "answered_first_try": 95,
+     "answered_after_resending": 1905,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 2187,
+     "declines_total": 2111,
      "connection_refusals_total": 0,
      "timed_out": 0,
      "most_tries": 4,
      "latency_s": {
-      "p50": 218.5,
-      "p95": 428.0,
-      "p99": 457.5
+      "p50": 231.4,
+      "p95": 470.7,
+      "p99": 495.3
      },
      "tokens_per_second_by_10s": [
       177.1,
-      230.7,
-      188.5,
-      146.5,
-      306.0,
-      236.7,
-      199.8,
-      222.1,
-      170.4,
-      194.2,
-      199.0,
-      213.8,
-      195.8,
-      205.0,
-      222.4,
-      154.5,
-      292.7,
-      271.3,
-      197.9,
-      256.7,
-      259.6,
-      238.8,
-      197.9,
-      211.9,
-      327.9,
-      197.6,
-      224.9,
-      230.0,
-      221.5,
-      172.3,
-      244.6,
-      230.5,
+      174.2,
+      220.0,
+      191.8,
       147.9,
-      145.1,
-      197.3,
-      250.6,
-      224.8,
-      165.6,
-      201.0,
-      167.1,
-      159.9,
-      170.9,
-      127.7,
-      177.3,
-      75.9,
-      77.8,
-      92.8
+      210.9,
+      280.0,
+      219.1,
+      131.8,
+      219.4,
+      229.7,
+      279.6,
+      219.5,
+      226.6,
+      167.5,
+      175.7,
+      134.5,
+      116.9,
+      216.7,
+      245.6,
+      286.6,
+      237.9,
+      198.4,
+      197.9,
+      184.4,
+      211.3,
+      162.2,
+      215.7,
+      133.8,
+      170.8,
+      253.9,
+      174.6,
+      195.0,
+      229.8,
+      157.0,
+      173.0,
+      161.6,
+      186.1,
+      141.3,
+      127.4,
+      140.6,
+      197.7,
+      199.8,
+      160.7,
+      147.2,
+      105.3,
+      214.0,
+      196.6,
+      115.4,
+      154.2
      ],
-     "peak_memory_mb": 1333,
+     "peak_memory_mb": 1121,
      "memory_mb_by_third": [
-      1331,
-      1333,
-      1333
+      1120,
+      1120,
+      1120
      ],
      "server_processes_changed": false
     }
@@ -2710,51 +2742,50 @@
    "arrival_rate": [
     {
      "times_capacity": 1.5,
-     "requests_per_second": 6.04,
-     "requests": 362,
-     "arrival_seconds": 59.8,
-     "makespan_seconds": 90.8,
-     "answered_first_try": 299,
-     "answered_after_resending": 63,
+     "requests_per_second": 5.45,
+     "requests": 326,
+     "arrival_seconds": 59.7,
+     "makespan_seconds": 87.3,
+     "answered_first_try": 267,
+     "answered_after_resending": 59,
      "never_answered": 0,
      "never_answered_by_reason": {},
-     "declines_total": 71,
+     "declines_total": 62,
      "connection_refusals_total": 0,
      "timed_out": 0,
-     "most_tries": 3,
+     "most_tries": 4,
      "latency_s": {
-      "p50": 10.8,
-      "p95": 48.5,
-      "p99": 62.4
+      "p50": 10.9,
+      "p95": 43.4,
+      "p99": 59.8
      },
      "tokens_per_second_by_10s": [
       173.9,
-      190.4,
-      180.1,
-      162.5,
-      194.4,
-      168.0,
-      197.6,
-      222.6,
-      185.1,
-      40.7
+      178.0,
+      136.7,
+      143.1,
+      234.9,
+      175.0,
+      133.7,
+      146.4,
+      222.9
      ],
-     "peak_memory_mb": 1333,
+     "peak_memory_mb": 1120,
      "memory_mb_by_third": [
-      1333,
-      1333,
-      1333
+      1120,
+      1120,
+      1120
      ],
      "server_processes_changed": false
     },
     {
      "times_capacity": 3.0,
-     "requests_per_second": 12.07,
-     "requests": 724,
-     "arrival_seconds": 59.9,
-     "makespan_seconds": 168.0,
-     "answered_first_try": 322,
-     "answered_after_resending": 402,
+     "requests_per_second": 10.89,
+     "requests": 653,
+     "arrival_seconds": 59.8,
+     "makespan_seconds": 165.2,
+     "answered_first_try": 252,
+     "answered_after_resending": 401,
      "never_answered": 0,
      "never_answered_by_reason": {},
      "declines_total": 452,
@@ -2762,34 +2793,34 @@
      "timed_out": 0,
      "most_tries": 4,
      "latency_s": {
-      "p50": 65.5,
-      "p95": 110.7,
-      "p99": 134.9
+      "p50": 66.7,
+      "p95": 114.9,
+      "p99": 138.8
      },
      "tokens_per_second_by_10s": [
-      193.7,
-      193.8,
-      192.1,
-      138.4,
-      217.8,
-      236.1,
-      256.3,
-      251.7,
-      249.9,
-      169.2,
-      268.1,
-      195.0,
-      169.8,
-      198.0,
-      237.8,
-      114.9,
-      143.5
+      150.5,
+      144.4,
+      173.6,
+      129.3,
+      211.1,
+      134.8,
+      172.5,
+      222.0,
+      280.8,
+      177.3,
+      238.1,
+      131.9,
+      227.9,
+      144.6,
+      262.9,
+      134.9,
+      145.3
      ],
-     "peak_memory_mb": 1333,
+     "peak_memory_mb": 1120,
      "memory_mb_by_third": [
-      1333,
-      1333,
-      1333
+      1120,
+      1120,
+      1120
      ],
      "server_processes_changed": false
     }
@@ -2814,8 +2845,8 @@
    },
    "alone": {
     "requests": 3,
-    "ttft_ms_p50": 40,
-    "tokens_per_second_p50": 85.7
+    "ttft_ms_p50": 45,
+    "tokens_per_second_p50": 83.9
    },
    "lanes_or_parallel": 4,
    "stopped": {
@@ -2838,12 +2869,12 @@
    },
    "alone": {
     "requests": 3,
-    "ttft_ms_p50": 40,
-    "tokens_per_second_p50": 82.1
+    "ttft_ms_p50": 45,
+    "tokens_per_second_p50": 80.8
    },
    "lanes_or_parallel": 4,
    "stopped": {
-    "seconds_to_stop": 0.0,
+    "seconds_to_stop": 0.1,
     "processes_left": 0
    }
   },
@@ -2869,10 +2900,17 @@
     "keep_alive": -1
    },
    "first_request": {
-    "start_to_first_token_ms": 956,
+    "start_to_first_token_ms": 689,
+    "start_to_first_token_ms_each": [
+     951,
+     687,
+     690,
+     683,
+     689
+    ],
     "status": "ok",
-    "first_with_system_prompt_ttft_ms": 475,
-    "second_with_system_prompt_ttft_ms": 23
+    "first_with_system_prompt_ttft_ms": 477,
+    "second_with_system_prompt_ttft_ms": 25
    },
    "shared_prompt": [
     {
@@ -2880,114 +2918,114 @@
      "requests": 3,
      "answered": 3,
      "not_answered": {},
-     "wall_seconds": 1.25,
-     "total_tokens_per_second": 161.1,
+     "wall_seconds": 0.66,
+     "total_tokens_per_second": 153.9,
      "ttft_ms": {
-      "p50": 24,
+      "p50": 23,
       "p95": 24,
       "p99": 24
      },
      "latency_s": {
-      "p50": 0.28,
-      "p95": 0.78,
-      "p99": 0.78
+      "p50": 0.2,
+      "p95": 0.27,
+      "p99": 0.27
      },
-     "peak_memory_mb": 2209
+     "peak_memory_mb": 2218
     },
     {
      "at_once": 2,
      "requests": 6,
      "answered": 6,
      "not_answered": {},
-     "wall_seconds": 2.21,
-     "total_tokens_per_second": 179.3,
+     "wall_seconds": 2.44,
+     "total_tokens_per_second": 197.9,
      "ttft_ms": {
-      "p50": 32,
-      "p95": 516,
-      "p99": 516
+      "p50": 31,
+      "p95": 512,
+      "p99": 512
      },
      "latency_s": {
-      "p50": 0.31,
-      "p95": 1.49,
-      "p99": 1.49
+      "p50": 0.77,
+      "p95": 1.51,
+      "p99": 1.51
      },
-     "peak_memory_mb": 2213
+     "peak_memory_mb": 2220
     },
     {
      "at_once": 4,
      "requests": 12,
      "answered": 12,
      "not_answered": {},
-     "wall_seconds": 3.25,
-     "total_tokens_per_second": 271.8,
+     "wall_seconds": 2.82,
+     "total_tokens_per_second": 315.5,
      "ttft_ms": {
-      "p50": 60,
-      "p95": 550,
-      "p99": 550
+      "p50": 47,
+      "p95": 554,
+      "p99": 554
      },
      "latency_s": {
-      "p50": 0.77,
-      "p95": 1.77,
-      "p99": 1.77
+      "p50": 0.8,
+      "p95": 1.71,
+      "p99": 1.71
      },
-     "peak_memory_mb": 2259
+     "peak_memory_mb": 2246
     },
     {
      "at_once": 8,
      "requests": 24,
      "answered": 24,
      "not_answered": {},
-     "wall_seconds": 4.89,
-     "total_tokens_per_second": 384.0,
+     "wall_seconds": 4.76,
+     "total_tokens_per_second": 398.7,
      "ttft_ms": {
-      "p50": 81,
-      "p95": 215,
-      "p99": 613
+      "p50": 106,
+      "p95": 130,
+      "p99": 131
      },
      "latency_s": {
-      "p50": 0.9,
-      "p95": 2.22,
-      "p99": 2.22
+      "p50": 0.83,
+      "p95": 2.61,
+      "p99": 2.61
      },
-     "peak_memory_mb": 2351
+     "peak_memory_mb": 2374
     },
     {
      "at_once": 16,
      "requests": 48,
      "answered": 48,
      "not_answered": {},
-     "wall_seconds": 7.25,
-     "total_tokens_per_second": 510.2,
+     "wall_seconds": 7.53,
+     "total_tokens_per_second": 493.1,
      "ttft_ms": {
-      "p50": 125,
-      "p95": 238,
-      "p99": 238
+      "p50": 107,
+      "p95": 257,
+      "p99": 258
      },
      "latency_s": {
-      "p50": 1.37,
-      "p95": 4.0,
-      "p99": 4.0
+      "p50": 1.27,
+      "p95": 3.58,
+      "p99": 3.58
      },
-     "peak_memory_mb": 2647
+     "peak_memory_mb": 2593
     },
     {
      "at_once": 32,
      "requests": 96,
      "answered": 96,
      "not_answered": {},
-     "wall_seconds": 12.32,
-     "total_tokens_per_second": 587.6,
+     "wall_seconds": 13.33,
+     "total_tokens_per_second": 544.2,
      "ttft_ms": {
-      "p50": 1733,
-      "p95": 2276,
-      "p99": 2874
+      "p50": 1869,
+      "p95": 2424,
+      "p99": 2629
      },
      "latency_s": {
-      "p50": 2.93,
-      "p95": 5.08,
-      "p99": 5.44
+      "p50": 3.04,
+      "p95": 5.49,
+      "p99": 5.73
      },
-     "peak_memory_mb": 3419
+     "peak_memory_mb": 3175
     }
    ],
    "mixed": [
@@ -2996,73 +3034,73 @@
      "requests": 16,
      "answered": 16,
      "not_answered": {},
-     "wall_seconds": 7.5,
-     "total_tokens_per_second": 160.5,
+     "wall_seconds": 7.54,
+     "total_tokens_per_second": 169.0,
      "ttft_ms": {
-      "p50": 151,
-      "p95": 1509,
-      "p99": 1509
+      "p50": 93,
+      "p95": 2288,
+      "p99": 2288
      },
      "latency_s": {
-      "p50": 2.79,
-      "p95": 5.87,
-      "p99": 5.87
+      "p50": 3.44,
+      "p95": 6.02,
+      "p99": 6.02
      },
-     "peak_memory_mb": 3758
+     "peak_memory_mb": 2817
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 14.41,
-     "total_tokens_per_second": 354.8,
+     "wall_seconds": 14.45,
+     "total_tokens_per_second": 349.2,
      "ttft_ms": {
-      "p50": 3233,
-      "p95": 4149,
-      "p99": 4599
+      "p50": 3687,
+      "p95": 5548,
+      "p99": 5923
      },
      "latency_s": {
-      "p50": 4.58,
-      "p95": 8.35,
-      "p99": 10.63
+      "p50": 6.49,
+      "p95": 7.53,
+      "p99": 10.5
      },
-     "peak_memory_mb": 4102
+     "peak_memory_mb": 2915
     }
    ],
    "long_document": {
     "documents": 3,
-    "ttft_ms_p50": 1153,
-    "ttft_ms_max": 1164
+    "ttft_ms_p50": 1305,
+    "ttft_ms_max": 1413
    },
    "json_schema": [
     {
      "at_once": 1,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 1.51,
-     "seconds_per_answer_p50": 0.66
+     "answers_per_second": 1.48,
+     "seconds_per_answer_p50": 0.68
     },
     {
      "at_once": 8,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 2.59,
-     "seconds_per_answer_p50": 3.04
+     "answers_per_second": 2.63,
+     "seconds_per_answer_p50": 2.98
     }
    ],
    "conversations": {
     "users": 4,
     "turns": 5,
-    "first_turn_ttft_ms_p50": 86,
-    "later_turns_ttft_ms_p50": 63,
-    "later_turns_ttft_ms_p95": 88,
-    "wall_seconds": 2.25
+    "first_turn_ttft_ms_p50": 76,
+    "later_turns_ttft_ms_p50": 49,
+    "later_turns_ttft_ms_p95": 58,
+    "wall_seconds": 1.46
    },
    "repeated": {
-    "first_answer_ms": 118,
-    "repeat_answer_ms_p50": 95.6,
-    "repeat_answer_ms_max": 96.2,
+    "first_answer_ms": 117,
+    "repeat_answer_ms_p50": 98.1,
+    "repeat_answer_ms_max": 98.7,
     "repeats": 10,
     "answered": 10,
     "served_from_answer_cache": 0
@@ -3070,7 +3108,7 @@
    "alone": {
     "requests": 3,
     "ttft_ms_p50": 21,
-    "tokens_per_second_p50": 174.9
+    "tokens_per_second_p50": 170.1
    },
    "lanes_or_parallel": 16,
    "stopped": {
@@ -3105,114 +3143,114 @@
      "requests": 3,
      "answered": 3,
      "not_answered": {},
-     "wall_seconds": 1.78,
-     "total_tokens_per_second": 160.9,
+     "wall_seconds": 1.8,
+     "total_tokens_per_second": 159.0,
      "ttft_ms": {
       "p50": 24,
-      "p95": 38,
-      "p99": 38
+      "p95": 25,
+      "p99": 25
      },
      "latency_s": {
-      "p50": 0.78,
+      "p50": 0.8,
       "p95": 0.8,
       "p99": 0.8
      },
-     "peak_memory_mb": 1052
+     "peak_memory_mb": 1050
     },
     {
      "at_once": 2,
      "requests": 6,
      "answered": 6,
      "not_answered": {},
-     "wall_seconds": 1.74,
-     "total_tokens_per_second": 174.4,
+     "wall_seconds": 1.79,
+     "total_tokens_per_second": 169.5,
      "ttft_ms": {
-      "p50": 31,
-      "p95": 517,
-      "p99": 517
+      "p50": 30,
+      "p95": 526,
+      "p99": 526
      },
      "latency_s": {
-      "p50": 0.34,
+      "p50": 0.35,
       "p95": 1.04,
       "p99": 1.04
      },
-     "peak_memory_mb": 1054
+     "peak_memory_mb": 1053
     },
     {
      "at_once": 4,
      "requests": 12,
      "answered": 12,
      "not_answered": {},
-     "wall_seconds": 2.83,
-     "total_tokens_per_second": 297.8,
+     "wall_seconds": 2.92,
+     "total_tokens_per_second": 288.8,
      "ttft_ms": {
-      "p50": 64,
-      "p95": 551,
-      "p99": 551
+      "p50": 49,
+      "p95": 571,
+      "p99": 571
      },
      "latency_s": {
-      "p50": 0.78,
+      "p50": 0.85,
       "p95": 1.74,
       "p99": 1.74
      },
-     "peak_memory_mb": 1098
+     "peak_memory_mb": 1078
     },
     {
      "at_once": 8,
      "requests": 24,
      "answered": 24,
      "not_answered": {},
-     "wall_seconds": 4.91,
-     "total_tokens_per_second": 380.1,
+     "wall_seconds": 5.15,
+     "total_tokens_per_second": 362.2,
      "ttft_ms": {
-      "p50": 747,
-      "p95": 1280,
-      "p99": 1306
+      "p50": 865,
+      "p95": 1354,
+      "p99": 1390
      },
      "latency_s": {
-      "p50": 1.28,
-      "p95": 2.14,
-      "p99": 2.49
+      "p50": 1.51,
+      "p95": 2.54,
+      "p99": 2.66
      },
-     "peak_memory_mb": 1217
+     "peak_memory_mb": 1177
     },
     {
      "at_once": 16,
      "requests": 48,
      "answered": 48,
      "not_answered": {},
-     "wall_seconds": 9.8,
-     "total_tokens_per_second": 389.7,
+     "wall_seconds": 9.98,
+     "total_tokens_per_second": 375.8,
      "ttft_ms": {
-      "p50": 2367,
-      "p95": 2779,
-      "p99": 2859
+      "p50": 2542,
+      "p95": 2982,
+      "p99": 3065
      },
      "latency_s": {
-      "p50": 2.9,
-      "p95": 3.9,
-      "p99": 4.05
+      "p50": 3.03,
+      "p95": 3.94,
+      "p99": 4.27
      },
-     "peak_memory_mb": 1395
+     "peak_memory_mb": 1320
     },
     {
      "at_once": 32,
      "requests": 96,
      "answered": 96,
      "not_answered": {},
-     "wall_seconds": 18.13,
-     "total_tokens_per_second": 390.3,
+     "wall_seconds": 18.71,
+     "total_tokens_per_second": 372.4,
      "ttft_ms": {
-      "p50": 5158,
-      "p95": 5806,
-      "p99": 6141
+      "p50": 5360,
+      "p95": 5924,
+      "p99": 6220
      },
      "latency_s": {
-      "p50": 5.66,
-      "p95": 6.79,
-      "p99": 7.15
+      "p50": 5.86,
+      "p95": 7.15,
+      "p99": 7.28
      },
-     "peak_memory_mb": 1637
+     "peak_memory_mb": 1464
     }
    ],
    "mixed": [
@@ -3221,38 +3259,38 @@
      "requests": 16,
      "answered": 16,
      "not_answered": {},
-     "wall_seconds": 5.43,
-     "total_tokens_per_second": 220.9,
+     "wall_seconds": 5.64,
+     "total_tokens_per_second": 212.6,
      "ttft_ms": {
-      "p50": 788,
-      "p95": 2539,
-      "p99": 2539
+      "p50": 1047,
+      "p95": 2498,
+      "p99": 2498
      },
      "latency_s": {
-      "p50": 2.31,
-      "p95": 3.89,
-      "p99": 3.89
+      "p50": 2.32,
+      "p95": 4.81,
+      "p99": 4.81
      },
-     "peak_memory_mb": 1798
+     "peak_memory_mb": 1624
     },
     {
      "at_once": 32,
      "requests": 64,
      "answered": 64,
      "not_answered": {},
-     "wall_seconds": 17.13,
-     "total_tokens_per_second": 285.6,
+     "wall_seconds": 18.48,
+     "total_tokens_per_second": 264.7,
      "ttft_ms": {
-      "p50": 6480,
-      "p95": 8593,
-      "p99": 8753
+      "p50": 6797,
+      "p95": 9000,
+      "p99": 9605
      },
      "latency_s": {
-      "p50": 6.91,
-      "p95": 9.67,
-      "p99": 9.85
+      "p50": 7.4,
+      "p95": 10.25,
+      "p99": 10.71
      },
-     "peak_memory_mb": 2111
+     "peak_memory_mb": 1894
     }
    ],
    "json_schema": [
@@ -3260,15 +3298,15 @@
      "at_once": 1,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 1.51,
-     "seconds_per_answer_p50": 0.65
+     "answers_per_second": 1.49,
+     "seconds_per_answer_p50": 0.66
     },
     {
      "at_once": 8,
      "requests": 16,
      "valid": 16,
-     "answers_per_second": 3.28,
-     "seconds_per_answer_p50": 2.37
+     "answers_per_second": 3.37,
+     "seconds_per_answer_p50": 2.34
     }
    ],
    "lanes_or_parallel": 4,
@@ -3298,12 +3336,12 @@
     },
     "keep_alive": -1
    },
-   "capacity_requests_per_second": 3.77,
+   "capacity_requests_per_second": 4.07,
    "flood": [
     {
      "requests": 500,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 81.8,
+     "makespan_seconds": 88.1,
      "answered_first_try": 500,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -3313,33 +3351,33 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 41.8,
-      "p95": 78.2,
-      "p99": 81.2
+      "p50": 44.7,
+      "p95": 84.9,
+      "p99": 87.2
      },
      "tokens_per_second_by_10s": [
-      261.6,
-      263.4,
-      291.0,
-      319.1,
-      261.6,
-      328.8,
-      258.4,
-      294.1,
-      121.3
+      216.0,
+      254.0,
+      265.5,
+      275.3,
+      301.9,
+      283.2,
+      275.9,
+      292.3,
+      235.5
      ],
-     "peak_memory_mb": 4717,
+     "peak_memory_mb": 3716,
      "memory_mb_by_third": [
-      3266,
-      4133,
-      3616
+      3304,
+      3139,
+      2829
      ],
      "server_processes_changed": false
     },
     {
      "requests": 2000,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 343.8,
+     "makespan_seconds": 378.5,
      "answered_first_try": 2000,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -3349,52 +3387,55 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 165.3,
-      "p95": 326.6,
-      "p99": 340.8
+      "p50": 185.3,
+      "p95": 359.9,
+      "p99": 373.9
      },
      "tokens_per_second_by_10s": [
-      257.4,
-      286.2,
-      290.6,
-      277.4,
-      296.4,
-      287.1,
-      289.7,
-      295.0,
-      326.6,
-      236.9,
-      277.2,
-      291.3,
-      336.0,
-      259.2,
-      298.5,
-      284.2,
-      322.2,
-      269.8,
-      287.1,
-      251.2,
-      324.4,
-      245.4,
-      263.6,
+      213.2,
+      254.2,
+      274.0,
+      281.9,
+      264.2,
+      272.7,
+      252.6,
+      259.4,
+      198.6,
+      240.3,
+      224.1,
+      267.8,
+      289.9,
+      250.8,
+      268.3,
+      280.4,
+      293.4,
+      282.3,
+      261.1,
+      238.5,
+      263.4,
+      284.8,
+      247.0,
+      239.5,
+      271.1,
+      219.8,
+      242.6,
+      209.9,
+      182.2,
+      235.3,
+      247.2,
+      255.4,
+      226.7,
+      286.7,
+      213.3,
+      251.5,
       291.5,
-      220.4,
-      276.0,
-      253.8,
-      227.4,
-      268.5,
-      290.7,
-      254.4,
-      228.4,
-      266.0,
-      296.1,
-      117.5
+      210.6
      ],
-     "peak_memory_mb": 3348,
+     "peak_memory_mb": 3081,
      "memory_mb_by_third": [
-      3039,
-      3051,
-      3145
+      2702,
+      2719,
+      2560
      ],
      "server_processes_changed": false
     }
@@ -3402,11 +3443,11 @@
    "arrival_rate": [
     {
      "times_capacity": 1.5,
-     "requests_per_second": 5.66,
-     "requests": 339,
-     "arrival_seconds": 59.7,
-     "makespan_seconds": 62.7,
-     "answered_first_try": 339,
+     "requests_per_second": 6.1,
+     "requests": 366,
+     "arrival_seconds": 59.8,
+     "makespan_seconds": 73.4,
+     "answered_first_try": 366,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -3415,34 +3456,35 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 3.9,
-      "p95": 5.5,
-      "p99": 5.8
+      "p50": 9.2,
+      "p95": 14.1,
+      "p99": 14.9
      },
      "tokens_per_second_by_10s": [
-      184.0,
-      243.7,
-      257.8,
-      274.4,
-      283.1,
-      291.1,
-      85.5
+      187.1,
+      199.8,
+      278.4,
+      200.0,
+      284.7,
+      262.3,
+      213.4,
+      133.2
      ],
-     "peak_memory_mb": 3119,
+     "peak_memory_mb": 2869,
      "memory_mb_by_third": [
-      3035,
-      2975,
-      2925
+      2522,
+      2584,
+      2762
      ],
      "server_processes_changed": false
     },
     {
      "times_capacity": 3.0,
-     "requests_per_second": 11.32,
-     "requests": 679,
+     "requests_per_second": 12.2,
+     "requests": 732,
      "arrival_seconds": 59.9,
-     "makespan_seconds": 125.5,
-     "answered_first_try": 679,
+     "makespan_seconds": 144.8,
+     "answered_first_try": 732,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -3451,30 +3493,32 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 35.7,
-      "p95": 64.1,
-      "p99": 66.4
+      "p50": 45.2,
+      "p95": 82.2,
+      "p99": 85.4
      },
      "tokens_per_second_by_10s": [
-      196.5,
-      269.2,
-      217.1,
-      289.3,
-      262.6,
-      218.0,
-      275.4,
-      280.2,
-      257.7,
-      251.3,
-      268.2,
-      274.3,
-      189.6
+      157.0,
+      264.4,
+      213.2,
+      281.2,
+      207.1,
+      261.9,
+      206.6,
+      278.8,
+      225.5,
+      265.0,
+      229.3,
+      235.5,
+      276.4,
+      208.7,
+      183.0
      ],
-     "peak_memory_mb": 3192,
+     "peak_memory_mb": 2915,
      "memory_mb_by_third": [
-      3051,
-      3042,
-      2959
+      2771,
+      2602,
+      2658
      ],
      "server_processes_changed": false
     }
@@ -3506,12 +3550,12 @@
     },
     "keep_alive": -1
    },
-   "capacity_requests_per_second": 4.36,
+   "capacity_requests_per_second": 4.09,
    "flood": [
     {
      "requests": 500,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 102.6,
+     "makespan_seconds": 112.3,
      "answered_first_try": 500,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -3521,35 +3565,36 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 52.1,
-      "p95": 97.7,
-      "p99": 101.9
+      "p50": 57.1,
+      "p95": 107.0,
+      "p99": 111.2
      },
      "tokens_per_second_by_10s": [
-      220.9,
-      214.4,
-      240.4,
-      189.5,
-      256.3,
-      222.3,
-      225.1,
-      202.6,
-      234.1,
-      238.0,
-      61.1
+      206.6,
+      184.1,
+      196.0,
+      227.0,
+      216.7,
+      200.9,
+      218.3,
+      170.4,
+      223.7,
+      194.2,
+      206.8,
+      57.3
      ],
-     "peak_memory_mb": 3365,
+     "peak_memory_mb": 3256,
      "memory_mb_by_third": [
-      1769,
-      2462,
-      3075
+      1774,
+      2382,
+      2968
      ],
      "server_processes_changed": false
     },
     {
      "requests": 2000,
      "arrival_seconds": 0.0,
-     "makespan_seconds": 417.9,
+     "makespan_seconds": 452.4,
      "answered_first_try": 2000,
      "answered_after_resending": 0,
      "never_answered": 0,
@@ -3559,59 +3604,63 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 206.0,
-      "p95": 395.6,
-      "p99": 413.0
+      "p50": 222.9,
+      "p95": 428.0,
+      "p99": 446.9
      },
      "tokens_per_second_by_10s": [
-      244.5,
-      184.8,
-      233.3,
-      218.3,
-      240.5,
-      213.0,
-      231.5,
-      240.9,
-      204.4,
-      249.7,
-      207.3,
-      237.0,
-      227.4,
-      211.4,
+      204.9,
+      194.1,
+      201.2,
+      214.6,
+      217.5,
+      194.9,
+      213.9,
+      210.0,
+      229.5,
+      200.1,
+      189.9,
+      216.7,
+      218.6,
+      228.6,
+      164.8,
+      216.2,
       220.0,
-      229.2,
-      243.8,
-      203.1,
-      242.0,
-      210.5,
-      222.1,
-      231.5,
+      219.7,
+      202.4,
+      183.6,
+      229.5,
+      196.3,
+      196.6,
+      209.3,
+      213.2,
+      227.0,
+      189.3,
+      224.9,
+      191.7,
+      217.4,
+      222.3,
       212.4,
-      245.8,
-      208.9,
-      233.0,
-      251.4,
-      207.7,
-      227.9,
-      233.7,
-      205.0,
-      247.7,
-      217.0,
-      215.5,
-      237.8,
-      206.3,
-      217.9,
-      244.5,
-      206.1,
-      214.9,
-      235.8,
-      171.1
+      180.7,
+      210.8,
+      223.2,
+      231.9,
+      196.7,
+      186.2,
+      205.9,
+      200.2,
+      210.8,
+      217.3,
+      214.2,
+      201.5,
+      174.5,
+      57.0
      ],
-     "peak_memory_mb": 6399,
+     "peak_memory_mb": 4347,
      "memory_mb_by_third": [
-      4685,
-      3013,
-      1719
+      2820,
+      1521,
+      1741
      ],
      "server_processes_changed": false
     }
@@ -3619,11 +3668,11 @@
    "arrival_rate": [
     {
      "times_capacity": 1.5,
-     "requests_per_second": 6.53,
-     "requests": 392,
+     "requests_per_second": 6.13,
+     "requests": 368,
      "arrival_seconds": 59.8,
-     "makespan_seconds": 86.1,
-     "answered_first_try": 392,
+     "makespan_seconds": 87.4,
+     "answered_first_try": 368,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -3632,36 +3681,36 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 13.4,
-      "p95": 25.5,
-      "p99": 26.6
+      "p50": 14.2,
+      "p95": 26.4,
+      "p99": 27.9
      },
      "tokens_per_second_by_10s": [
-      214.1,
-      241.9,
-      192.5,
-      221.7,
-      241.5,
-      196.6,
-      199.1,
-      206.4,
-      168.5
+      180.8,
+      197.3,
+      218.7,
+      208.6,
+      207.7,
+      195.2,
+      192.9,
+      186.8,
+      167.1
      ],
-     "peak_memory_mb": 1948,
+     "peak_memory_mb": 1721,
      "memory_mb_by_third": [
-      1687,
-      1745,
-      1766
+      1616,
+      1625,
+      1601
      ],
      "server_processes_changed": false
     },
     {
      "times_capacity": 3.0,
-     "requests_per_second": 13.07,
-     "requests": 784,
+     "requests_per_second": 12.27,
+     "requests": 736,
      "arrival_seconds": 59.9,
-     "makespan_seconds": 176.0,
-     "answered_first_try": 784,
+     "makespan_seconds": 175.7,
+     "answered_first_try": 736,
      "answered_after_resending": 0,
      "never_answered": 0,
      "never_answered_by_reason": {},
@@ -3670,35 +3719,35 @@
      "timed_out": 0,
      "most_tries": 1,
      "latency_s": {
-      "p50": 59.1,
-      "p95": 110.7,
-      "p99": 114.6
+      "p50": 58.8,
+      "p95": 109.5,
+      "p99": 115.2
      },
      "tokens_per_second_by_10s": [
-      197.3,
-      185.4,
-      212.4,
-      226.6,
-      216.4,
-      184.4,
-      206.5,
-      226.7,
-      228.5,
-      196.5,
-      199.3,
-      233.4,
-      218.1,
-      212.7,
-      195.7,
-      234.2,
-      230.9,
-      114.3
+      191.0,
+      193.7,
+      207.8,
+      192.1,
+      188.0,
+      188.8,
+      186.5,
+      203.2,
+      217.7,
+      196.4,
+      216.3,
+      206.1,
+      191.7,
+      190.3,
+      195.1,
+      199.6,
+      195.4,
+      131.4
      ],
-     "peak_memory_mb": 1978,
+     "peak_memory_mb": 1749,
      "memory_mb_by_third": [
-      1868,
-      1865,
-      1783
+      1580,
+      1561,
+      1633
      ],
      "server_processes_changed": false
     }
@@ -3733,7 +3782,7 @@
    "alone": {
     "requests": 3,
     "ttft_ms_p50": 43,
-    "tokens_per_second_p50": 83.3
+    "tokens_per_second_p50": 84.8
    },
    "lanes_or_parallel": 16,
    "stopped": {
