@@ -297,12 +297,14 @@ def figures(report: dict) -> dict:
                                               ["total_tokens_per_second"]) for n in levels],
             "ttft_p95_ms": [over_rounds(runtime, config, lambda r, n=n: level(r["shared_prompt"], n)
                                         ["ttft_ms"]["p95"]) for n in levels]}
-    for name in SERIES:
-        out["json"][name] = {key: over_rounds(name, best, lambda r, key=key: r["json_schema"][-1][key])
+    for name, runtime, config, flood_config in (
+            ("oragon", "oragon", best, "best settings + max_queue_wait=10"),
+            ("ollama", "ollama", best, "best settings, overload"),
+            ("ollama_matched", "ollama", matched, f"{matched}, overload")):
+        out["json"][name] = {key: over_rounds(runtime, config, lambda r, key=key: r["json_schema"][-1][key])
                              for key in ("at_once", "requests", "valid", "answers_per_second")}
-        flood_config = "best settings + max_queue_wait=10" if name == "oragon" else "best settings, overload"
         out["flood"][name] = {
-            key: over_rounds(name, flood_config, lambda r, key=key: r["flood"][-1][key])
+            key: over_rounds(runtime, flood_config, lambda r, key=key: r["flood"][-1][key])
             for key in ("requests", "makespan_seconds", "answered_first_try", "answered_after_resending",
                         "never_answered", "peak_memory_mb")}
     out["first"] = {
@@ -311,9 +313,14 @@ def figures(report: dict) -> dict:
         "oragon": over_rounds("oragon", best, lambda r: r["first_request"]["first_with_system_prompt_ttft_ms"]),
         "ollama": over_rounds("ollama", best, lambda r: r["first_request"]["first_with_system_prompt_ttft_ms"]),
     }
+    cache_runs = [run for run in runs if run.get("config") == "best settings + answer_cache"]
     out["repeat"] = {
+        # Only the rounds the cache served: a median across a hit and a miss describes neither.
         "oragon_answer_cache": over_rounds("oragon", "best settings + answer_cache",
-                                           lambda r: r["repeated"]["repeat_answer_ms_p50"]),
+                                           lambda r: r["repeated"]["repeat_answer_ms_p50"]
+                                           if r["repeated"].get("served_from_answer_cache") else None),
+        "cache_rounds": (sum(1 for run in cache_runs if run["repeated"].get("served_from_answer_cache")),
+                         len(cache_runs)),
         "ollama": over_rounds("ollama", best, lambda r: r["repeated"]["repeat_answer_ms_p50"]),
     }
     return out
@@ -333,12 +340,15 @@ def bar_panel(x0: float, top: float, width: float, title: str, note: str, rows: 
         parts.append(text(x0 + 6, y + 6, label_text, "ink", 12))
         if isinstance(value, (int, float)):
             length = max(value / longest * span, 3)
-            slot = f"s{SERIES[runtime]}"
+            slot = f"s{SERIES[DASHED.get(runtime, runtime)]}"
+            # A second setting of the same runtime: its colour, lighter, and named in the label.
+            lighter = ' fill-opacity="0.55"' if runtime in DASHED else ""
             if length > 4:
                 parts.append(f'<path d="M{x0:.1f},{y + 12:.1f} h{length - 4:.1f} a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 '
-                             f'h{-(length - 4):.1f} z" class="{slot}" stroke="none"/>')
+                             f'h{-(length - 4):.1f} z" class="{slot}" stroke="none"{lighter}/>')
             else:
-                parts.append(f'<rect x="{x0:.1f}" y="{y + 12:.1f}" width="{length:.1f}" height="16" class="{slot}"/>')
+                parts.append(f'<rect x="{x0:.1f}" y="{y + 12:.1f}" width="{length:.1f}" height="16" '
+                             f'class="{slot}"{lighter}/>')
             parts.append(text(x0 + length + 6, y + 25, shown, "ink", 11))
         y += 42
     return parts
@@ -400,20 +410,22 @@ def render_scenarios(report: dict) -> str:
     parts += line_panel(columns[1], "First token, 95th percentile", "same requests, lower is better", "ms",
                         {n: line(n, "ttft_p95_ms") for n in shown}, levels, row_one, 190, width)
     flood = fig["flood"]
+    in_flood = [name for name in shown if flood[name]["makespan_seconds"]["value"] is not None]
     flood_rows = []
-    for name in SERIES:
+    for name in in_flood:
         f = flood[name]
-        flood_rows.append((f"{NAMES[name]}: {number(f['answered_first_try']['value'] or 0)} first try, "
+        flood_rows.append((f"{names[name]}: {number(f['answered_first_try']['value'] or 0)} first try, "
                            f"{number(f['answered_after_resending']['value'] or 0)} resent",
                            name, f["makespan_seconds"]["value"], _fmt(f["makespan_seconds"]["value"], "s")))
     count = flood["oragon"]["requests"]["value"] or flood["ollama"]["requests"]["value"] or 0
     parts += bar_panel(columns[2], row_one, width, f"{number(count)} requests at once",
                        "time until every one was answered", flood_rows)
-    never = sum((flood[name]["never_answered"]["high"] or 0) for name in SERIES)
-    parts.append(text(columns[2], row_one + 110, f"never answered: {never} on both" if never == 0 else
-                      "never answered: " + ", ".join(f"{NAMES[n]} {number(flood[n]['never_answered']['high'] or 0)}"
-                                                     for n in SERIES), "ink-2", 11))
-    parts.append(text(columns[2], row_one + 126, "declined requests kept and resent by the client", "ink-2", 11))
+    notes_at = row_one + 8 + 42 * len(in_flood) + 14
+    never = sum((flood[name]["never_answered"]["high"] or 0) for name in in_flood)
+    parts.append(text(columns[2], notes_at, "never answered: 0 in every run" if never == 0 else
+                      "never answered: " + ", ".join(f"{names[n]} {number(flood[n]['never_answered']['high'] or 0)}"
+                                                     for n in in_flood), "ink-2", 11))
+    parts.append(text(columns[2], notes_at + 16, "declined requests kept and resent by the client", "ink-2", 11))
 
     first = fig["first"]
     parts += bar_panel(columns[0], row_two, width, "First request with the long prompt",
@@ -423,23 +435,28 @@ def render_scenarios(report: dict) -> str:
         ("Oragon, no warm-up", "oragon", first["oragon"]["value"], _fmt(first["oragon"]["value"], "ms")),
         ("Ollama, model preloaded", "ollama", first["ollama"]["value"], _fmt(first["ollama"]["value"], "ms"))])
     repeat = fig["repeat"]
+    served, rounds = repeat["cache_rounds"]
+    cache_label = "Oragon, answer_cache" + (f" ({served} of {rounds} rounds)" if served < rounds else "")
     parts += bar_panel(columns[1], row_two, width, "The same question again", "whole answer, lower is better", [
-        ("Oragon, answer_cache", "oragon", repeat["oragon_answer_cache"]["value"],
+        (cache_label, "oragon", repeat["oragon_answer_cache"]["value"],
          _fmt(repeat["oragon_answer_cache"]["value"], "ms")),
         ("Ollama", "ollama", repeat["ollama"]["value"], _fmt(repeat["ollama"]["value"], "ms"))])
     js = fig["json"]
     at_once = number(js["oragon"]["at_once"]["value"] or js["ollama"]["at_once"]["value"] or 0)
     parts += bar_panel(columns[2], row_two, width, "JSON that must match a schema",
                        f"{at_once} at once, per second, higher is better", [
-        (f"{NAMES[n]}: {number(js[n]['valid']['low'] or 0)} of {number(js[n]['requests']['value'] or 0)} valid", n,
+        (f"{names[n]}: {number(js[n]['valid']['low'] or 0)} of {number(js[n]['requests']['value'] or 0)} valid", n,
          js[n]["answers_per_second"]["value"], _fmt(js[n]["answers_per_second"]["value"], "per s"))
-        for n in SERIES])
+        for n in shown if js[n]["answers_per_second"]["value"] is not None])
     machine = report.get("machine") or {}
     where = machine.get("chip") or machine.get("processor") or "unknown machine"
     if machine.get("memory_gb"):
         where += f", {number(machine['memory_gb'])} GB"
     versions = report.get("versions") or {}
-    caption_text = " · ".join([where, f"Oragon {versions.get('oragon', '?')}", f"Ollama {versions.get('ollama', '?')}",
+    oragon = f"Oragon {versions.get('oragon', '?')}"
+    if "next release" in str(report.get("oragon_engine")):
+        oragon += " SDK, next release's engine"
+    caption_text = " · ".join([where, oragon, f"Ollama {versions.get('ollama', '?')}",
                                "medians of " + str(max((r.get("round", 0) for r in report.get("runs", [])), default=0))
                                + " rounds", str(machine.get("measured_at") or "")[:10]])
     parts.append(text(left - 40, SCENARIO_HEIGHT - 14, caption_text, "ink-2", 11))
@@ -469,11 +486,17 @@ def describe_scenarios(fig: dict, names: dict) -> str:
     sentences.append(f"First request with the system prompt: Oragon with warm_prompt "
                      f"{value(first['oragon_warm_prompt'], 'ms')}, Oragon without {value(first['oragon'], 'ms')}, "
                      f"Ollama with the model preloaded {value(first['ollama'], 'ms')}.")
-    sentences.append(f"The same question again: Oragon with answer_cache {value(repeat['oragon_answer_cache'], 'ms')}, "
+    served, rounds = repeat["cache_rounds"]
+    sentences.append(f"The same question again: Oragon with answer_cache {value(repeat['oragon_answer_cache'], 'ms')} "
+                     f"in the {served} of {rounds} rounds its cache served, "
                      f"Ollama {value(repeat['ollama'], 'ms')}.")
-    js = fig["json"]
-    sentences.append(f"JSON that must match a schema: Oragon {value(js['oragon']['answers_per_second'], 'per s')}, "
-                     f"Ollama {value(js['ollama']['answers_per_second'], 'per s')}.")
+    js, flood = fig["json"], fig["flood"]["ollama_matched"]
+    if flood["makespan_seconds"]["value"] is not None:
+        sentences.append(f"{names['ollama_matched']}, {number(flood['requests']['value'] or 0)} requests at once: "
+                         f"every one answered in {value(flood['makespan_seconds'], 's')}.")
+    sentences.append("JSON that must match a schema: " + ", ".join(
+        f"{names[n]} {value(js[n]['answers_per_second'], 'per s')}"
+        for n in ("oragon", "ollama", "ollama_matched") if js[n]["answers_per_second"]["value"] is not None) + ".")
     return " ".join(sentences)
 
 
