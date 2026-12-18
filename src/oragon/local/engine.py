@@ -689,13 +689,33 @@ def _resolve_model(model: typing.Optional[LocalModels]) -> typing.Optional[str]:
     )
 
 
-def _refresh_licence(key: typing.Optional["LicenseKey"] = None) -> typing.Optional[str]:
+#: Lanes every build serves without a licence. Used only to know whether a
+#: start must wait for a licence; the engine decides what it grants.
+_FREE_LANES = 4
+
+#: The longest a start waits for a missing or expired licence before it goes
+#: ahead on the free tier, the renewal carrying on behind it. The Rust SDK
+#: waits the same (`licence::RENEWAL_WAIT`).
+_LICENCE_WAIT_S = 10.0
+
+
+def _refresh_licence(key: typing.Optional["LicenseKey"] = None, waits_in_full: bool = True) -> typing.Optional[str]:
     """Renew this machine's licence if it is due, and say why the engine will
     refuse it, if it will (`licence_refusal`).
 
     Fetching is the SDK's half of licensing and stays here, because it is
     network work. The engine resolves the licence file itself and judges it;
     this only renews, and passes on the engine's verdict for a log line.
+
+    A licence that is still valid is renewed in the background: the engine
+    runs on it now and reads the new file when it lands. One that is missing
+    or has run out is waited for, so the engine starts licensed, but no more
+    than `_LICENCE_WAIT_S` unless the start depends on it (`waits_in_full`:
+    more lanes than the free four, asked for by number). Past that wait the
+    start goes ahead on the free tier, the renewal carries on, and the
+    engine takes the licence up when it lands. So a licence server that is
+    slow, down or silently blocked holds a start up for seconds, never for
+    the server timeout. The Rust SDK does the same (`licence::prepare`).
 
     Only when this machine has credentials or a cached licence at all; a
     machine that never activated does not go looking for a server. Any licence
@@ -708,6 +728,17 @@ def _refresh_licence(key: typing.Optional["LicenseKey"] = None) -> typing.Option
         path = _licensing.license_path(key)
         if _licensing.load_credentials(key=key) is None and not path.exists():
             return None
+        if _licensing.license_status(path).get("valid"):
+            _licensing.renew_in_background(key=key)
+            return _licensing.licence_refusal(path)
+        if not waits_in_full:
+            done = _licensing.renew_in_background(key=key)
+            if done is not None and not done.wait(_LICENCE_WAIT_S):
+                warn(log, "licence_renewal_pending",
+                     "the licence server has not answered in %.0f s, so this start goes ahead on up "
+                     "to %d lanes; the licence is used as soon as it arrives, and its lanes from the "
+                     "next start", _LICENCE_WAIT_S, _FREE_LANES)
+            return _licensing.licence_refusal(path)
         renewed = _licensing.check_in(key=key)
         # Renewal waits for the end of the window; the records do not.
         _licensing.upload_in_background(key=key)
@@ -2001,7 +2032,8 @@ class LocalEngine:
             # reports (telemetry beside it), both uploaded at check-in. Here
             # that only means keeping the licence fresh, and saying so when
             # the engine will not accept it.
-            self._licence_refused = _refresh_licence(key)
+            self._licence_refused = _refresh_licence(
+                key, waits_in_full=self._slots is not None and self._slots > _FREE_LANES)
         if key is not None:
             # Named even before the file exists (offline at the first start):
             # the engine then runs as the free tier and reads the licence

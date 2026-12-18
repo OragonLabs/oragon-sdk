@@ -166,6 +166,14 @@ def _try_chat(args) -> int:
         _resolve_binary,
     )
 
+    # Said before the engine or a model is looked for, let alone fetched.
+    if args.tunnel:
+        from .local.tunnel import SWITCHED_OFF, tunnels_allowed
+
+        if not tunnels_allowed():
+            log.error("%s", SWITCHED_OFF)
+            return 1
+
     try:
         binary = _resolve_binary()
     except FileNotFoundError as exc:

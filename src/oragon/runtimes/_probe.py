@@ -30,6 +30,12 @@ _CACHE_SECONDS = 24 * 3600
 _CACHE_MAX_ENTRIES = 256
 
 
+#: What Oragon's engine does that a server may not, in the words
+#: `Capabilities.lacks()` and `oragon doctor` use for it.
+ENFORCED_OUTPUT = "output enforced while the model writes"
+TURNS_AWAY_BUSY = "turning away work it cannot start in time, with a retryable busy"
+
+
 @dataclasses.dataclass(frozen=True)
 class Capabilities:
     """What a server and model support, as far as can be known.
@@ -54,11 +60,16 @@ class Capabilities:
     transcription: typing.Optional[bool] = None
     rerank: typing.Optional[bool] = None
     responses: typing.Optional[bool] = None
-    #: Whether the server enforces a JSON schema while the model writes. Only
-    #: Oragon's engine is known to; elsewhere output is checked afterwards.
+    #: Whether the server enforces a JSON schema while the model writes:
+    #: Oragon's engine, and a server that takes JSON schemas (Ollama, the
+    #: llama.cpp server, vLLM, LM Studio and OpenAI enforce what they take).
+    #: The SDK checks the output either way.
     enforced_schema: bool = False
-    #: Whether the server batches requests and answers "busy" with a bounded
-    #: queue. Only Oragon's engine is known to.
+    #: Whether the server turns away work it cannot start in time, before
+    #: generating anything, with a retryable "busy": its queue bounded by
+    #: depth, memory and wait. Only Oragon's engine is known to. Servers
+    #: still run many requests at once in their own way (vLLM batches,
+    #: llama.cpp and Ollama run parallel slots).
     bounded_queue: bool = False
 
     def lacks(self) -> typing.List[str]:
@@ -76,10 +87,10 @@ class Capabilities:
             missing.append("embeddings")
         if self.context_source != "server":
             missing.append("reporting its context size (input may be cut without warning)")
-        if not self.enforced_schema:
-            missing.append("output enforced while the model writes")
+        if not self.enforced_schema and self.json_schema is not False:
+            missing.append(ENFORCED_OUTPUT)
         if not self.bounded_queue:
-            missing.append("a bounded queue that answers busy")
+            missing.append(TURNS_AWAY_BUSY)
         return missing
 
     def to_dict(self) -> typing.Dict[str, typing.Any]:
@@ -272,7 +283,8 @@ def probe(
                 found["tools"] = _test_request(client, server, api_key, model, {"tools": [_ECHO_TOOL]})
     oragon = server.runtime == "oragon"
     caps = Capabilities(
-        runtime=server.runtime, model=model, enforced_schema=oragon, bounded_queue=oragon,
+        runtime=server.runtime, model=model, bounded_queue=oragon,
+        enforced_schema=oragon or found.get("json_schema") is True,
         **{k: v for k, v in found.items() if k in {f.name for f in dataclasses.fields(Capabilities)}},
     )
     _write_cache(key, caps)
