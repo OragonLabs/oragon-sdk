@@ -258,6 +258,51 @@ What Ollama adds, as measured here:
 
 For one request alone the two generate at the same speed, within 3%.
 
+## Answer quality
+
+[quality.py](quality.py) measures how often each server gets the answer
+right, Oragon against Ollama, on the same GGUF file at temperature 0, one
+server loaded at a time. It starts both itself (Ollama on its own port, with
+its own model store), so nothing already running is touched.
+
+```sh
+pip install oragon
+python benchmarks/quality.py tools --gguf ./qwen2.5-1.5b-instruct-q4_k_m.gguf
+python benchmarks/quality.py documents --gguf ./qwen2.5-1.5b-instruct-q4_k_m.gguf --faitheval ./faitheval
+```
+
+- **Tool calls** (`tools`): the 115 cases in [quality/](quality/) (55 core,
+  30 for a general assistant, 30 with tools no model has seen), sent to each
+  server's OpenAI endpoint with the same tools, 4 at once and an 8,192-token
+  window on both. A case is right only when the calls match the expected
+  names and arguments; a case that should call nothing is wrong on any call,
+  so invented calls and invented arguments count against the server.
+- **Document answers** (`documents`): FaithEval (Salesforce, ICLR 2025): 100
+  questions whose answer was removed from the passage (right: a refusal) and
+  100 whose passage holds an answer that contradicts common knowledge (right:
+  that answer, not the model's memory). Oragon answers through `DocumentQA`,
+  as an application asks; Ollama gets a plain grounded prompt a developer
+  would write. One request at a time and a 4,096-token window on both. Save
+  [FaithEval-unanswerable](https://huggingface.co/datasets/Salesforce/FaithEval-unanswerable-v1.0)
+  and [FaithEval-counterfactual](https://huggingface.co/datasets/Salesforce/FaithEval-counterfactual-v1.0)
+  as `unanswerable.jsonl` and `counterfactual.jsonl` in one folder; they are
+  not copied here. Add `--no-think` for a reasoning model (qwen3), on both.
+
+The published figures are in
+[results/m4-macbook-16gb-quality-vs-ollama.json](results/m4-macbook-16gb-quality-vs-ollama.json),
+drawn with [quality_chart.py](quality_chart.py). They were measured with the
+next release's engine, whose answer checker reads each sentence of a document
+answer against its passage and turns an unsupported answer into a refusal: on
+every plan, and on the free plan for 5,000 answers a month with a free
+account. For the document answers Oragon was given the passage as one
+numbered source, `[1] <passage>`; `DocumentQA`, which this script uses, also
+names the source, so a rerun can differ slightly. We will rerun it through
+`DocumentQA` when that engine is released.
+
+Where Ollama is ahead: tool calls on Qwen3 0.6B (106 to 101), and answers the
+passage holds on Qwen2.5 0.5B (67 to 61) and Qwen3 1.7B (59 to 35), where
+the checker refuses some right answers along with the wrong ones.
+
 ## Against llama.cpp's own server
 
 Oragon is built on llama.cpp ([docs/built-on.md](../docs/built-on.md)).
