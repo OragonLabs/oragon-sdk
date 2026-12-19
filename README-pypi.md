@@ -96,6 +96,14 @@ Same model file, one runtime at a time, each with its best documented
 settings. Each is ahead in some tests; every number, setting and script is in
 the [benchmarks](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/README.md#scenarios).
 
+![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/quality-vs-ollama.png)
+
+Same model files, temperature 0, measured with the next release's engine.
+Oragon gets more tool calls right on 5 of 6 small models, and with its answer
+checker it refuses more questions the documents cannot answer on all 4;
+Ollama answers more of the ones they can on 2 of 4. Method and every case are in the
+[benchmarks](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/README.md#answer-quality).
+
 ## What you get
 
 | | Your server¹ | Oragon free | Oragon paid |

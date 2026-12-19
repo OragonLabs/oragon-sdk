@@ -148,6 +148,14 @@ Same model file, one runtime at a time, each with its best documented
 settings. Each is ahead in some tests; every number and setting is in
 [benchmarks/](benchmarks/README.md#scenarios).
 
+![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](docs/media/quality-vs-ollama.svg)
+
+Same model files, temperature 0, measured with the next release's engine.
+Oragon gets more tool calls right on 5 of 6 small models, and with its answer
+checker it refuses more questions the documents cannot answer on all 4;
+Ollama answers more of the ones they can on 2 of 4. Method and every case:
+[benchmarks/](benchmarks/README.md#answer-quality).
+
 ![python -m oragon bench measures a running server at 1, 2, 4 and 8 requests at once](docs/media/bench.gif)
 
 Every number we publish comes from a script in [benchmarks/](benchmarks/),

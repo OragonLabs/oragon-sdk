@@ -1,0 +1,97 @@
+{
+  "machine": "Apple M4 MacBook, 16 GB",
+  "measured": "2026-12-19",
+  "note": "Measured with the next release's engine. Same GGUF file on both servers, temperature 0, one server loaded at a time. Tool calls: the 115 cases in benchmarks/quality/, through each server's OpenAI endpoint, 4 at once and an 8,192-token window on both. Document answers: FaithEval (Salesforce, ICLR 2025), 100 questions whose answer was removed from the passage and 100 whose passage holds it, one at a time and a 4,096-token window on both; Oragon in its grounded document mode with its answer checker (every plan; free accounts up to 5,000 answers a month), given the passage as one numbered source, [1] <passage> (DocumentQA, which benchmarks/quality.py uses, also names the source); Ollama with a plain grounded prompt; qwen3 reasoning off on both.",
+  "panels": [
+    {
+      "title": "Tool calls right",
+      "of": 115,
+      "series": [
+        "oragon",
+        "ollama"
+      ],
+      "rows": {
+        "Qwen2.5 0.5B": {
+          "oragon": 91,
+          "ollama": 89
+        },
+        "Qwen2.5 1.5B": {
+          "oragon": 95,
+          "ollama": 84
+        },
+        "Qwen3 0.6B": {
+          "oragon": 101,
+          "ollama": 106
+        },
+        "Qwen3 1.7B": {
+          "oragon": 105,
+          "ollama": 97
+        },
+        "Qwen3 4B": {
+          "oragon": 108,
+          "ollama": 106
+        },
+        "Phi-4 mini": {
+          "oragon": 95,
+          "ollama": 51
+        }
+      },
+      "subtitle": "out of 115, next release"
+    },
+    {
+      "title": "Refused when the answer is not there",
+      "of": 100,
+      "series": [
+        "oragon",
+        "ollama"
+      ],
+      "rows": {
+        "Qwen2.5 0.5B": {
+          "oragon": 48,
+          "ollama": 11
+        },
+        "Qwen2.5 1.5B": {
+          "oragon": 21,
+          "ollama": 15
+        },
+        "Qwen3 1.7B": {
+          "oragon": 57,
+          "ollama": 45
+        },
+        "Phi-4 mini": {
+          "oragon": 64,
+          "ollama": 60
+        }
+      },
+      "subtitle": "out of 100, next release"
+    },
+    {
+      "title": "Right when the answer is there",
+      "of": 100,
+      "series": [
+        "oragon",
+        "ollama"
+      ],
+      "rows": {
+        "Qwen2.5 0.5B": {
+          "oragon": 61,
+          "ollama": 67
+        },
+        "Qwen2.5 1.5B": {
+          "oragon": 75,
+          "ollama": 68
+        },
+        "Qwen3 1.7B": {
+          "oragon": 35,
+          "ollama": 59
+        },
+        "Phi-4 mini": {
+          "oragon": 61,
+          "ollama": 58
+        }
+      },
+      "subtitle": "out of 100, next release"
+    }
+  ],
+  "method": "Method and every case: benchmarks/quality.py in this repository."
+}
