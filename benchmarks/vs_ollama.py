@@ -12,13 +12,13 @@ results as JSON and draws them as a chart (chart.py). Standard library only.
 
     python benchmarks/vs_ollama.py --chart docs/media/benchmark-vs-ollama.svg
     python benchmarks/vs_ollama.py --gguf ./qwen2.5-0.5b-instruct-q4_k_m.gguf   # the very same file on both
-    python benchmarks/vs_ollama.py --ollama-parallel 8 --oragon-args "--lanes 8"  # both at 8 (a paid plan)
+    python benchmarks/vs_ollama.py --ollama-parallel 8 --oragon-args "--lanes 8"  # both at 8
 
-Both answer the same number of requests at once: Oragon runs with its
-defaults (4 lanes on the free plan), and Ollama gets OLLAMA_NUM_PARALLEL=4 to
-match, not its own default. Change either with `--oragon-args` and
-`--ollama-parallel`; the settings used are recorded in the result. Up to 4
-lanes are free on Oragon; more than 4 needs a paid plan. Run it on a quiet
+Both answer the same number of requests at once: Oragon runs 16 lanes, and
+Ollama gets OLLAMA_NUM_PARALLEL=16 to match, not its own default. Change
+either with `--oragon-args` and `--ollama-parallel`; the settings used are
+recorded in the result. Up to 16 lanes are free on Oragon (from the next
+release; 4 before it); more than 16 needs a paid plan. Run it on a quiet
 machine: other programs change the numbers.
 """
 
@@ -46,9 +46,9 @@ import vs_llama_cpp  # noqa: E402  (starting and stopping a server)
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_OUT = HERE / "results" / "vs-ollama.local.json"
-# Oragon runs up to 4 lanes free (more than 4 needs a paid plan); Ollama is
+# Oragon runs up to 16 lanes free (more than 16 needs a paid plan); Ollama is
 # given the same parallelism unless told otherwise.
-FREE_LANES = 4
+FREE_LANES = 16
 
 
 def stream_one(url: str, model: str, n: int, max_tokens: int, timeout: float) -> dict:
@@ -83,7 +83,11 @@ def stream_one(url: str, model: str, n: int, max_tokens: int, timeout: float) ->
                         if first is None:
                             first = time.perf_counter() - started
     except urllib.error.HTTPError as error:
-        return {"ok": False, "status": error.code}
+        try:
+            said = error.read(2000).decode("utf-8", "replace")
+        except OSError:
+            said = ""
+        return {"ok": False, "status": error.code, "said": said}
     except (urllib.error.URLError, TimeoutError, OSError) as error:
         return {"ok": False, "status": str(error)}
     seconds = time.perf_counter() - started
@@ -215,9 +219,18 @@ def measure(name: str, command: list, env: dict, url: str, model: str, args, lev
         if prepare:
             prepare()
         model = served_name(url, model)
-        warm = stream_one(url, model, 0, 8, args.timeout)   # load the model before the clock starts
+        # Load the model before the clock starts. A server whose model is
+        # still loading (Oragon's vLLM backend starts its model server first)
+        # answers 429 busy, which is a "come back shortly": wait and ask again.
+        deadline = time.monotonic() + args.startup_timeout
+        while True:
+            warm = stream_one(url, model, 0, 8, args.timeout)
+            if warm["ok"] or warm["status"] not in (429, 503) or time.monotonic() > deadline:
+                break
+            time.sleep(5)
         if not warm["ok"]:
-            raise RuntimeError(f"the first request failed ({warm['status']})")
+            said = warm.get("said")
+            raise RuntimeError(f"the first request failed ({warm['status']})" + (f": {said}" if said else ""))
         runs, offset = [], 1
         for level in levels:
             result = level_of(url, model, process.pid, level, args.waves, args, offset)

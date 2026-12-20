@@ -1,0 +1,59 @@
+{
+  "title": "Oragon and Ollama, feature by feature",
+  "checked": "2026-12-20",
+  "ollama_version": "0.40.19",
+  "note": "yes: built in. partly: built in with a limit, named in the note. no: not built in (a proxy or a third-party library may add it). Oragon features marked next release are on main and not yet on PyPI.",
+  "sections": [
+    {
+      "title": "Voice",
+      "rows": [
+        {"feature": "Speech to text, a transcription API", "oragon": ["yes", ""], "ollama": ["partly", "only through Gemma 4 E2B, a chat model"]},
+        {"feature": "Live speech: words as you talk", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "Speech tidy: cleaner transcripts", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "Text to speech", "oragon": ["yes", "macOS, Linux, servers"], "ollama": ["partly", "Apple Silicon Macs only"]},
+        {"feature": "Voice agents on this machine", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "Phone calls", "oragon": ["yes", "paid plans"], "ollama": ["no", ""]},
+        {"feature": "Browser calls", "oragon": ["yes", "paid plans"], "ollama": ["no", ""]}
+      ]
+    },
+    {
+      "title": "Answers",
+      "rows": [
+        {"feature": "Chat, streaming, tool calling", "oragon": ["yes", ""], "ollama": ["yes", ""]},
+        {"feature": "JSON that matches a schema", "oragon": ["yes", ""], "ollama": ["yes", ""]},
+        {"feature": "Embeddings", "oragon": ["yes", ""], "ollama": ["yes", ""]},
+        {"feature": "Tool calls only when the request needs one", "oragon": ["yes", "next release"], "ollama": ["no", ""]},
+        {"feature": "Label decisions: one of your labels, or none", "oragon": ["yes", ""], "ollama": ["partly", "schema enum, cannot abstain"]},
+        {"feature": "Document answers with citations, or a refusal", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "Answers checked against their sources", "oragon": ["yes", "next release"], "ollama": ["no", ""]}
+      ]
+    },
+    {
+      "title": "Production",
+      "rows": [
+        {"feature": "Requests at once, free", "oragon": ["yes", "up to 16 (next release)"], "ollama": ["yes", "set by hand"]},
+        {"feature": "Turns away work it cannot start in time, with Retry-After", "oragon": ["yes", ""], "ollama": ["partly", "503 once 512 are waiting"]},
+        {"feature": "API key on the OpenAI endpoint", "oragon": ["yes", ""], "ollama": ["no", "needs a proxy"]},
+        {"feature": "Metrics endpoint", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "Answer cache for repeated questions", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "Prompt warmed before the first request", "oragon": ["yes", ""], "ollama": ["no", ""]},
+        {"feature": "One model shared by every process", "oragon": ["yes", "paid plans"], "ollama": ["yes", ""]},
+        {"feature": "Fully offline", "oragon": ["yes", "paid licence"], "ollama": ["yes", ""]},
+        {"feature": "Linux servers, Docker, CPU or GPU", "oragon": ["yes", ""], "ollama": ["yes", ""]},
+        {"feature": "Sealed (encrypted) models", "oragon": ["yes", "paid plans"], "ollama": ["no", ""]},
+        {"feature": "Usage records and audit export", "oragon": ["yes", "paid plans"], "ollama": ["no", ""]}
+      ]
+    }
+  ],
+  "sources": {
+    "text to speech": "https://ollama.com/blog/speech-models",
+    "speech platforms": "https://9to5mac.com/2026/10/26/ollama-for-mac-gains-support-for-local-text-to-speech-models/",
+    "audio input": "https://docs.ollama.com/capabilities/audio.md",
+    "speech and transcription endpoints": "https://docs.ollama.com/api/openai-compatibility.md",
+    "phonon": "https://ollama.com/library/phonon",
+    "capabilities": "https://docs.ollama.com/llms.txt",
+    "queue limit": "https://www.ssdnodes.com/learn/ollama-num-parallel-and-max-queue",
+    "no users or API keys": "https://www.ssdnodes.com/learn/ollama-num-parallel-and-max-queue",
+    "tracing is third-party": "https://pypi.org/project/opentelemetry-instrumentation-ollama"
+  }
+}

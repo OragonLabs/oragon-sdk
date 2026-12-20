@@ -62,7 +62,7 @@ adds typed errors, validated structured output and document search.
 
 | | Ollama default | Oragon |
 |---|---|---|
-| Requests generating at once | 1 (raise with `OLLAMA_NUM_PARALLEL`) | up to 4 lanes free; more than 4 needs a paid plan |
+| Requests generating at once | 1 (raise with `OLLAMA_NUM_PARALLEL`) | up to 16 lanes free, sized from the model's memory (next release; 4 before); more than 16 needs a paid plan |
 | When it is full | requests wait, with no limit | a bounded queue; past it, an immediate `429` that clients retry |
 | Shared system prompts | recomputed per request | computed once and shared |
 

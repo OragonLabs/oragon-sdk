@@ -73,10 +73,16 @@ def panel(spec, x, top, width, show_labels):
         if show_labels:
             out.append(text(x - 10, y + block / 2 + 4, model, size=12, anchor="end"))
         for name in series:
-            value = values[name]
+            value = values.get(name)
+            if value is None:
+                out.append(text(x + 4, y + BAR - 1, f"{NAMES[name]}: not available", cls="ink-2", size=10))
+                y += BAR + BAR_GAP
+                continue
             length = span * value / most
-            out.append(bar(x, y, length, CLASS[name], f"{model}, {NAMES[name]}: {value} of {most}"))
-            out.append(text(x + length + 4, y + BAR - 1, value, cls="ink-2", size=10))
+            unit = spec.get("unit", "")
+            reading = f"{value}{unit}" if unit else f"{value} of {most}"
+            out.append(bar(x, y, length, CLASS[name], f"{model}, {NAMES[name]}: {reading}"))
+            out.append(text(x + length + 4, y + BAR - 1, f"{value}{unit}", cls="ink-2", size=10))
             y += BAR + BAR_GAP
         y += ROW_GAP - BAR_GAP
     out.append(f'<line x1="{x:.1f}" y1="{top}" x2="{x:.1f}" y2="{top + height(spec)}" class="axis"/>')
@@ -102,7 +108,8 @@ def sections(panels):
     model names; each band spans the chart's width."""
     bands = []
     for spec in panels:
-        if bands and list(bands[-1][-1]["rows"]) == list(spec["rows"]):
+        if (bands and list(bands[-1][-1]["rows"]) == list(spec["rows"])
+                and bands[-1][-1].get("band") == spec.get("band")):
             bands[-1].append(spec)
         else:
             bands.append([spec])
@@ -119,15 +126,15 @@ def draw(report: dict) -> str:
         top += max(height(p) for p in band) + 64
     total = top + 4
     head = [f'<rect width="{WIDTH}" height="{total}" class="surface"/>',
-            text(16, 28, "Answer quality: Oragon and Ollama on the same model files",
+            text(16, 28, report.get("title", "Answer quality: Oragon and Ollama on the same model files"),
                  size=16, weight="600")] + legend(names, 52)
     foot = [text(16, total - 30, f'{report["machine"]}, measured {report["measured"]}. '
-                 "Higher is better in every panel.", cls="ink-2", size=11),
+                 + report.get("reading", "Higher is better in every panel."), cls="ink-2", size=11),
             text(16, total - 14, report.get("method", "Method and every case: benchmarks/quality.py in this repository."),
                  cls="ink-2", size=11)]
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {total}" '
             f'width="{WIDTH}" height="{total}" role="img" '
-            f'aria-label="Answer quality of Oragon and Ollama on the same model files">'
+            f'aria-label="{html.escape(report.get("title", "Answer quality of Oragon and Ollama on the same model files"))}">'
             f"<style>{STYLE}</style>{''.join(head + body + foot)}</svg>\n")
 
 

@@ -725,6 +725,8 @@ class LocalChatClient:
         # the tool-call parser, which would otherwise read a <tool_call> the
         # model was only thinking about as one it decided to make.
         reasoning, answer = split_reasoning(event.get("text", ""))
+        # The engine's router already decided this reply needs no call.
+        routed_answer = event.get("routed") == "answer"
         response = None
         if active_tools:
             content, calls = keep_runnable(*parse_tool_calls(answer), active_tools, answer)
@@ -800,6 +802,7 @@ class LocalChatClient:
                 and answer.strip()
                 and forced_choice is None
                 and directive is None
+                and not routed_answer
                 and self._recheck_worthwhile(model)
             ):
                 # Route recheck: the reply is prose while tools are declared.
@@ -1237,7 +1240,7 @@ class LocalChatClient:
                 reasoning, answer = split_reasoning(event.get("text") or think.full)
                 if parser is not None:
                     content, calls = keep_runnable(*parse_tool_calls(answer), active_tools, answer)
-                    if not calls and recheck is not None:
+                    if not calls and recheck is not None and event.get("routed") != "answer":
                         # The prose has already been streamed, and cannot be
                         # taken back; what the recheck can still do is end the
                         # turn with the call, so a caller's loop runs the tool

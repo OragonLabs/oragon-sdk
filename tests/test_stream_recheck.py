@@ -150,3 +150,28 @@ def test_the_recheck_never_promotes_a_call_already_answered(monkeypatch):
     _, final = run(chat, history)
 
     assert not final.choices[0].message.tool_calls
+
+
+class _RoutedEngine(_Engine):
+    """Streams a reply the engine's router sent down the answer path, as the
+    engine wrapper hands it on: the route recorded on the terminal event."""
+
+    def stream(self, payload):
+        for event in super().stream(payload):
+            if event["type"] == "done":
+                event = dict(event, routed="answer")
+            yield event
+
+
+def test_a_streamed_reply_routed_to_answer_gets_no_recheck(monkeypatch):
+    chat = LocalChatClient(engine=_RoutedEngine("I don't have access to that."))
+    monkeypatch.setattr(chat, "_require_directives", lambda what: None)
+    monkeypatch.setattr(chat, "_record", lambda **kw: None)
+    monkeypatch.setattr(chat, "_judge_draft", lambda usage: None)
+    monkeypatch.setattr(chat, "_recheck_worthwhile", lambda model: True)
+    rounds = []
+    monkeypatch.setattr(chat, "_generate_with_overflow", lambda *a, **k: rounds.append(a) or {"text": "STAND"})
+    chunks = list(chat.generate(model=MODEL, messages=[user("hi")], tools=[SEARCH], stream=True))
+    assert rounds == []
+    assert not getattr(chunks[-1], "choices", [None])[0].message.tool_calls
+

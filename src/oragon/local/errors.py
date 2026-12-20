@@ -143,7 +143,7 @@ class ModelLicenseError(LocalEngineError):
 class LaneLimitError(LocalEngineError):
     """`slots=` asked for more lanes than this engine may serve.
 
-    Up to 4 lanes are free; more than 4 needs a paid plan. A licence caps
+    Up to 16 lanes are free; more than 16 needs a paid plan. A licence caps
     lanes at what its plan sells, so this can also mean the plan is smaller
     than the number asked for. The engine did not start. Ask for fewer, or
     leave `slots=` unset to get what this machine and plan allow; the message
@@ -158,7 +158,7 @@ class PaidPlanRequiredError(LocalEngineError):
     """The shared engine (`engine="shared"`) is part of the paid plans, and
     this machine has no paid licence.
 
-    Up to 4 lanes in one process are free with `engine="embedded"`. A shared
+    Up to 16 lanes in one process are free with `engine="embedded"`. A shared
     engine (one engine and one copy of the model serving every process on
     the machine) needs a paid plan. The message says what was found (no
     licence, the Free plan, or an expired one) and how to start or renew a

@@ -34,7 +34,8 @@ Over HTTP it is OpenAI's speech API: `POST /v1/audio/speech` with `input`,
 
 The free tier includes two voices and a monthly allowance of minutes; a plan
 has more. Once they are used, `speak` raises `TtsAllowanceError` with the date
-they start again. Up to 4 lanes free; more than 4 needs a paid plan.
+they start again. Up to 4 text-to-speech lanes free; more than 4 needs a
+paid plan.
 
 ## Voice calls
 

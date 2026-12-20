@@ -29,8 +29,9 @@ In short, the free tier lets you:
 - use it in production, commercial use included, while your organisation's
   revenue, money raised and (for public bodies and non-profits) budget are
   each up to US$1M a year, with no limit on users, machines or servers;
-- run up to 4 lanes (requests generating at once) per machine; more than 4
-  needs a paid plan.
+- run up to 16 chat lanes (requests generating at once) per machine, and up
+  to 4 for speech and for text to speech; more needs a paid plan. (From the
+  next release; before it, up to 4 chat lanes.)
 
 It does not let you copy, modify or redistribute the engine itself, reverse
 engineer it, or get around its limits. Above the production limit, a paid

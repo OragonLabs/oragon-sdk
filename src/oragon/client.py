@@ -448,8 +448,9 @@ class Oragon:
     and disagree.
 
     On-device engines serve several requests at once. A private (`"embedded"`)
-    engine runs 4 lanes by default; `lanes=` changes that. Up to 4 lanes are
-    free; more than 4 needs a paid plan, and asking for more than your plan
+    engine runs up to 16 lanes by default, as many as the model's memory
+    allows on this machine; `lanes=` changes that. Up to 16 lanes are free;
+    more than 16 needs a paid plan, and asking for more than your plan
     serves raises `LaneLimitError` before the engine starts. Each lane holds
     its own `context_size` tokens of context, so memory scales with it; pass
     `lanes=1` to run lean. For `"shared"`, the lane count belongs to whoever

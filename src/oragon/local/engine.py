@@ -691,7 +691,7 @@ def _resolve_model(model: typing.Optional[LocalModels]) -> typing.Optional[str]:
 
 #: Lanes every build serves without a licence. Used only to know whether a
 #: start must wait for a licence; the engine decides what it grants.
-_FREE_LANES = 4
+_FREE_LANES = 16
 
 #: The longest a start waits for a missing or expired licence before it goes
 #: ahead on the free tier, the renewal carrying on behind it. The Rust SDK
@@ -1231,8 +1231,8 @@ class LocalEngine:
         self._autostart_timeout = autostart_timeout
         self._n_ctx = n_ctx
         # How many requests may generate at once in this engine. Every tier
-        # gets four lanes in one process (the engine enforces anything past
-        # that against the licence); a private engine defaults to 4 so the
+        # gets up to 16 lanes, sized from the model's memory (the engine
+        # enforces anything past that against the licence), so the
         # concurrency the product is built on is what a first evaluation
         # sees, not a hidden setting. Each lane holds its own n_ctx of KV
         # cache, so memory scales with it: pass 1 to run lean.
@@ -1713,8 +1713,8 @@ class LocalEngine:
 
                 # Same guard the private engine gets: a daemon that loads a
                 # too-big model swap-freezes the machine for every client.
-                # A daemon started with --listen serves 4 lanes unless told
-                # otherwise, so that is what the preflight prices.
+                # A daemon started with --listen sizes its lanes from memory
+                # unless told otherwise; the preflight prices the model.
                 if self._requested_model:
                     _preflight_memory(
                         _find_model(str(self._requested_model)),
@@ -1865,7 +1865,7 @@ class LocalEngine:
             "--idle-timeout",
             str(int(self._idle_timeout)),
         ]
-        # Only when asked: a daemon already defaults to 4 lanes under
+        # Only when asked: a daemon already sizes its lanes under
         # --listen, and the operator who starts one deliberately may have
         # sized it; the SDK should not override a default it agrees with.
         if self._slots is not None:
@@ -1969,8 +1969,8 @@ class LocalEngine:
         """Start a private engine as a child process."""
         # Unset means the engine sizes the lane count itself, and that only
         # works if we say nothing: a fixed default here would hold a paid plan
-        # on a large machine to four lanes. With no licence the engine still
-        # lands on the free entitlement of four lanes; a paid plan gets what
+        # on a large machine to the free count. With no licence the engine still
+        # lands on the free entitlement of up to 16 lanes; a paid plan gets what
         # it pays for without the caller having to know a flag exists.
         auto_slots = self._slots is None
         if self._defer_default_model and self._model is None:
@@ -2655,11 +2655,19 @@ class LocalEngine:
         # behind each other for no reason.
         with self._waiting_on(request_id) as inbox:
             self._send(payload)
+            routed = None
             try:
                 while True:
                     event = self._next_event(inbox, deadline)
                     kind = event.get("type")
+                    if kind == "route":
+                        # The engine decided this request answers without its
+                        # tools; carried on the reply so no later round adds one.
+                        routed = event.get("route")
+                        continue
                     if kind == "done":
+                        if routed:
+                            event["routed"] = routed
                         _warn_if_under_pressure(event)
                         log.debug(
                             "request %s: done in %.2fs (%s prompt + %s completion tokens,"
@@ -2737,13 +2745,18 @@ class LocalEngine:
         with self._waiting_on(request_id) as inbox:
             self._send(payload)
             finished = False
+            routed = None
             try:
                 while True:
                     event = self._next_event(inbox, deadline)
                     kind = event.get("type")
                     if kind == "token":
                         yield event
+                    elif kind == "route":
+                        routed = event.get("route")
                     elif kind == "done":
+                        if routed:
+                            event["routed"] = routed
                         finished = True
                         _warn_if_under_pressure(event)
                         yield event

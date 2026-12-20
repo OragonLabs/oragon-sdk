@@ -81,6 +81,30 @@ class Answer(typing.NamedTuple):
     citations: typing.Sequence[int] = ()
 
 
+#: The answer checker a document question names when the catalogue names
+#: none (offline, or automatic downloads off).
+_CHECKER_FALLBACK = "oragon-answer-checker"
+
+
+def _answer_checker(engine: typing.Any) -> typing.Optional[str]:
+    """The answer checker this engine checks document answers with: the
+    catalogue's, fetched on first use. None for an engine that checks none,
+    a remote engine (its checker is its operator's), or when it cannot be
+    fetched (the answer is then not checked)."""
+    if engine is None or getattr(engine, "_tcp", None) is not None:
+        return None
+    try:
+        if "answer_check" not in engine.features():
+            return None
+        from ..local.download import default_model, installed_name, maybe_download_speech
+
+        model = installed_name(default_model("checker", _CHECKER_FALLBACK))
+        return model if maybe_download_speech(model) is not None else None
+    except Exception as exc:  # a checker that cannot be had leaves answers unchecked
+        log.debug("the answer checker is not available: %s", exc)
+        return None
+
+
 def _parse_citations(
     text: str, source_count: int
 ) -> typing.Tuple[typing.List[int], typing.List[int]]:
@@ -254,13 +278,15 @@ class DocumentQA:
             # the data. The engine folds the rendered text into the system
             # turn after any system prompt of yours: persona first, honesty
             # contract second.
-            grounding = {
-                "directive": {
-                    "kind": "grounded",
-                    "sources": _render_sources(hits),
-                    "example": example,
-                }
+            directive = {
+                "kind": "grounded",
+                "sources": _render_sources(hits),
+                "example": example,
             }
+            checker = _answer_checker(self._client._local_engine)
+            if checker is not None:
+                directive["checker"] = checker
+            grounding = {"directive": directive}
         else:
             # No engine to render for us (hosted, or a third-party client),
             # or the caller supplied their own wording. As `context` rather
@@ -271,12 +297,22 @@ class DocumentQA:
                     sources=_render_sources(hits), example=example
                 )
             }
-        response = self._client.chat.generate(
-            model=self._model,
-            messages=messages,
-            settings=settings or self._settings or Settings(temperature=0.0),
-            **grounding,
-        )
+        def generate() -> typing.Any:
+            return self._client.chat.generate(
+                model=self._model,
+                messages=messages,
+                settings=settings or self._settings or Settings(temperature=0.0),
+                **grounding,
+            )
+
+        if "directive" in grounding and "checker" in grounding["directive"]:
+            # Checking answers can need a short check-in with Oragon first;
+            # the engine asks for one before it generates.
+            from ..local.audio import _checking_in
+
+            response = _checking_in(self._client._local_engine, generate)
+        else:
+            response = generate()
         text = (response.choices[0].message.content or "").strip()
         # Case-insensitive: models emit "No_ANSWER" and friends, and a refusal
         # that goes unrecognised over letter case becomes a nonsense "answer".

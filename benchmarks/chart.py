@@ -389,7 +389,11 @@ def render_scenarios(report: dict) -> str:
              text(left - 40, 30, "Oragon and Ollama, same model file, same machine, one at a time", "ink", 16,
                   weight="600")]
     x = left - 40
-    for name in ("oragon", "ollama", "ollama_matched"):
+    # Ollama's best setting may already be Oragon's lane count: then the
+    # matched run is the same run, and is not drawn twice.
+    shown = ("oragon", "ollama") if names["ollama"] == names["ollama_matched"] else (
+        "oragon", "ollama", "ollama_matched")
+    for name in shown:
         series = SERIES[DASHED.get(name, name)]
         if name in DASHED:
             parts.append(f'<line x1="{x}" x2="{x + 16}" y1="48" y2="48" class="l{series}" stroke-width="2" '
@@ -404,7 +408,6 @@ def render_scenarios(report: dict) -> str:
         return [(n, v["value"]) for n, v in zip(levels, fig["shared"][name][key]) if v["value"] is not None]
 
     shared_note = "1,577-token shared system prompt"
-    shown = ("oragon", "ollama", "ollama_matched")
     parts += line_panel(columns[0], "Total tokens per second", shared_note + ", higher is better", "tok/s",
                         {n: line(n, "tokens_per_second") for n in shown}, levels, row_one, 190, width)
     parts += line_panel(columns[1], "First token, 95th percentile", "same requests, lower is better", "ms",
@@ -412,20 +415,30 @@ def render_scenarios(report: dict) -> str:
     flood = fig["flood"]
     in_flood = [name for name in shown if flood[name]["makespan_seconds"]["value"] is not None]
     flood_rows = []
+    count = flood["oragon"]["requests"]["value"] or flood["ollama"]["requests"]["value"] or 0
     for name in in_flood:
         f = flood[name]
+        unanswered = f["never_answered"]["high"] or 0
+        if unanswered:
+            # It never answered every one, so it has no "time until every one
+            # was answered": no bar, and the label says how many it left.
+            flood_rows.append((f"{NAMES[DASHED.get(name, name)]}: {number(unanswered)} never answered",
+                               name, None, ""))
+            continue
         flood_rows.append((f"{names[name]}: {number(f['answered_first_try']['value'] or 0)} first try, "
                            f"{number(f['answered_after_resending']['value'] or 0)} resent",
                            name, f["makespan_seconds"]["value"], _fmt(f["makespan_seconds"]["value"], "s")))
-    count = flood["oragon"]["requests"]["value"] or flood["ollama"]["requests"]["value"] or 0
     parts += bar_panel(columns[2], row_one, width, f"{number(count)} requests at once",
                        "time until every one was answered", flood_rows)
     notes_at = row_one + 8 + 42 * len(in_flood) + 14
     never = sum((flood[name]["never_answered"]["high"] or 0) for name in in_flood)
     parts.append(text(columns[2], notes_at, "never answered: 0 in every run" if never == 0 else
-                      "never answered: " + ", ".join(f"{names[n]} {number(flood[n]['never_answered']['high'] or 0)}"
+                      "never answered: " + ", ".join(f"{NAMES[DASHED.get(n, n)]} {number(flood[n]['never_answered']['high'] or 0)}"
                                                      for n in in_flood), "ink-2", 11))
     parts.append(text(columns[2], notes_at + 16, "declined requests kept and resent by the client", "ink-2", 11))
+    if never:
+        parts.append(text(columns[2], notes_at + 32, "never answered: still waiting at the 10-minute limit",
+                          "ink-2", 11))
 
     first = fig["first"]
     parts += bar_panel(columns[0], row_two, width, "First request with the long prompt",
@@ -471,8 +484,9 @@ def describe_scenarios(fig: dict, names: dict) -> str:
 
     sentences = []
     matched = fig["shared"]["ollama_matched"]
-    sentences.append(f"{names['ollama_matched']}, shared system prompt: " + ", ".join(
-        f"{n} at once {value(v, 'tok/s')}" for n, v in zip(fig["levels"], matched["tokens_per_second"])) + ".")
+    if any(v.get("value") is not None for v in matched["tokens_per_second"]):
+        sentences.append(f"{names['ollama_matched']}, shared system prompt: " + ", ".join(
+            f"{n} at once {value(v, 'tok/s')}" for n, v in zip(fig["levels"], matched["tokens_per_second"])) + ".")
     for name in SERIES:
         shared = fig["shared"][name]
         points = ", ".join(f"{n} at once {value(v, 'tok/s')} (first token p95 {value(p, 'ms')})"

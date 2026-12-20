@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" role="img" aria-labelledby="title desc">
 <title id="title">Oragon and Ollama on the same machine and model, scenario by scenario</title>
-<desc id="desc">Ollama, 4 parallel, shared system prompt: 1 at once 160 tok/s, 2 at once 170 tok/s, 4 at once 291 tok/s, 8 at once 372 tok/s, 16 at once 377 tok/s, 32 at once 374 tok/s. Oragon, 4 lanes, shared system prompt: 1 at once 260 tok/s (first token p95 21 ms), 2 at once 295 tok/s (first token p95 50 ms), 4 at once 420 tok/s (first token p95 90 ms), 8 at once 446 tok/s (first token p95 957 ms), 16 at once 464 tok/s (first token p95 2,079 ms), 32 at once 466 tok/s (first token p95 4,204 ms). 2,000 requests at once: every one answered in 8.2 min, 0 never answered. Ollama, 16 parallel, shared system prompt: 1 at once 154 tok/s (first token p95 24 ms), 2 at once 186 tok/s (first token p95 512 ms), 4 at once 289 tok/s (first token p95 552 ms), 8 at once 433 tok/s (first token p95 125 ms), 16 at once 491 tok/s (first token p95 278 ms), 32 at once 541 tok/s (first token p95 2,225 ms). 2,000 requests at once: every one answered in 6.2 min, 0 never answered. First request with the system prompt: Oragon with warm_prompt 42 ms, Oragon without 476 ms, Ollama with the model preloaded 476 ms. The same question again: Oragon with answer_cache 0.2 ms in the 2 of 2 rounds its cache served, Ollama 98 ms. Ollama, 4 parallel, 2,000 requests at once: every one answered in 7.6 min. JSON that must match a schema: Oragon, 4 lanes 4.4 per s, Ollama, 16 parallel 2.4 per s, Ollama, 4 parallel 3.3 per s.</desc>
+<desc id="desc">Oragon, 16 lanes, shared system prompt: 1 at once 259 tok/s (first token p95 22 ms), 2 at once 292 tok/s (first token p95 49 ms), 4 at once 421 tok/s (first token p95 90 ms), 8 at once 576 tok/s (first token p95 150 ms), 16 at once 721 tok/s (first token p95 332 ms), 32 at once 723 tok/s (first token p95 1,742 ms). 2,000 requests at once: every one answered in 6.9 min, 0 never answered. Ollama, 16 parallel, shared system prompt: 1 at once 155 tok/s (first token p95 24 ms), 2 at once 187 tok/s (first token p95 514 ms), 4 at once 306 tok/s (first token p95 554 ms), 8 at once 449 tok/s (first token p95 118 ms), 16 at once 496 tok/s (first token p95 267 ms), 32 at once 569 tok/s (first token p95 2,092 ms). 2,000 requests at once: every one answered in 5.6 min, 0 never answered. First request with the system prompt: Oragon with warm_prompt 40 ms, Oragon without 460 ms, Ollama with the model preloaded 470 ms. The same question again: Oragon with answer_cache 0.3 ms in the 2 of 2 rounds its cache served, Ollama 96 ms. JSON that must match a schema: Oragon, 16 lanes 5.5 per s, Ollama, 16 parallel 2.2 per s.</desc>
 <style>
 .surface { fill: #ffffff; }
 .ink { fill: #191919; }
@@ -27,11 +27,9 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <rect width="1040" height="600" rx="8" class="surface"/>
 <text x="24.0" y="30.0" class="ink" font-size="16" text-anchor="start" font-weight="600">Oragon and Ollama, same model file, same machine, one at a time</text>
 <rect x="24" y="42" width="12" height="12" rx="2" class="s1" stroke="none"/>
-<text x="42.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 4 lanes</text>
-<rect x="171" y="42" width="12" height="12" rx="2" class="s2" stroke="none"/>
-<text x="189.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel</text>
-<line x1="346" x2="362" y1="48" y2="48" class="l2" stroke-width="2" stroke-dasharray="5 4"/>
-<text x="368.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 4 parallel</text>
+<text x="42.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes</text>
+<rect x="178" y="42" width="12" height="12" rx="2" class="s2" stroke="none"/>
+<text x="196.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel</text>
 <text x="64.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Total tokens per second</text>
 <text x="64.0" y="108.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">1,577-token shared system prompt, higher is better</text>
 <line x1="64" x2="300" y1="310.0" y2="310.0" class="axis"/>
@@ -51,45 +49,36 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="245.6" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">16</text>
 <text x="288.0" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">32</text>
 <text x="182.0" y="344.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">requests at once</text>
-<path d="M76.0,248.2 L118.4,240.0 L160.8,210.3 L203.2,204.1 L245.6,199.9 L288.0,199.2" class="l1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="76.0" cy="248.2" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="118.4" cy="240.0" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="160.8" cy="210.3" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="203.2" cy="204.1" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="245.6" cy="199.9" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="288.0" cy="199.2" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<path d="M76.0,273.5 L118.4,265.8 L160.8,241.4 L203.2,207.2 L245.6,193.3 L288.0,181.6" class="l2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="76.0" cy="273.5" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="118.4" cy="265.8" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="160.8" cy="241.4" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="203.2" cy="207.2" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="245.6" cy="193.3" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="288.0" cy="181.6" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<path d="M76.0,272.0 L118.4,269.7 L160.8,240.9 L203.2,221.6 L245.6,220.5 L288.0,221.2" class="l2" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="76.0" cy="272.0" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="118.4" cy="269.7" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="160.8" cy="240.9" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="203.2" cy="221.6" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="245.6" cy="220.5" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="288.0" cy="221.2" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<rect x="296.0" y="177.6" width="8" height="8" rx="2" class="s2"/>
-<text x="308.0" y="185.6" class="ink" font-size="11" text-anchor="start" font-weight="normal">541 tok/s</text>
-<rect x="296.0" y="195.2" width="8" height="8" rx="2" class="s1"/>
-<text x="308.0" y="203.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">466 tok/s</text>
-<line x1="296.0" x2="304.0" y1="221.2" y2="221.2" class="l2" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="308.0" y="225.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">374 tok/s</text>
+<path d="M76.0,248.5 L118.4,240.7 L160.8,210.1 L203.2,173.1 L245.6,138.8 L288.0,138.2" class="l1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="76.0" cy="248.5" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="118.4" cy="240.7" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="160.8" cy="210.1" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="203.2" cy="173.1" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="245.6" cy="138.8" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="288.0" cy="138.2" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<path d="M76.0,273.3 L118.4,265.7 L160.8,237.3 L203.2,203.3 L245.6,192.2 L288.0,174.9" class="l2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="76.0" cy="273.3" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="118.4" cy="265.7" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="160.8" cy="237.3" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="203.2" cy="203.3" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="245.6" cy="192.2" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="288.0" cy="174.9" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<rect x="296.0" y="134.2" width="8" height="8" rx="2" class="s1"/>
+<text x="308.0" y="142.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">723 tok/s</text>
+<rect x="296.0" y="170.9" width="8" height="8" rx="2" class="s2"/>
+<text x="308.0" y="178.9" class="ink" font-size="11" text-anchor="start" font-weight="normal">569 tok/s</text>
 <text x="416.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">First token, 95th percentile</text>
 <text x="416.0" y="108.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">same requests, lower is better</text>
 <line x1="416" x2="652" y1="310.0" y2="310.0" class="axis"/>
 <text x="410.0" y="314.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">0</text>
 <line x1="416" x2="652" y1="262.5" y2="262.5" class="grid"/>
-<text x="410.0" y="266.5" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">2,000</text>
+<text x="410.0" y="266.5" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">1,000</text>
 <line x1="416" x2="652" y1="215.0" y2="215.0" class="grid"/>
-<text x="410.0" y="219.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">4,000</text>
+<text x="410.0" y="219.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">2,000</text>
 <line x1="416" x2="652" y1="167.5" y2="167.5" class="grid"/>
-<text x="410.0" y="171.5" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">6,000</text>
+<text x="410.0" y="171.5" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">3,000</text>
 <line x1="416" x2="652" y1="120.0" y2="120.0" class="grid"/>
-<text x="410.0" y="124.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">8,000</text>
+<text x="410.0" y="124.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">4,000</text>
 <text x="428.0" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">1</text>
 <text x="470.4" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">2</text>
 <text x="512.8" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">4</text>
@@ -97,79 +86,64 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="597.6" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">16</text>
 <text x="640.0" y="326.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">32</text>
 <text x="534.0" y="344.0" class="ink-2" font-size="11" text-anchor="middle" font-weight="normal">requests at once</text>
-<path d="M428.0,309.5 L470.4,308.8 L512.8,307.9 L555.2,287.3 L597.6,260.6 L640.0,210.2" class="l1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="428.0" cy="309.5" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="470.4" cy="308.8" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="512.8" cy="307.9" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="555.2" cy="287.3" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="597.6" cy="260.6" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="640.0" cy="210.2" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
-<path d="M428.0,309.4 L470.4,297.8 L512.8,296.9 L555.2,307.0 L597.6,303.4 L640.0,257.2" class="l2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="428.0" cy="309.4" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="470.4" cy="297.8" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="512.8" cy="296.9" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="555.2" cy="307.0" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="597.6" cy="303.4" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<circle cx="640.0" cy="257.2" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
-<path d="M428.0,309.4 L470.4,297.6 L512.8,296.6 L555.2,279.9 L597.6,234.4 L640.0,169.0" class="l2" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="428.0" cy="309.4" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="470.4" cy="297.6" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="512.8" cy="296.6" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="555.2" cy="279.9" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="597.6" cy="234.4" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<circle cx="640.0" cy="169.0" r="4" class="h2" stroke-width="2" paint-order="stroke"/>
-<line x1="648.0" x2="656.0" y1="169.0" y2="169.0" class="l2" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="660.0" y="173.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">5,936 ms</text>
-<rect x="648.0" y="206.2" width="8" height="8" rx="2" class="s1"/>
-<text x="660.0" y="214.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">4,204 ms</text>
-<rect x="648.0" y="253.2" width="8" height="8" rx="2" class="s2"/>
-<text x="660.0" y="261.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">2,225 ms</text>
+<path d="M428.0,309.0 L470.4,307.7 L512.8,305.7 L555.2,302.9 L597.6,294.2 L640.0,227.2" class="l1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="428.0" cy="309.0" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="470.4" cy="307.7" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="512.8" cy="305.7" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="555.2" cy="302.9" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="597.6" cy="294.2" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="640.0" cy="227.2" r="4" class="s1 ring" stroke-width="2" paint-order="stroke"/>
+<path d="M428.0,308.8 L470.4,285.6 L512.8,283.7 L555.2,304.4 L597.6,297.3 L640.0,210.7" class="l2" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="428.0" cy="308.8" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="470.4" cy="285.6" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="512.8" cy="283.7" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="555.2" cy="304.4" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="597.6" cy="297.3" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<circle cx="640.0" cy="210.7" r="4" class="s2 ring" stroke-width="2" paint-order="stroke"/>
+<rect x="648.0" y="206.7" width="8" height="8" rx="2" class="s2"/>
+<text x="660.0" y="214.7" class="ink" font-size="11" text-anchor="start" font-weight="normal">2,092 ms</text>
+<rect x="648.0" y="223.2" width="8" height="8" rx="2" class="s1"/>
+<text x="660.0" y="231.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">1,742 ms</text>
 <text x="768.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">2,000 requests at once</text>
 <text x="768.0" y="108.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">time until every one was answered</text>
-<line x1="768" x2="768" y1="120" y2="246" class="axis"/>
-<text x="774.0" y="134.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 4 lanes: 88 first try, 1,912 resent</text>
+<line x1="768" x2="768" y1="120" y2="204" class="axis"/>
+<text x="774.0" y="134.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes: 106 first try, 1,894 resent</text>
 <path d="M768.0,140.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s1" stroke="none"/>
-<text x="949.4" y="153.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">8.2 min</text>
+<text x="949.4" y="153.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">6.9 min</text>
 <text x="774.0" y="176.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel: 2,000 first try, 0 resent</text>
-<path d="M768.0,182.0 h128.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-128.9 z" class="s2" stroke="none"/>
-<text x="906.9" y="195.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">6.2 min</text>
-<text x="774.0" y="218.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 4 parallel: 2,000 first try, 0 resent</text>
-<path d="M768.0,224.0 h158.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-158.2 z" class="s2" stroke="none" fill-opacity="0.55"/>
-<text x="936.2" y="237.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">7.6 min</text>
-<text x="768.0" y="268.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">never answered: 0 in every run</text>
-<text x="768.0" y="284.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">declined requests kept and resent by the client</text>
+<path d="M768.0,182.0 h139.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-139.2 z" class="s2" stroke="none"/>
+<text x="917.2" y="195.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">5.6 min</text>
+<text x="768.0" y="226.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">never answered: 0 in every run</text>
+<text x="768.0" y="242.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">declined requests kept and resent by the client</text>
 <text x="64.0" y="394.0" class="ink" font-size="14" text-anchor="start" font-weight="600">First request with the long prompt</text>
 <text x="64.0" y="412.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">first token, lower is better</text>
 <line x1="64" x2="64" y1="424" y2="550" class="axis"/>
 <text x="70.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, warm_prompt</text>
-<path d="M64.0,444.0 h11.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-11.3 z" class="s1" stroke="none"/>
-<text x="85.3" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">42 ms</text>
+<path d="M64.0,444.0 h10.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-10.9 z" class="s1" stroke="none"/>
+<text x="84.9" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">40 ms</text>
 <text x="70.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, no warm-up</text>
-<path d="M64.0,486.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s1" stroke="none"/>
-<text x="245.4" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">476 ms</text>
+<path d="M64.0,486.0 h167.7 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-167.7 z" class="s1" stroke="none"/>
+<text x="241.7" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">460 ms</text>
 <text x="70.0" y="522.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, model preloaded</text>
 <path d="M64.0,528.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s2" stroke="none"/>
-<text x="245.4" y="541.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">476 ms</text>
+<text x="245.4" y="541.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">470 ms</text>
 <text x="416.0" y="394.0" class="ink" font-size="14" text-anchor="start" font-weight="600">The same question again</text>
 <text x="416.0" y="412.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">whole answer, lower is better</text>
 <line x1="416" x2="416" y1="424" y2="508" class="axis"/>
 <text x="422.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, answer_cache</text>
 <rect x="416.0" y="444.0" width="3.0" height="16" class="s1"/>
-<text x="425.0" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">0.2 ms</text>
+<text x="425.0" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">0.3 ms</text>
 <text x="422.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama</text>
 <path d="M416.0,486.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s2" stroke="none"/>
-<text x="597.4" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">98 ms</text>
+<text x="597.4" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">96 ms</text>
 <text x="768.0" y="394.0" class="ink" font-size="14" text-anchor="start" font-weight="600">JSON that must match a schema</text>
 <text x="768.0" y="412.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">8 at once, per second, higher is better</text>
-<line x1="768" x2="768" y1="424" y2="550" class="axis"/>
-<text x="774.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 4 lanes: 16 of 16 valid</text>
+<line x1="768" x2="768" y1="424" y2="508" class="axis"/>
+<text x="774.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes: 16 of 16 valid</text>
 <path d="M768.0,444.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s1" stroke="none"/>
-<text x="949.4" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">4.4 per s</text>
+<text x="949.4" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">5.5 per s</text>
 <text x="774.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel: 16 of 16 valid</text>
-<path d="M768.0,486.0 h93.7 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-93.7 z" class="s2" stroke="none"/>
-<text x="871.7" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">2.4 per s</text>
-<text x="774.0" y="522.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 4 parallel: 16 of 16 valid</text>
-<path d="M768.0,528.0 h130.0 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-130.0 z" class="s2" stroke="none" fill-opacity="0.55"/>
-<text x="908.0" y="541.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">3.3 per s</text>
-<text x="24.0" y="586.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">Apple M4, 16 GB · Oragon 0.1.10 SDK, next release&#x27;s engine · Ollama 0.40.19 · medians of 2 rounds · 2026-12-18</text>
+<path d="M768.0,486.0 h65.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-65.8 z" class="s2" stroke="none"/>
+<text x="843.8" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">2.2 per s</text>
+<text x="24.0" y="586.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">Apple M4, 16 GB · Oragon next release (SDK and engine) · Ollama 0.40.19 · medians of 2 rounds · 2026-12-20</text>
 </svg>

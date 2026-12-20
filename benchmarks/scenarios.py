@@ -19,8 +19,9 @@ gone, before the next one starts.
 
 Oragon is driven through its Python SDK, which is where all of its
 documented options live; Ollama through its own HTTP API, with its own
-documented options. Up to 4 lanes are free on Oragon; more than 4 needs a
-paid plan, and this script uses 4. Run it on a quiet machine.
+documented options. Up to 16 lanes are free on Oragon (from the next
+release; 4 before it); more than 16 needs a paid plan, and this script uses
+16, with Ollama matched at OLLAMA_NUM_PARALLEL=16. Run it on a quiet machine.
 """
 
 import argparse
@@ -51,7 +52,7 @@ import vs_ollama  # noqa: E402  (memory)
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_OUT = HERE / "results" / "scenarios.local.json"
-FREE_LANES = 4   # up to 4 lanes free; more than 4 needs a paid plan
+FREE_LANES = 16   # up to 16 lanes free; more than 16 needs a paid plan
 
 # ---------------------------------------------------------------- prompts
 
@@ -523,11 +524,27 @@ def repeated(runtime, numbers: Counter, repeats: int) -> dict:
             {"role": "user", "content": f"Request {numbers.take()[0]}: what is a lighthouse for?"}]
     served = sum(getattr(runtime, "served", {}).values())
     first = runtime.stream(msgs, 128)
+    # An answer cache turns on once the engine knows its model file, which on a
+    # fresh machine means reading the file once: until then a repeat is
+    # generated. Ask, untimed, until it serves one (up to a minute), so the
+    # timed repeats measure the cache rather than its start, and say how long.
+    warm_up = None
+    if hasattr(runtime, "served") and (getattr(runtime, "options", None) or {}).get("answer_cache"):
+        started = time.monotonic()
+        while time.monotonic() - started < 60:
+            before = sum(runtime.served.values())
+            runtime.stream(msgs, 128)
+            if sum(runtime.served.values()) > before:
+                warm_up = round(time.monotonic() - started, 1)
+                break
+            time.sleep(0.5)
+        served = sum(runtime.served.values())
     again = [runtime.stream(msgs, 128) for _ in range(repeats)]
     times = [r["seconds"] for r in again if r["status"] == "ok"]
     return {"first_answer_ms": ms(first["seconds"]), "repeat_answer_ms_p50": round(pct(times, 50) * 1000, 1),
             "repeat_answer_ms_max": round(max(times) * 1000, 1) if times else None, "repeats": repeats,
-            "answered": len(times), "served_from_answer_cache": sum(getattr(runtime, "served", {}).values()) - served}
+            "answered": len(times), "served_from_answer_cache": sum(getattr(runtime, "served", {}).values()) - served,
+            "cache_ready_after_s": warm_up}
 
 
 def long_document(runtime, numbers: Counter, count: int) -> dict:
@@ -740,6 +757,10 @@ def main() -> int:
     parser.add_argument("--ollama", default="ollama", help="the ollama command")
     parser.add_argument("--ollama-models", help="OLLAMA_MODELS for the Ollama started here (default: Ollama's own)")
     parser.add_argument("--only", choices=["oragon", "ollama"])
+    parser.add_argument("--cpu", action="store_true",
+                        help="both on the CPU only: Oragon with cpu=True, Ollama with num_gpu 0")
+    parser.add_argument("--oragon-lanes", type=int, default=FREE_LANES,
+                        help=f"Oragon's lanes, also after --settings-from (default {FREE_LANES}, all free)")
     parser.add_argument("--timeout", type=float, default=600, help="seconds per request")
     parser.add_argument("--out", default=str(DEFAULT_OUT))
     args = parser.parse_args()
@@ -824,6 +845,11 @@ def main() -> int:
         ollama_best["options"].update(chosen["ollama"]["options"])
         report.update({"tuning": earlier.get("tuning", []), "chosen": chosen,
                        "settings_from": pathlib.Path(args.settings_from).name})
+    oragon_best["lanes"] = args.oragon_lanes
+    if args.cpu:
+        oragon_best["cpu"] = True
+        ollama_best["options"]["num_gpu"] = 0
+    report["hardware"] = "CPU only" if args.cpu else "GPU"
     report["part"] = args.part
     everything = args.part == "all"
 

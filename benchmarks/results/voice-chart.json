@@ -1,0 +1,135 @@
+{
+ "title": "Voice: Oragon and Ollama on the same machine",
+ "machine": "Apple M4 MacBook (Metal) and NVIDIA Tesla T4 on Kaggle",
+ "measured": "2026-12-20",
+ "reading": "Each panel says whether lower or higher is better.",
+ "method": "Method: benchmarks/voice.py in this repository; Ollama's models: gemma4:e2b (speech to text), phonon (text to speech).",
+ "panels": [
+  {
+   "title": "Speech to text: word errors",
+   "subtitle": "LibriSpeech clips, lower is better",
+   "unit": "%",
+   "band": "stt",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 11,
+   "rows": {
+    "Apple M4": {
+     "oragon": 7.8,
+     "ollama": 8.2
+    },
+    "NVIDIA T4": {
+     "oragon": 7.8,
+     "ollama": 8.6
+    }
+   }
+  },
+  {
+   "title": "Speech to text: speed",
+   "subtitle": "audio seconds a second, higher is better",
+   "unit": "x",
+   "band": "stt",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 42,
+   "rows": {
+    "Apple M4": {
+     "oragon": 33.0,
+     "ollama": 13.2
+    },
+    "NVIDIA T4": {
+     "oragon": 7.4,
+     "ollama": 23.3
+    }
+   }
+  },
+  {
+   "title": "Text to speech: first audio",
+   "subtitle": "streamed, lower is better",
+   "unit": " ms",
+   "band": "tts",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 2362,
+   "rows": {
+    "Apple M4": {
+     "oragon": 1362,
+     "ollama": 24
+    },
+    "NVIDIA T4": {
+     "oragon": 1889,
+     "ollama": null
+    }
+   }
+  },
+  {
+   "title": "Text to speech: speed",
+   "subtitle": "audio seconds a second, higher is better",
+   "unit": "x",
+   "band": "tts",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 47,
+   "rows": {
+    "Apple M4": {
+     "oragon": 2.5,
+     "ollama": 37.3
+    },
+    "NVIDIA T4": {
+     "oragon": 1.9,
+     "ollama": null
+    }
+   }
+  },
+  {
+   "title": "Text to speech, heard by Oragon's transcriber",
+   "subtitle": "word errors, lower is better",
+   "unit": "%",
+   "band": "heard",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 9,
+   "rows": {
+    "Apple M4": {
+     "oragon": 4.7,
+     "ollama": 3.9
+    },
+    "NVIDIA T4": {
+     "oragon": 7.0,
+     "ollama": null
+    }
+   }
+  },
+  {
+   "title": "Text to speech, heard by Ollama's transcriber",
+   "subtitle": "word errors, lower is better",
+   "unit": "%",
+   "band": "heard",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 7,
+   "rows": {
+    "Apple M4": {
+     "oragon": 1.6,
+     "ollama": 1.6
+    },
+    "NVIDIA T4": {
+     "oragon": 5.5,
+     "ollama": null
+    }
+   }
+  }
+ ]
+}

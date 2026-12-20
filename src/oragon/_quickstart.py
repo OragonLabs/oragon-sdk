@@ -347,7 +347,7 @@ def _exit_notes(base_url: str, had_tunnel: bool) -> None:
     emit(f'  client = Oragon(engine="embedded", model="{CHAT_MODEL}")')
     emit(f'  reply = client.chat.generate(model="{CHAT_MODEL}", messages=[user("hello")])')
     emit()
-    emit("No signup, no API key: the engine serves up to 4 concurrent lanes free.")
+    emit("No signup, no API key: the engine serves up to 16 concurrent lanes free.")
     emit(f"Bigger models when you want them: `python -m oragon download {RAG_MODEL}`,")
     emit("qwen3-4b, phi-4-mini. Any model works via `python -m oragon import`.")
 

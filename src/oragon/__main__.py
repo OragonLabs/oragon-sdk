@@ -64,7 +64,7 @@
     signup [--server https://license.example.com]
         Open the page where you create an account and get a license key,
         and print its URL. Chat runs without a key up to a free limit; a
-        paid key is for sealed models and for more than four lanes. Keys
+        paid key is for sealed models and for more than 16 lanes. Keys
         are issued only there (register, verify your email, receive the
         key); bring yours back to `activate` below.
 
@@ -960,7 +960,7 @@ def main() -> int:
         type=int,
         metavar="N",
         help="requests generated at once (default: sized from this machine and your plan); "
-        "up to 4 lanes free, more than 4 needs a paid plan",
+        "up to 16 lanes free, more than 16 needs a paid plan",
     )
     serve.add_argument("--slots", dest="slots", type=int, default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     serve.add_argument(
@@ -1231,7 +1231,7 @@ def main() -> int:
             "chat is free on a computer without an account up to a limit "
             "(`python -m oragon status` shows what is left), then unlimited "
             "once it is connected to a free one. A paid key "
-            "is for sealed models and for more than four lanes."
+            "is for sealed models and for more than 16 lanes."
         )
         log.info("create an account and verify your email there; the key is "
                  "shown once and emailed to you.")
