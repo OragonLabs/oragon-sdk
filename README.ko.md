@@ -1,0 +1,117 @@
+<p align="center">
+  <img src="docs/media/oragon-logo.svg" width="120" alt="Oragon">
+</p>
+
+<h1 align="center">Oragon</h1>
+
+<p align="center">
+  <b>프로덕션급 LLM·음성 추론 엔진.</b><br>
+  채팅, 도구, JSON, 음성 에이전트를 많은 동시 사용자에게, 여러분의 CPU 또는 GPU에서.<br>
+  <b>Ollama 처리량의 최대 2.8배</b>(동시 사용자 16명).
+</p>
+
+<p align="center">
+  <img alt="Continuous batching" src="https://img.shields.io/badge/-Continuous%20batching-1A16E8?style=flat">
+  <img alt="Prefix caching" src="https://img.shields.io/badge/-Prefix%20caching-1A16E8?style=flat">
+  <img alt="JSON schema" src="https://img.shields.io/badge/-JSON%20schema-1A16E8?style=flat">
+  <img alt="Tool calling + MCP" src="https://img.shields.io/badge/-Tool%20calling%20%2B%20MCP-1A16E8?style=flat">
+  <img alt="Voice agents" src="https://img.shields.io/badge/-Voice%20agents-1A16E8?style=flat">
+  <img alt="OpenAI API" src="https://img.shields.io/badge/-OpenAI%20API-1A16E8?style=flat">
+<br>
+  <img alt="NVIDIA CUDA" src="https://img.shields.io/badge/-NVIDIA%20CUDA-76B900?style=flat">
+  <img alt="vLLM" src="https://img.shields.io/badge/-vLLM-30A2FF?style=flat">
+  <img alt="Apple Metal" src="https://img.shields.io/badge/-Apple%20Metal-555555?style=flat">
+  <img alt="Vulkan" src="https://img.shields.io/badge/-Vulkan-A41E22?style=flat">
+  <img alt="CPU" src="https://img.shields.io/badge/-CPU-6E6E6E?style=flat">
+  <img alt="Docker + Kubernetes" src="https://img.shields.io/badge/-Docker%20%2B%20Kubernetes-2496ED?style=flat">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
+  <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
+  <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
+</p>
+
+<p align="center">
+  <a href="mailto:hello@oragonlabs.com">hello@oragonlabs.com</a> · <a href="https://www.oragonlabs.com">oragonlabs.com</a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> ·
+  <a href="README.zh-CN.md">中文</a> ·
+  <b>한국어</b> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.it.md">Italiano</a>
+</p>
+
+<p align="center">
+  <img src="docs/media/at-a-glance.svg" width="860" alt="Oragon / Ollama">
+</p>
+
+---
+
+## 빠른 시작
+
+```sh
+pip install oragon
+oragon try        # 작은 모델로 채팅
+oragon serve      # OpenAI 호환 API와 브라우저 플레이그라운드
+```
+
+```python
+from oragon import Oragon, Engine, LocalModel, user
+
+client = Oragon(engine=Engine.EMBEDDED, model=LocalModel.QWEN2_5_1_5B)
+reply = client.chat.generate(messages=[user("Name one primary color.")])
+print(reply.choices[0].message.content)
+```
+
+## Oragon 대 Ollama
+
+같은 모델 파일, 같은 기기, 한 번에 하나씩, 양쪽 모두 16레인:
+
+| 기기 | Oragon | Ollama |
+|---|---|---|
+| Apple M4 GPU | **721** | 496 |
+| NVIDIA T4 | **553** | 525 |
+| CPU 전용 | **222** | 100 |
+| NVIDIA T4, vLLM 위의 Oragon | **2,059** | 748 |
+
+<sub>초당 토큰, 동시 16</sub>
+
+CPU만으로 요청 2,000개를 동시에: Oragon은 모두 응답(19분), Ollama는 10분 시점에 1,546개 미응답. 음성: 첫 단어까지 Oragon 158ms, Ollama 187ms(Apple M4).
+
+Ollama가 앞서는 부분: Apple GPU에서 말하기 시작한 뒤 음성 생성 속도가 4.7배 빠름, 그리고 Apple M4 GPU에서 동시 32의 혼합 트래픽과 요청 2,000개 폭주(5.6분 대 6.9분).
+
+## 채팅: 코드가 믿을 수 있는 답변
+
+| 요청 | 결과 |
+|---|---|
+| `response_schema=` | 스키마에 맞는 데이터, 또는 `ExtractionError` |
+| `response_format={"type": "choice", ...}` | 여러분의 라벨 중 정확히 하나, 또는 `matched=False` |
+| `DocumentQA(...).ask()` | 출처로 검증된 인용 답변, 또는 `refused=True` |
+
+## 음성
+
+음성→텍스트(파일 또는 실시간), 텍스트→음성, 끼어들 수 있는 전이중 음성 에이전트를 한 번의 설치로. 여러분의 기기에서는 오디오가 기기를 떠나지 않습니다. 전화와 브라우저 통화는 유료 플랜이 필요합니다.
+
+## 많은 사용자를 동시에
+
+요청은 레인에서 함께 배칭되어 실행됩니다. 모든 레인이 차면 제한된 큐에서 기다리고, 큐가 가득 차면 즉시 재시도 가능한 "busy"(HTTP `429`)를 돌려주며 SDK가 대신 재시도합니다. 잃어버리거나 멈추는 요청이 없습니다.
+
+## 플랫폼
+
+|  | GPU | CPU |
+|---|:---:|:---:|
+| macOS, Apple 실리콘 | Apple GPU | 지원 |
+| Linux x86-64 (Ubuntu, Debian, Fedora) | CUDA, Vulkan | 지원 |
+| Linux arm64 | ❌ | 지원 |
+| Windows | 아직 미지원 | 아직 미지원 |
+
+Python 3.9 ~ 3.13. GPU가 없어도 되며, 있으면 사용합니다.
+
+## 더 보기
+
+자세한 설명, 모든 벤치마크와 측정 방법, 문서, 예제는 [영어 README](README.md)와 [문서](https://sdk-app.oragonlabs.com/docs)에 있습니다. SDK는 Apache 2.0 오픈소스이며, 엔진은 처음 사용할 때 내려받고 [Oragon 라이선스](LICENSING.md)에 따라 무료입니다.

@@ -1,8 +1,12 @@
 # Oragon
 
-**Private voice agents and AI your code can trust, inside your own
-software.** Laptop, server or datacenter, CPU or GPU, for many users at once.
-With Oragon's engine, your prompts, answers and audio never leave the machine.
+**Production-grade inference engine for LLMs and voice.** Chat, tools, JSON
+and voice agents for many users at once, on your own CPU or GPU. **Up to 2.8×
+Ollama's throughput** at 16 concurrent users. Laptops, servers and
+datacenters, one engine; your prompts, answers and audio never leave your
+machines.
+
+![Continuous batching](https://img.shields.io/badge/-Continuous%20batching-1A16E8?style=flat) ![Prefix caching](https://img.shields.io/badge/-Prefix%20caching-1A16E8?style=flat) ![JSON schema](https://img.shields.io/badge/-JSON%20schema-1A16E8?style=flat) ![Tool calling + MCP](https://img.shields.io/badge/-Tool%20calling%20%2B%20MCP-1A16E8?style=flat) ![Voice agents](https://img.shields.io/badge/-Voice%20agents-1A16E8?style=flat) ![OpenAI API](https://img.shields.io/badge/-OpenAI%20API-1A16E8?style=flat) ![NVIDIA CUDA](https://img.shields.io/badge/-NVIDIA%20CUDA-76B900?style=flat) ![vLLM](https://img.shields.io/badge/-vLLM-30A2FF?style=flat) ![Apple Metal](https://img.shields.io/badge/-Apple%20Metal-555555?style=flat) ![Vulkan](https://img.shields.io/badge/-Vulkan-A41E22?style=flat) ![CPU](https://img.shields.io/badge/-CPU-6E6E6E?style=flat) ![Docker + Kubernetes](https://img.shields.io/badge/-Docker%20%2B%20Kubernetes-2496ED?style=flat)
 
 ```sh
 pip install oragon
@@ -39,10 +43,10 @@ the next release; every number, setting and script is in
 
 | | |
 |---|---|
+| **Chat** | Streaming, tools, MCP and an OpenAI-compatible API |
 | **Voice agents** | Calls that listen, think and answer out loud; by phone or browser on paid plans |
 | **Speech to text** | Files or live audio, with timed words and clean transcripts |
 | **Text to speech** | Natural voices, streamed as they are made |
-| **Chat** | Streaming, tools, MCP and an OpenAI-compatible API |
 | **Answers your code can trust** | JSON that matches your schema, one of your labels, cited document answers |
 | **Many users at once** | Lanes that batch, and a clear "busy" when full: nothing lost or left hanging |
 
@@ -86,7 +90,7 @@ with client.voice.open(instructions="You book tables at Mama's Kitchen.") as cal
 English speech to text, live or from a recording, text to speech and voice
 calls, on the same engine. Phone and browser calls need a paid plan.
 
-## Answers your code can trust
+## Chat: answers your code can trust
 
 | You ask for | You get |
 |---|---|

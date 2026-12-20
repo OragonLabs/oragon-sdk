@@ -5,8 +5,25 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>Private voice agents and AI your code can trust, on your own machines.</b><br>
-  Chat, speech to text, text to speech and voice calls, for many users at once, on CPU or GPU.
+  <b>Production-grade inference engine for LLMs and voice.</b><br>
+  Chat, tools, JSON and voice agents for many users at once, on your own CPU or GPU.<br>
+  <b>Up to 2.8× Ollama's throughput</b> at 16 concurrent users.
+</p>
+
+<p align="center">
+  <img alt="Continuous batching" src="https://img.shields.io/badge/-Continuous%20batching-1A16E8?style=flat">
+  <img alt="Prefix caching" src="https://img.shields.io/badge/-Prefix%20caching-1A16E8?style=flat">
+  <img alt="JSON schema" src="https://img.shields.io/badge/-JSON%20schema-1A16E8?style=flat">
+  <img alt="Tool calling + MCP" src="https://img.shields.io/badge/-Tool%20calling%20%2B%20MCP-1A16E8?style=flat">
+  <img alt="Voice agents" src="https://img.shields.io/badge/-Voice%20agents-1A16E8?style=flat">
+  <img alt="OpenAI API" src="https://img.shields.io/badge/-OpenAI%20API-1A16E8?style=flat">
+<br>
+  <img alt="NVIDIA CUDA" src="https://img.shields.io/badge/-NVIDIA%20CUDA-76B900?style=flat">
+  <img alt="vLLM" src="https://img.shields.io/badge/-vLLM-30A2FF?style=flat">
+  <img alt="Apple Metal" src="https://img.shields.io/badge/-Apple%20Metal-555555?style=flat">
+  <img alt="Vulkan" src="https://img.shields.io/badge/-Vulkan-A41E22?style=flat">
+  <img alt="CPU" src="https://img.shields.io/badge/-CPU-6E6E6E?style=flat">
+  <img alt="Docker + Kubernetes" src="https://img.shields.io/badge/-Docker%20%2B%20Kubernetes-2496ED?style=flat">
 </p>
 
 <p align="center">
@@ -22,17 +39,31 @@
 </p>
 
 <p align="center">
+  <b>English</b> ·
+  <a href="README.zh-CN.md">中文</a> ·
+  <a href="README.ko.md">한국어</a> ·
+  <a href="README.ja.md">日本語</a> ·
+  <a href="README.fr.md">Français</a> ·
+  <a href="README.it.md">Italiano</a>
+</p>
+
+<p align="center">
   <a href="#try-it">Install</a> ·
   <a href="#try-it">Quickstart</a> ·
-  <a href="#what-you-get">Features</a> ·
+  <a href="#chat-answers-your-code-can-trust">Chat</a> ·
   <a href="#speech-and-voice">Voice</a> ·
+  <a href="#what-you-get">Features</a> ·
   <a href="#oragon-against-ollama">Benchmarks</a> ·
   <a href="https://sdk-app.oragonlabs.com/docs">Docs</a>
 </p>
 
+<p align="center">
+  <a href="#oragon-against-ollama"><img src="docs/media/at-a-glance.svg" width="860" alt="Oragon and Ollama, same model file, same machine, both at 16 lanes, on an Apple M4 GPU, an NVIDIA T4 GPU and the Apple M4's CPU only: tokens per second, JSON that must match a schema, memory during 2,000 requests at once, start to the first word, the first request with a long prompt and the same question again"></a>
+</p>
+
 ---
 
-With Oragon's engine, your prompts, answers and audio never leave the machine.
+Laptops, servers and datacenters, one engine. Your prompts, answers and audio never leave your machines.
 
 ```sh
 pip install oragon
@@ -40,7 +71,7 @@ pip install oragon
 
 ## Oragon against Ollama
 
-![Oragon and Ollama, same model file, same machine, both at 16 lanes, on an Apple M4 GPU, an NVIDIA T4 GPU and the Apple M4's CPU only: tokens per second at 16 at once (721 and 496, 553 and 525, 222 and 100), JSON that must match a schema at 8 at once (5.5 and 2.2, 5.0 and 1.9, 2.5 and 1.3 a second), peak memory during 2,000 requests at once (2.3 and 6.0, 1.2 and 9.1, 1.9 and 2.2 GB), start to the first word (0.32 and 0.68, 1.55 and 11.47, 0.53 and 0.88 s), the first request with a long prompt (40 and 470, 42 and 180, 111 and 3,640 ms) and the same question again (0.3 and 96, 0.7 and 72, 0.4 and 110 ms)](docs/media/at-a-glance.svg)
+The chart at the top: same model file, same machine, one runtime at a time, both at 16 lanes.
 
 Also ahead: on CPU only, every one of 2,000 requests at once answered,
 where Ollama left 1,546 unanswered after 10 minutes; on a Mac, speech to text
@@ -66,10 +97,10 @@ the next release⁵; every number, setting and script is in
 
 | | |
 |---|---|
+| **Chat** | Streaming, tools, MCP and an OpenAI-compatible API |
 | **Voice agents** | Calls that listen, think and answer out loud; by phone or browser on paid plans |
 | **Speech to text** | Files or live audio, with timed words and clean transcripts |
 | **Text to speech** | Natural voices, streamed as they are made |
-| **Chat** | Streaming, tools, MCP and an OpenAI-compatible API |
 | **Answers your code can trust** | JSON that matches your schema, one of your labels, cited document answers |
 | **Many users at once** | Lanes that batch, and a clear "busy" when full: nothing lost or left hanging |
 
@@ -141,7 +172,7 @@ Ollama has no voice agent. Method: [benchmarks/voice_agent.py](benchmarks/voice_
 Guides: [speech](docs/speech.md), [voice](docs/voice.md),
 [phone calls](docs/phone-calls.md), [browser calls](docs/browser-calls.md).
 
-## Answers your code can trust
+## Chat: answers your code can trust
 
 | You ask for | You get |
 |---|---|
