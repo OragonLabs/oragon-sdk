@@ -106,7 +106,7 @@ Ollama 领先之处：在 Apple GPU 上开口之后，其语音生成速度快 4
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS，Apple 芯片 | Apple GPU | 支持 |
-| Linux x86-64（Ubuntu、Debian、Fedora） | CUDA、Vulkan | 支持 |
+| Linux x86-64（Ubuntu、Debian、Red Hat、Fedora） | CUDA、Vulkan | 支持 |
 | Linux arm64 | ❌ | 支持 |
 | Windows | 暂不支持 | 暂不支持 |
 

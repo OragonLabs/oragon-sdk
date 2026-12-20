@@ -255,10 +255,12 @@ is listed in [your data](https://github.com/OragonLabs/oragon-sdk/blob/main/docs
 | | GPU | CPU |
 |---|:---:|:---:|
 | macOS 11+, Apple silicon (speech and voice: macOS 14+) | ✅ Apple GPU | ✅ |
-| Linux x86-64 (Ubuntu 24.04+, Debian 13+, Fedora 40+) | ✅ CUDA, Vulkan | ✅ |
-| Linux arm64 (same versions) | ❌ | ✅ |
+| Linux x86-64: Ubuntu 20.04+, Debian 11+, Red Hat 8+ (and Rocky, Alma, Fedora), next release | ✅ CUDA, Vulkan | ✅ |
+| Linux arm64 (same systems) | ❌ | ✅ |
+| Windows | not yet | not yet |
 
-Python 3.9 to 3.13. No GPU needed; one is used when it is there.
+Python 3.9 to 3.13. No GPU needed; one is used when it is there. On 0.1.10 Linux
+needs Ubuntu 24.04+, Debian 13+ or Fedora 40+.
 
 ## Licences
 

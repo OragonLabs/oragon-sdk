@@ -106,7 +106,7 @@ Ollama가 앞서는 부분: Apple GPU에서 말하기 시작한 뒤 음성 생�
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS, Apple 실리콘 | Apple GPU | 지원 |
-| Linux x86-64 (Ubuntu, Debian, Fedora) | CUDA, Vulkan | 지원 |
+| Linux x86-64 (Ubuntu, Debian, Red Hat, Fedora) | CUDA, Vulkan | 지원 |
 | Linux arm64 | ❌ | 지원 |
 | Windows | 아직 미지원 | 아직 미지원 |
 

@@ -106,7 +106,7 @@ Ollama が先行する点：Apple GPU 上で話し始めた後の音声生成が
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS、Apple シリコン | Apple GPU | 対応 |
-| Linux x86-64（Ubuntu、Debian、Fedora） | CUDA、Vulkan | 対応 |
+| Linux x86-64（Ubuntu、Debian、Red Hat、Fedora） | CUDA、Vulkan | 対応 |
 | Linux arm64 | ❌ | 対応 |
 | Windows | 未対応 | 未対応 |
 

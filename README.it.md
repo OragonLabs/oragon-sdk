@@ -106,7 +106,7 @@ Le richieste girano affiancate in corsie, raggruppate in lotti. Quando tutte le 
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS, chip Apple | GPU Apple | sì |
-| Linux x86-64 (Ubuntu, Debian, Fedora) | CUDA, Vulkan | sì |
+| Linux x86-64 (Ubuntu, Debian, Red Hat, Fedora) | CUDA, Vulkan | sì |
 | Linux arm64 | ❌ | sì |
 | Windows | non ancora | non ancora |
 

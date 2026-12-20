@@ -106,7 +106,7 @@ Les requêtes s'exécutent côte à côte dans des voies, regroupées en lots. Q
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS, puce Apple | GPU Apple | oui |
-| Linux x86-64 (Ubuntu, Debian, Fedora) | CUDA, Vulkan | oui |
+| Linux x86-64 (Ubuntu, Debian, Red Hat, Fedora) | CUDA, Vulkan | oui |
 | Linux arm64 | ❌ | oui |
 | Windows | pas encore | pas encore |
 
