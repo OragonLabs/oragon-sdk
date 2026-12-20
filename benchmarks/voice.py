@@ -8,7 +8,8 @@ Speech to text: the same recorded clips (LibriSpeech, read English, with the
 words that were said) go to Oragon's `client.audio.transcribe` and to
 Ollama's `/v1/audio/transcriptions` with `gemma4:e2b`, the model its
 documentation names for audio. Scored by word error rate against what was
-said, and by how many seconds of audio each transcribes per second.
+said, and by how many seconds of audio each transcribes per second. Numbers under 100
+count as the words said for them ("3rd" is "third") on both sides.
 
 Text to speech: the same sentences go to Oragon's `client.audio.speak_stream`
 and to Ollama's `/v1/audio/speech` with `phonon`, its speech model, both
@@ -73,8 +74,31 @@ SENTENCES = [
 
 # ------------------------------------------------------------------ scoring
 
+ONES = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+        "sixteen seventeen eighteen nineteen").split()
+TENS = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+ORDINAL = {"one": "first", "two": "second", "three": "third", "five": "fifth", "eight": "eighth",
+           "nine": "ninth", "twelve": "twelfth"}
+
+
+def spoken(token: str) -> list:
+    """A number under 100 as the words said for it ("3" three, "3rd" third),
+    so a transcriber writing digits and a sentence written in words score
+    alike; anything else as it is."""
+    match = re.fullmatch(r"(\d{1,2})(st|nd|rd|th)?", token)
+    if not match:
+        return [token]
+    n = int(match.group(1))
+    said = [ONES[n]] if n < 20 else [TENS[n // 10]] + ([ONES[n % 10]] if n % 10 else [])
+    if match.group(2):
+        last = said[-1]
+        said[-1] = ORDINAL.get(last) or (last[:-1] + "ieth" if last.endswith("y") else last + "th")
+    return said
+
+
 def words(text: str) -> list:
-    return re.sub(r"[^a-z0-9' ]+", " ", (text or "").lower().replace("-", " ")).split()
+    raw = re.sub(r"[^a-z0-9' ]+", " ", (text or "").lower().replace("-", " ")).split()
+    return [w for token in raw for w in spoken(token)]
 
 
 def errors(reference: str, said: str) -> tuple:

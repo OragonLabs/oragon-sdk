@@ -4,7 +4,7 @@
   "processor": "arm",
   "cpu_count": 10,
   "python": "3.12.0",
-  "measured_at": "2026-12-20T13:07:54+00:00",
+  "measured_at": "2026-12-20T15:27:15+00:00",
   "memory_gb": 16.0,
   "chip": "Apple M4"
  },
@@ -17,238 +17,238 @@
  "turns": {
   "first_audio": {
    "n": 20,
-   "p50_ms": 640,
-   "p95_ms": 689
+   "p50_ms": 652,
+   "p95_ms": 712
   },
   "first_voice": {
    "n": 20,
-   "p50_ms": 716,
-   "p95_ms": 798
+   "p50_ms": 746,
+   "p95_ms": 808
   },
   "engine_v2v": {
    "n": 20,
-   "p50_ms": 322,
-   "p95_ms": 553
+   "p50_ms": 345,
+   "p95_ms": 541
   },
   "rows": [
    {
     "question": "What is the capital of France?",
-    "first_audio_ms": 638,
-    "first_voice_ms": 677,
+    "first_audio_ms": 569,
+    "first_voice_ms": 569,
     "engine": {
-     "eou_ms": 332,
-     "ttft_ms": 35,
-     "tts_first_ms": 210,
-     "v2v_ms": 523
+     "eou_ms": 276,
+     "ttft_ms": 30,
+     "tts_first_ms": 194,
+     "v2v_ms": 460
     }
    },
    {
     "question": "How many legs does a spider have?",
-    "first_audio_ms": 686,
-    "first_voice_ms": 786,
+    "first_audio_ms": 712,
+    "first_voice_ms": 807,
     "engine": {
-     "eou_ms": 276,
-     "ttft_ms": 32,
-     "tts_first_ms": 214,
+     "eou_ms": 260,
+     "ttft_ms": 22,
+     "tts_first_ms": 162,
+     "v2v_ms": 407
+    }
+   },
+   {
+    "question": "Can you tell me a fun fact about the moon?",
+    "first_audio_ms": 671,
+    "first_voice_ms": 764,
+    "engine": {
+     "eou_ms": 260,
+     "ttft_ms": 22,
+     "tts_first_ms": 152,
+     "v2v_ms": 425
+    }
+   },
+   {
+    "question": "What should I cook for dinner tonight?",
+    "first_audio_ms": 676,
+    "first_voice_ms": 783,
+    "engine": {
+     "eou_ms": 220,
+     "ttft_ms": 26,
+     "tts_first_ms": 239,
      "v2v_ms": 538
     }
    },
    {
-    "question": "Can you tell me a fun fact about the moon?",
-    "first_audio_ms": 657,
-    "first_voice_ms": 711,
-    "engine": {
-     "eou_ms": 272,
-     "ttft_ms": 26,
-     "tts_first_ms": 227,
-     "v2v_ms": 535
-    }
-   },
-   {
-    "question": "What should I cook for dinner tonight?",
-    "first_audio_ms": 686,
-    "first_voice_ms": 745,
-    "engine": {
-     "eou_ms": 212,
-     "ttft_ms": 32,
-     "tts_first_ms": 250,
-     "v2v_ms": 547
-    }
-   },
-   {
     "question": "How do I say good morning in Spanish?",
-    "first_audio_ms": 746,
-    "first_voice_ms": 797,
+    "first_audio_ms": 695,
+    "first_voice_ms": 697,
     "engine": {
-     "eou_ms": 220,
-     "ttft_ms": 30,
-     "tts_first_ms": 289,
-     "v2v_ms": 676
+     "eou_ms": 216,
+     "ttft_ms": 23,
+     "tts_first_ms": 254,
+     "v2v_ms": 595
     }
    },
    {
     "question": "What is two plus two?",
-    "first_audio_ms": 562,
-    "first_voice_ms": 596,
+    "first_audio_ms": 551,
+    "first_voice_ms": 645,
     "engine": {
-     "eou_ms": 164,
-     "ttft_ms": 28,
-     "tts_first_ms": 179,
-     "v2v_ms": 373
+     "eou_ms": 192,
+     "ttft_ms": 21,
+     "tts_first_ms": 148,
+     "v2v_ms": 319
     }
    },
    {
     "question": "Why is the sky blue?",
-    "first_audio_ms": 627,
-    "first_voice_ms": 686,
+    "first_audio_ms": 637,
+    "first_voice_ms": 745,
     "engine": {
-     "eou_ms": 164,
-     "ttft_ms": 24,
-     "tts_first_ms": 196,
-     "v2v_ms": 375
+     "eou_ms": 172,
+     "ttft_ms": 20,
+     "tts_first_ms": 157,
+     "v2v_ms": 398
     }
    },
    {
     "question": "Give me one tip for sleeping better.",
-    "first_audio_ms": 643,
-    "first_voice_ms": 744,
+    "first_audio_ms": 656,
+    "first_voice_ms": 750,
     "engine": {
-     "eou_ms": 152,
-     "ttft_ms": 31,
-     "tts_first_ms": 232,
-     "v2v_ms": 329
+     "eou_ms": 164,
+     "ttft_ms": 24,
+     "tts_first_ms": 166,
+     "v2v_ms": 348
     }
    },
    {
     "question": "What is the tallest mountain in the world?",
-    "first_audio_ms": 618,
-    "first_voice_ms": 711,
+    "first_audio_ms": 608,
+    "first_voice_ms": 712,
     "engine": {
      "eou_ms": 148,
-     "ttft_ms": 30,
-     "tts_first_ms": 215,
-     "v2v_ms": 316
+     "ttft_ms": 28,
+     "tts_first_ms": 162,
+     "v2v_ms": 370
     }
    },
    {
     "question": "How long does it take to boil an egg?",
-    "first_audio_ms": 599,
-    "first_voice_ms": 699,
+    "first_audio_ms": 652,
+    "first_voice_ms": 753,
     "engine": {
-     "eou_ms": 116,
-     "ttft_ms": 23,
-     "tts_first_ms": 186,
-     "v2v_ms": 261
+     "eou_ms": 152,
+     "ttft_ms": 25,
+     "tts_first_ms": 171,
+     "v2v_ms": 362
     }
    },
    {
     "question": "What is the capital of France?",
-    "first_audio_ms": 578,
-    "first_voice_ms": 617,
+    "first_audio_ms": 568,
+    "first_voice_ms": 671,
     "engine": {
-     "eou_ms": 72,
-     "ttft_ms": 31,
-     "tts_first_ms": 231,
-     "v2v_ms": 347
+     "eou_ms": 128,
+     "ttft_ms": 27,
+     "tts_first_ms": 204,
+     "v2v_ms": 358
     }
    },
    {
     "question": "How many legs does a spider have?",
-    "first_audio_ms": 686,
-    "first_voice_ms": 812,
+    "first_audio_ms": 712,
+    "first_voice_ms": 820,
     "engine": {
-     "eou_ms": 80,
-     "ttft_ms": 28,
-     "tts_first_ms": 203,
-     "v2v_ms": 200
+     "eou_ms": 124,
+     "ttft_ms": 23,
+     "tts_first_ms": 173,
+     "v2v_ms": 292
     }
    },
    {
     "question": "Can you tell me a fun fact about the moon?",
-    "first_audio_ms": 656,
-    "first_voice_ms": 767,
+    "first_audio_ms": 671,
+    "first_voice_ms": 762,
     "engine": {
-     "eou_ms": 40,
-     "ttft_ms": 28,
-     "tts_first_ms": 202,
-     "v2v_ms": 274
+     "eou_ms": 124,
+     "ttft_ms": 27,
+     "tts_first_ms": 146,
+     "v2v_ms": 249
     }
    },
    {
     "question": "What should I cook for dinner tonight?",
-    "first_audio_ms": 666,
-    "first_voice_ms": 766,
+    "first_audio_ms": 677,
+    "first_voice_ms": 789,
     "engine": {
-     "eou_ms": 12,
-     "ttft_ms": 29,
-     "tts_first_ms": 274,
-     "v2v_ms": 248
+     "eou_ms": 52,
+     "ttft_ms": 25,
+     "tts_first_ms": 233,
+     "v2v_ms": 342
     }
    },
    {
     "question": "How do I say good morning in Spanish?",
-    "first_audio_ms": 646,
-    "first_voice_ms": 697,
+    "first_audio_ms": 616,
+    "first_voice_ms": 714,
     "engine": {
-     "eou_ms": 0,
-     "ttft_ms": 32,
-     "tts_first_ms": 307,
-     "v2v_ms": 339
+     "eou_ms": 32,
+     "ttft_ms": 29,
+     "tts_first_ms": 267,
+     "v2v_ms": 259
     }
    },
    {
     "question": "What is two plus two?",
-    "first_audio_ms": 561,
-    "first_voice_ms": 595,
+    "first_audio_ms": 551,
+    "first_voice_ms": 669,
     "engine": {
-     "eou_ms": 4,
-     "ttft_ms": 28,
-     "tts_first_ms": 212,
-     "v2v_ms": 232
+     "eou_ms": 24,
+     "ttft_ms": 29,
+     "tts_first_ms": 162,
+     "v2v_ms": 172
     }
    },
    {
     "question": "Why is the sky blue?",
-    "first_audio_ms": 627,
-    "first_voice_ms": 727,
+    "first_audio_ms": 636,
+    "first_voice_ms": 728,
     "engine": {
      "eou_ms": 0,
-     "ttft_ms": 27,
-     "tts_first_ms": 208,
-     "v2v_ms": 189
+     "ttft_ms": 26,
+     "tts_first_ms": 149,
+     "v2v_ms": 187
     }
    },
    {
     "question": "Give me one tip for sleeping better.",
-    "first_audio_ms": 644,
-    "first_voice_ms": 739,
+    "first_audio_ms": 655,
+    "first_voice_ms": 747,
     "engine": {
      "eou_ms": 0,
-     "ttft_ms": 30,
-     "tts_first_ms": 232,
-     "v2v_ms": 216
+     "ttft_ms": 26,
+     "tts_first_ms": 178,
+     "v2v_ms": 167
     }
    },
    {
     "question": "What is the tallest mountain in the world?",
-    "first_audio_ms": 619,
-    "first_voice_ms": 721,
+    "first_audio_ms": 607,
+    "first_voice_ms": 699,
     "engine": {
      "eou_ms": 0,
-     "ttft_ms": 33,
-     "tts_first_ms": 211,
-     "v2v_ms": 212
+     "ttft_ms": 24,
+     "tts_first_ms": 152,
+     "v2v_ms": 167
     }
    },
    {
     "question": "How long does it take to boil an egg?",
-    "first_audio_ms": 599,
-    "first_voice_ms": 710,
+    "first_audio_ms": 652,
+    "first_voice_ms": 756,
     "engine": {
      "eou_ms": 0,
-     "ttft_ms": 26,
-     "tts_first_ms": 163,
-     "v2v_ms": 121
+     "ttft_ms": 31,
+     "tts_first_ms": 187,
+     "v2v_ms": 207
     }
    }
   ]
@@ -256,139 +256,139 @@
  "barge": {
   "quiet": {
    "n": 20,
-   "p50_ms": 99,
-   "p95_ms": 105
+   "p50_ms": 97,
+   "p95_ms": 100
   },
   "engine_barge_silence": {
    "n": 20,
-   "p50_ms": 90,
-   "p95_ms": 90
+   "p50_ms": 80,
+   "p95_ms": 80
   },
   "answer": {
    "n": 20,
-   "p50_ms": 652,
-   "p95_ms": 706
+   "p50_ms": 656,
+   "p95_ms": 757
   },
   "rows": [
    {
     "question": "What is the capital of France?",
-    "quiet_ms": 99,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 598
+    "quiet_ms": 100,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 668
    },
    {
     "question": "How many legs does a spider have?",
-    "quiet_ms": 105,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 701
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 711
    },
    {
     "question": "Can you tell me a fun fact about the moon?",
-    "quiet_ms": 104,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 656
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 672
    },
    {
     "question": "What should I cook for dinner tonight?",
-    "quiet_ms": 90,
+    "quiet_ms": 101,
     "engine_barge_silence_ms": 80,
-    "answer_ms": 687
+    "answer_ms": 756
    },
    {
     "question": "How do I say good morning in Spanish?",
-    "quiet_ms": 105,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 705
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 655
    },
    {
     "question": "What is two plus two?",
-    "quiet_ms": 98,
+    "quiet_ms": 100,
     "engine_barge_silence_ms": 80,
-    "answer_ms": 601
+    "answer_ms": 551
    },
    {
     "question": "Why is the sky blue?",
-    "quiet_ms": 93,
-    "engine_barge_silence_ms": 80,
-    "answer_ms": 648
-   },
-   {
-    "question": "Give me one tip for sleeping better.",
-    "quiet_ms": 98,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 664
-   },
-   {
-    "question": "What is the tallest mountain in the world?",
-    "quiet_ms": 103,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 619
-   },
-   {
-    "question": "How long does it take to boil an egg?",
-    "quiet_ms": 87,
+    "quiet_ms": 97,
     "engine_barge_silence_ms": 80,
     "answer_ms": 658
    },
    {
-    "question": "What is the capital of France?",
-    "quiet_ms": 99,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 618
-   },
-   {
-    "question": "How many legs does a spider have?",
-    "quiet_ms": 105,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 702
-   },
-   {
-    "question": "Can you tell me a fun fact about the moon?",
-    "quiet_ms": 105,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 656
-   },
-   {
-    "question": "What should I cook for dinner tonight?",
-    "quiet_ms": 90,
-    "engine_barge_silence_ms": 80,
-    "answer_ms": 687
-   },
-   {
-    "question": "How do I say good morning in Spanish?",
-    "quiet_ms": 106,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 725
-   },
-   {
-    "question": "What is two plus two?",
-    "quiet_ms": 99,
-    "engine_barge_silence_ms": 80,
-    "answer_ms": 601
-   },
-   {
-    "question": "Why is the sky blue?",
-    "quiet_ms": 93,
-    "engine_barge_silence_ms": 80,
-    "answer_ms": 648
-   },
-   {
     "question": "Give me one tip for sleeping better.",
-    "quiet_ms": 99,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 644
+    "quiet_ms": 97,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 655
    },
    {
     "question": "What is the tallest mountain in the world?",
-    "quiet_ms": 104,
-    "engine_barge_silence_ms": 90,
-    "answer_ms": 618
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 607
    },
    {
     "question": "How long does it take to boil an egg?",
-    "quiet_ms": 86,
+    "quiet_ms": 99,
     "engine_barge_silence_ms": 80,
-    "answer_ms": 618
+    "answer_ms": 653
+   },
+   {
+    "question": "What is the capital of France?",
+    "quiet_ms": 100,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 767
+   },
+   {
+    "question": "How many legs does a spider have?",
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 711
+   },
+   {
+    "question": "Can you tell me a fun fact about the moon?",
+    "quiet_ms": 94,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 672
+   },
+   {
+    "question": "What should I cook for dinner tonight?",
+    "quiet_ms": 100,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 676
+   },
+   {
+    "question": "How do I say good morning in Spanish?",
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 694
+   },
+   {
+    "question": "What is two plus two?",
+    "quiet_ms": 100,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 571
+   },
+   {
+    "question": "Why is the sky blue?",
+    "quiet_ms": 98,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 638
+   },
+   {
+    "question": "Give me one tip for sleeping better.",
+    "quiet_ms": 97,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 655
+   },
+   {
+    "question": "What is the tallest mountain in the world?",
+    "quiet_ms": 95,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 607
+   },
+   {
+    "question": "How long does it take to boil an egg?",
+    "quiet_ms": 99,
+    "engine_barge_silence_ms": 80,
+    "answer_ms": 653
    }
   ]
  }

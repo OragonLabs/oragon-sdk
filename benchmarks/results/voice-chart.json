@@ -2,7 +2,7 @@
  "title": "Voice on an Apple M4: Oragon on the CPU, Ollama on the Apple GPU",
  "machine": "Apple M4",
  "measured": "2026-12-20",
- "reading": "Ollama's speech models run only on the Apple GPU; Oragon's run on the CPU. Each panel says whether lower or higher is better.",
+ "reading": "Ollama's speech models run only on the Apple GPU; Oragon's run on the CPU. Numbers count as the words said for them. Each panel says whether lower or higher is better.",
  "method": "Method: benchmarks/voice.py in this repository; Ollama's models: gemma4:e2b (speech to text), phonon (text to speech).",
  "panels": [
   {
@@ -17,8 +17,8 @@
    "of": 11,
    "rows": {
     "Apple M4": {
-     "oragon": 7.8,
-     "ollama": 8.2
+     "oragon": 7.3,
+     "ollama": 8.1
     }
    }
   },
@@ -31,11 +31,11 @@
     "oragon",
     "ollama"
    ],
-   "of": 42,
+   "of": 43,
    "rows": {
     "Apple M4": {
-     "oragon": 32.8,
-     "ollama": 13.7
+     "oragon": 33.6,
+     "ollama": 14.0
     }
    }
   },
@@ -48,11 +48,11 @@
     "oragon",
     "ollama"
    ],
-   "of": 313,
+   "of": 234,
    "rows": {
     "Apple M4": {
-     "oragon": 250,
-     "ollama": 186
+     "oragon": 158,
+     "ollama": 187
     }
    }
   },
@@ -65,11 +65,11 @@
     "oragon",
     "ollama"
    ],
-   "of": 54,
+   "of": 56,
    "rows": {
     "Apple M4": {
-     "oragon": 8.7,
-     "ollama": 42.9
+     "oragon": 9.3,
+     "ollama": 44.0
     }
    }
   },
@@ -82,11 +82,11 @@
     "oragon",
     "ollama"
    ],
-   "of": 7,
+   "of": 1,
    "rows": {
     "Apple M4": {
-     "oragon": 5.5,
-     "ollama": 3.9
+     "oragon": 0.0,
+     "ollama": 0.0
     }
    }
   },
@@ -102,8 +102,8 @@
    "of": 3,
    "rows": {
     "Apple M4": {
-     "oragon": 2.3,
-     "ollama": 1.6
+     "oragon": 1.6,
+     "ollama": 0.0
     }
    }
   }
