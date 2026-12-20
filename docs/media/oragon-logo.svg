@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="t">
+  <title id="t">Oragon</title>
+  <rect width="240" height="240" rx="54" fill="#1A16E8"/>
+  <g transform="translate(33 33) scale(1.45)" fill="#FFFFFF" fill-rule="evenodd">
+    <path d="M95.5 42.4L70.6 17.5L35.4 17.5L10.5 42.4L10.5 68.21L95.5 49.79ZM77.9 49.7L63.3 35.1L42.7 35.1L28.1 49.7L28.1 64.39L77.9 53.61Z"/>
+    <path d="M24.5 68.21L24.5 77.6L49.4 102.5L84.6 102.5L109.5 77.6L109.5 49.79ZM42.1 64.39L42.1 70.3L56.7 84.9L77.3 84.9L91.9 70.3L91.9 53.61Z"/>
+  </g>
+</svg>

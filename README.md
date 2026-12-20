@@ -1,11 +1,38 @@
-# Oragon
+<p align="center">
+  <img src="docs/media/oragon-logo.svg" width="120" alt="Oragon">
+</p>
 
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge)](https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk)
+<h1 align="center">Oragon</h1>
 
-**Private voice agents and AI your code can trust, on your own machines.**
-Chat, speech to text, text to speech and voice calls, for many users at
-once, on a laptop, a server or a datacenter, CPU or GPU. With Oragon's
-engine, your prompts, answers and audio never leave the machine.
+<p align="center">
+  <b>Private voice agents and AI your code can trust, on your own machines.</b><br>
+  Chat, speech to text, text to speech and voice calls, for many users at once, on CPU or GPU.
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
+  <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
+  <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
+  <a href="https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge"></a>
+</p>
+
+<p align="center">
+  <a href="mailto:hello@oragonlabs.com">hello@oragonlabs.com</a> · <a href="https://www.oragonlabs.com">oragonlabs.com</a>
+</p>
+
+<p align="center">
+  <a href="#try-it">Install</a> ·
+  <a href="#try-it">Quickstart</a> ·
+  <a href="#what-you-get">Features</a> ·
+  <a href="#speech-and-voice">Voice</a> ·
+  <a href="#oragon-against-ollama">Benchmarks</a> ·
+  <a href="https://sdk-app.oragonlabs.com/docs">Docs</a>
+</p>
+
+---
+
+With Oragon's engine, your prompts, answers and audio never leave the machine.
 
 ```sh
 pip install oragon
