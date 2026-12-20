@@ -46,6 +46,11 @@ _WEEK_S = 7 * 24 * 3600
 # a server having a bad day is never hit in a tight loop.
 _BACKOFF_S = 60
 _BACKOFF_MAX_S = 6 * 3600
+# While chat waits on a check-in (a server refusing callers until one goes
+# through), the watcher tries again this soon, doubling to the cap: a
+# failure at start never leaves a server refusing chat for the hour.
+_WAITING_S = 10
+_WAITING_MAX_S = 120
 # While a process runs: how often it looks at the schedule and relays the
 # engine's warnings (free chat nearly used up, for example), so a server never
 # stops without notice.
@@ -175,6 +180,8 @@ def _back_off(state: typing.Dict[str, typing.Any], now: float, retry_after: typi
     state["failures"] = failures
     wait = retry_after if retry_after else min(_BACKOFF_S * 2 ** (failures - 1), _BACKOFF_MAX_S)
     state["retry_at"] = now + wait * random.uniform(1.0, 1.25)
+    # The server's own Retry-After is kept even by a check-in someone waits on.
+    state["server_wait"] = bool(retry_after)
 
 
 #: A running engine's control channel (`LocalEngine.control`): one message
@@ -216,6 +223,39 @@ def check_in(
         return answered is True
 
 
+CHECKIN_FAILED = (
+    "this machine could not check in with Oragon, so free chat cannot start yet: %s. "
+    "It answers as soon as a check-in goes through; the SDK tries again on its own. "
+    "This machine needs to reach %s."
+)
+
+
+def _failed(loud: bool, why: str, *args: typing.Any) -> None:
+    """A check-in that did not happen. Said as a warning when someone is
+    waiting on it (an engine start whose chat needs it, `activate`), so a
+    server that refuses chat for want of one also says why; otherwise kept
+    for debugging, as the weekly one retries by itself."""
+    reason = why % args if args else why
+    if loud and reason not in _said_failures:
+        # Once per reason a process: the watcher retries every few seconds.
+        _said_failures.add(reason)
+        warn(log, "checkin_failed", CHECKIN_FAILED, reason, _server())
+    else:
+        log.debug("check-in did not happen: %s", reason)
+
+
+_said_failures: typing.Set[str] = set()
+
+
+def _said(error: urllib.error.HTTPError) -> str:
+    """The first line of what the server said with an error, if anything."""
+    try:
+        body = error.read(300).decode("utf-8", "replace").strip()
+    except (OSError, ValueError):
+        return ""
+    return f": {body.splitlines()[0]}" if body else ""
+
+
 # What `_check_in` answers when the engine dropped a stale request.
 _STALE = object()
 
@@ -255,7 +295,7 @@ def _check_in(
     try:
         request = _engine_request(binary, reason, control, key)
     except _STEP_FAILED as exc:
-        log.debug("the engine could not make a check-in request: %s", exc)
+        _failed(now_please, "the engine could not make a check-in request: %s", exc)
         return False
     if not isinstance(request, dict) or request.get("metered") is False:
         # A licence covers this machine: nothing to check in for this week,
@@ -281,12 +321,12 @@ def _check_in(
             reply = response.read().decode()
     except urllib.error.HTTPError as exc:
         retry_after = exc.headers.get("retry-after") if exc.headers else None
-        log.debug("check-in declined (%s); trying again later", exc.code)
+        _failed(now_please, "Oragon's server answered %s%s", exc.code, _said(exc))
         _back_off(state, now, float(retry_after) if retry_after and retry_after.isdigit() else None)
         _write_state(state, key)
         return False
     except (OSError, ValueError) as exc:
-        log.debug("check-in could not reach the server: %s", exc)
+        _failed(now_please, "Oragon's server could not be reached (%s)", exc)
         _back_off(state, now, None)
         _write_state(state, key)
         return False
@@ -302,7 +342,7 @@ def _check_in(
         # The engine decided: the request was dropped, nothing held changed.
         log.debug("the server no longer answers that check-in request; asking afresh")
         return _STALE
-    state.update(last_ok=now, failures=0, retry_at=0)
+    state.update(last_ok=now, failures=0, retry_at=0, server_wait=False)
     account = _reply_field(reply, "account")
     if account_key and account == "connected":
         state["connected_key"] = _tag(account_key)
@@ -346,6 +386,15 @@ def on_engine_start(binary: Path, chat: bool = True, key: typing.Optional[Licens
     _watch(binary, chat, key)
 
 
+def _waiting_delay(waiting_s: float, key: typing.Optional[LicenseKey] = None) -> float:
+    """How long the watcher waits before trying a check-in chat waits on:
+    `waiting_s`, or longer when the server's own Retry-After says so."""
+    state = _read_state(key)
+    if state.get("server_wait"):
+        return max(waiting_s, _number(state, "retry_at") - time.time())
+    return waiting_s
+
+
 def _needs_lease(binary: Path, key: typing.Optional[LicenseKey] = None) -> bool:
     """Whether chat must wait for a check-in before it can run."""
     try:
@@ -365,14 +414,22 @@ def _watch(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = N
 
     def run() -> None:
         told: typing.Dict[str, str] = {}
+        waiting_s = _WAITING_S
         while True:
             state = _read_status(binary, key)
             if state is not None:
                 told = _relay_warnings(state, told)
+            if chat and state is not None and state.get("chat_needs_checkin") is True:
+                # Chat is refused until a check-in goes through (the one at
+                # start failed, or a server up for weeks offline): try again
+                # soon, not in an hour, unless the server asked for longer.
+                time.sleep(_waiting_delay(waiting_s, key))
+                waiting_s = min(waiting_s * 2, _WAITING_MAX_S)
+                check_in(binary, key=key, now_please=not _read_state(key).get("server_wait"))
+                continue
+            waiting_s = _WAITING_S
             time.sleep(_WATCH_S)
             if chat and _needs_lease(binary, key):
-                # Chat needs a check-in again while this process runs (a
-                # server up for weeks offline): do it before a request waits.
                 check_in(binary, key=key)
             else:
                 check_in_if_due(binary, key)

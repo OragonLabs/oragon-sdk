@@ -13,37 +13,26 @@ pip install oragon
 
 ## Oragon against Ollama
 
-Same model file, same machine, one runtime at a time, both at 16 lanes.
-In the tokens-per-second rows, every request shares one long system prompt,
-as chat apps do:
+![Oragon and Ollama, same model file, same machine, both at 16 lanes, on an Apple M4 GPU, an NVIDIA T4 GPU and the Apple M4's CPU only: tokens per second at 16 at once (721 and 496, 553 and 525, 222 and 100), JSON that must match a schema at 8 at once (5.5 and 2.2, 5.0 and 1.9, 2.5 and 1.3 a second), peak memory during 2,000 requests at once (2.3 and 6.0, 1.2 and 9.1, 1.9 and 2.2 GB), start to the first word (0.32 and 0.68, 1.55 and 11.47, 0.53 and 0.88 s), the first request with a long prompt (40 and 470, 42 and 180, 111 and 3,640 ms) and the same question again (0.3 and 96, 0.7 and 72, 0.4 and 110 ms)](docs/media/at-a-glance.svg)
 
-| | Oragon | Ollama |
-|---|---|---|
-| Tokens per second, 32 at once, Apple M4 | **723** | 569 |
-| Tokens per second, 1 at once, NVIDIA T4 | **388** | 236 |
-| Tokens per second, 16 at once, CPU only | **222** | 100 |
-| 2,000 requests at once, CPU only | **every one answered** (19 min) | 1,546 not answered in 10 min |
-| Memory during 2,000 requests at once, NVIDIA T4 | **1.2 GB** | 9.1 GB |
-| JSON to a schema, 8 at once, NVIDIA T4 | **5.0 a second** | 1.9 a second |
-| Start to the first word, NVIDIA T4 | **1.6 s** | 11.5 s |
-| First word of a long document, CPU only | **4.1 s** | 14.4 s |
-| The same question again, Apple M4 (answer cache) | **0.3 ms** | 96 ms |
-| Speech to text, word errors, Apple M4 | **7.8%** | 8.2% |
-| Speech to text, speed, Apple M4 | **33 times real time** | 13 times |
-| Tool calls right, 6 small models | **more on 5 of 6** | more on 1 of 6 |
-| Live speech and speech tidy | **free** | not available |
-| Phone calls and browser calls | **paid plans** | not available |
+Also ahead: on CPU only, every one of 2,000 requests at once answered,
+where Ollama left 1,546 unanswered after 10 minutes; speech to text on a Mac
+with fewer errors (7.8% against 8.2%) and 2.4 times faster, Oragon on the
+CPU against Ollama on the Apple GPU; more tool calls right on 5 of 6 small
+models; voice agents that answer 0.7 s after you stop and go quiet 0.1 s
+after you talk over them, live speech, speech tidy, and phone and browser
+calls (paid plans), which Ollama does not have.
 
-Where Ollama is ahead: text to speech on a Mac (first audio in 24 ms against
-Oragon's 1.4 s), speech to text speed on the T4 (it uses the GPU, Oragon the
-CPU), and, on the Apple M4's GPU, mixed traffic at 32 at once and a flood of
-2,000 requests (5.6 min against 6.9). Ollama's text to speech runs only on
-Apple Silicon Macs.
+Where Ollama is ahead: text to speech on a Mac, on the Apple GPU (its first
+word in 186 ms against Oragon's 250 ms on the CPU, and 4.9 times the speed;
+it runs only on Apple Silicon Macs), and, on the Apple M4's GPU, mixed
+traffic at 32 at once and a flood of 2,000 requests (5.6 min against 6.9).
 
-![Oragon with 16 lanes and Ollama with 16 parallel on an Apple M4, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama.svg)
-
-Measured with the next release⁵. Every number, setting and script is in
-[benchmarks/](benchmarks/README.md); run them on your machine.
+Full charts, one per machine: [Apple M4 GPU](docs/media/benchmark-vs-ollama.svg),
+[NVIDIA T4 GPU](docs/media/benchmark-vs-ollama-t4.svg),
+[Apple M4, CPU only](docs/media/benchmark-vs-ollama-cpu.svg). Measured with
+the next release⁵; every number, setting and script is in
+[benchmarks/](benchmarks/README.md). Run them on your machine.
 
 ## What you can build
 
@@ -105,14 +94,20 @@ with client.voice.open(instructions="You book tables at Mama's Kitchen.") as cal
 ![client.audio.speak turns a sentence into a WAV file](docs/media/speak.gif)
 ![A voice call as its event stream: the caller's words, then the spoken reply's text](docs/media/voice-call.gif)
 
-![Voice, Oragon and Ollama, on an Apple M4 and an NVIDIA T4: speech to text word errors (M4 7.8% and 8.2%, T4 7.8% and 8.6%) and speed (M4 33 and 13 times real time, T4 7.4 and 23); text to speech first audio and speed (M4 1,362 ms and 2.5 times for Oragon, 24 ms and 37 times for Ollama; T4 1,889 ms and 1.9 times for Oragon, not available for Ollama) and how well each side's speech is understood](docs/media/voice-vs-ollama.svg)
+![Voice on an Apple M4, Oragon on the CPU and Ollama on the Apple GPU: speech to text word errors 7.8% and 8.2%, speed 32.8 and 13.7 times real time; text to speech first word heard 250 and 186 ms, speed 8.7 and 42.9 times real time; each side's speech transcribed back with 5.5% and 3.9% word errors by Oragon, 2.3% and 1.6% by Ollama](docs/media/voice-vs-ollama.svg)
 
-Measured against Ollama on an Apple M4 and an NVIDIA T4: Oragon makes fewer
-word errors on both, and transcribes 2.5 times faster on the Mac; on the T4,
-Ollama's transcription uses the GPU and Oragon's the CPU, and Ollama is faster.
-Ollama's text to speech starts sooner and runs faster on the Mac, and is not
-available on the T4 (it runs on Apple Silicon Macs only).
-Method: [benchmarks/voice.py](benchmarks/voice.py).
+On an Apple M4, next release: Oragon transcribes with fewer errors and 2.4
+times faster, on the CPU against Ollama on the Apple GPU. Ollama's voice says
+its first word sooner and runs faster, on the GPU (it runs only on Apple
+Silicon Macs). Method: [benchmarks/voice.py](benchmarks/voice.py).
+
+| Voice agent, full duplex, Apple M4 | p50 | p95 |
+|---|---|---|
+| You stop talking, then the agent's first word | 716 ms | 798 ms |
+| You talk over the agent, then it goes quiet | 99 ms | 105 ms |
+| You stop, then it answers the new question | 652 ms | 706 ms |
+
+Ollama has no voice agent. Method: [benchmarks/voice_agent.py](benchmarks/voice_agent.py).
 
 Guides: [speech](docs/speech.md), [voice](docs/voice.md),
 [phone calls](docs/phone-calls.md), [browser calls](docs/browser-calls.md).
@@ -223,7 +218,25 @@ The same scenarios on three machines, both at 16 lanes, next release:
 | Apple M4, CPU only, Oragon | **118 / 222 / 206** | **all answered** in 19 min | **2.5 a second** |
 | Apple M4, CPU only, Ollama | 74 / 100 / 99 | 1,546 still waiting at 10 min | 1.3 a second |
 
-Charts: [Apple M4 GPU](docs/media/benchmark-vs-ollama.svg), [NVIDIA T4](docs/media/benchmark-vs-ollama-t4.svg), [CPU only](docs/media/benchmark-vs-ollama-cpu.svg).
+**Apple M4 GPU**
+
+![Apple M4 GPU: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama.svg)
+
+**NVIDIA T4 GPU**
+
+![NVIDIA T4 GPU on Kaggle: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama-t4.svg)
+
+**NVIDIA T4 GPU, Oragon on vLLM** (`oragon serve MODEL --gpu auto`, `pip install "oragon[gpu]"`)
+
+![NVIDIA T4 GPU, one at a time: Oragon on vLLM (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (173 and 238 at 1, 2,059 and 748 at 16, 2,019 and 730 at 32), time to first token, and peak memory (5.1 and 1.5 GB)](docs/media/benchmark-vllm-vs-ollama-t4.svg)
+
+At 16 requests at once, 2.8 times Ollama's tokens per second; Ollama is
+faster for one request alone. vLLM runs the model's original 16-bit weights
+and reserves memory up front; Ollama runs its 4-bit file.
+
+**Apple M4, CPU only**
+
+![Apple M4, CPU only: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once (Ollama left 1,546 unanswered after 10 minutes), the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama-cpu.svg)
 
 ![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](docs/media/quality-vs-ollama.svg)
 

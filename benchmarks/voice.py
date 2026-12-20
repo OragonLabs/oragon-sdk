@@ -2,6 +2,7 @@
 
     pip install oragon                   # and install Ollama 0.40.11 or later (Apple Silicon for its speech)
     python benchmarks/voice.py           # 73 LibriSpeech clips, 12 sentences to speak
+    python benchmarks/voice.py --cpu     # the same, Ollama's models kept off the GPU
 
 Speech to text: the same recorded clips (LibriSpeech, read English, with the
 words that were said) go to Oragon's `client.audio.transcribe` and to
@@ -14,6 +15,12 @@ and to Ollama's `/v1/audio/speech` with `phonon`, its speech model, both
 streamed: time to the first audio, and seconds of audio made per second.
 Each spoken sentence is then transcribed by both transcribers above and
 scored against the sentence, so neither side is judged only by itself.
+
+Both run on the same compute where they can. `--cpu` keeps Ollama's models
+off the GPU (a copy of each with `num_gpu 0`); Oragon's speech models run on
+the CPU either way. Where each one ran is recorded (`ollama ps`): on a Mac,
+Ollama's speech models run on the Apple GPU whatever `num_gpu` says, so say
+so if you quote a Mac result.
 
 One runtime is loaded at a time: Oragon first, then Ollama (its own port,
 the models from Ollama's store), then Oragon again to transcribe what Ollama
@@ -30,6 +37,7 @@ import re
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -135,19 +143,49 @@ def oragon_transcribe(client, path: pathlib.Path) -> str:
     return client.audio.transcribe(str(path)).text
 
 
+class FirstWord:
+    """When the first word of streamed audio is heard: played from the first
+    piece on, a loud sample plays when playback reaches it, or when its piece
+    arrives if that is later. Silence before it is not a word."""
+
+    LOUD = 0.02 * 32768
+
+    def __init__(self, rate: int, started: float):
+        self.rate, self.started, self.first, self.samples, self.heard = rate, started, None, 0, None
+        self.carry = b""  # a read can end inside a sample
+
+    def piece(self, at: float, pcm: bytes) -> None:
+        if not pcm:
+            return
+        if self.first is None:
+            self.first = at
+        data = self.carry + pcm
+        whole = len(data) // 2 * 2
+        self.carry = data[whole:]
+        if self.heard is None:
+            values = memoryview(data[:whole]).cast("h")
+            loud = next((i for i in range(len(values)) if abs(values[i]) > self.LOUD), None)
+            if loud is not None:
+                self.heard = max(at, self.first + (self.samples + loud) / self.rate)
+        self.samples += whole // 2
+
+    def result(self, took: float) -> dict:
+        return {"first_audio_ms": round(1000 * ((self.first or self.started + took) - self.started)),
+                "first_word_ms": None if self.heard is None else round(1000 * (self.heard - self.started))}
+
+
 def oragon_speak(client, text: str, out: pathlib.Path) -> dict:
-    started, first, pcm, rate = time.perf_counter(), None, bytearray(), 24000
+    started, pcm, rate = time.perf_counter(), bytearray(), 24000
+    word = FirstWord(rate, started)
     for piece in client.audio.speak_stream(text):
         if isinstance(piece, bytes):
-            if first is None and piece:
-                first = time.perf_counter() - started
+            word.piece(time.perf_counter(), piece)
             pcm += piece
         else:
             rate = getattr(piece, "sample_rate", rate) or rate
     took = time.perf_counter() - started
     write_wav(out, bytes(pcm), rate)
-    return {"first_audio_ms": round(1000 * (first or took)), "seconds": round(took, 3),
-            "audio_seconds": round(len(pcm) / 2 / rate, 3)}
+    return {**word.result(took), "seconds": round(took, 3), "audio_seconds": round(len(pcm) / 2 / rate, 3)}
 
 
 # ------------------------------------------------------------------ Ollama
@@ -164,33 +202,34 @@ def multipart(fields: dict, file_field: str, path: pathlib.Path) -> tuple:
     return body.getvalue(), f"multipart/form-data; boundary={boundary}"
 
 
-def ollama_transcribe(base: str, path: pathlib.Path) -> str:
-    data, kind = multipart({"model": OLLAMA_STT, "response_format": "json", "language": "en"}, "file", path)
+def ollama_transcribe(base: str, path: pathlib.Path, model: str = OLLAMA_STT) -> str:
+    data, kind = multipart({"model": model, "response_format": "json", "language": "en"}, "file", path)
     request = urllib.request.Request(base + "/v1/audio/transcriptions", data=data, headers={"Content-Type": kind})
     with urllib.request.urlopen(request, timeout=600) as r:
         return json.load(r).get("text", "")
 
 
-def ollama_speak(base: str, text: str, out: pathlib.Path) -> dict:
+def ollama_speak(base: str, text: str, out: pathlib.Path, model: str = OLLAMA_TTS) -> dict:
     request = urllib.request.Request(
         base + "/v1/audio/speech", headers={"Content-Type": "application/json"},
-        data=json.dumps({"model": OLLAMA_TTS, "input": text, "response_format": "pcm"}).encode())
-    started, first, pcm = time.perf_counter(), None, bytearray()
+        data=json.dumps({"model": model, "input": text, "response_format": "pcm"}).encode())
+    started, pcm = time.perf_counter(), bytearray()
+    word = FirstWord(24000, started)   # raw 16-bit mono at 24 kHz, as Ollama documents
     with urllib.request.urlopen(request, timeout=600) as r:
         while True:
             chunk = r.read(4096)
             if not chunk:
                 break
-            if first is None:
-                first = time.perf_counter() - started
+            word.piece(time.perf_counter(), chunk)
             pcm += chunk
     took = time.perf_counter() - started
-    write_wav(out, bytes(pcm), 24000)   # raw 16-bit mono at 24 kHz, as Ollama documents
-    return {"first_audio_ms": round(1000 * (first or took)), "seconds": round(took, 3),
-            "audio_seconds": round(len(pcm) / 2 / 24000, 3)}
+    write_wav(out, bytes(pcm), 24000)
+    return {**word.result(took), "seconds": round(took, 3), "audio_seconds": round(len(pcm) / 2 / 24000, 3)}
 
 
-def start_ollama(ollama: str) -> tuple:
+def start_ollama(ollama: str, cpu: bool = False) -> tuple:
+    """Ollama on its own port, and the speech models it could pull: their
+    names as served, each a CPU-only copy (`num_gpu 0`) with `cpu`."""
     env = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{OLLAMA_PORT}", "OLLAMA_KEEP_ALIVE": "-1"}
     process = subprocess.Popen([ollama, "serve"], env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL, start_new_session=(os.name == "posix"))
@@ -205,13 +244,30 @@ def start_ollama(ollama: str) -> tuple:
                 vs_llama_cpp.stop(process)
                 raise RuntimeError("Ollama did not start within 60 s") from None
             time.sleep(0.25)
-    pulled = set()
+    pulled = {}
     for model in (OLLAMA_STT, OLLAMA_TTS):
         # Ollama's speech models run on Apple Silicon only: elsewhere the pull
         # (or the first request) fails, and that is recorded, not hidden.
-        if subprocess.run([ollama, "pull", model], env=env, stdout=subprocess.DEVNULL).returncode == 0:
-            pulled.add(model)
+        if subprocess.run([ollama, "pull", model], env=env, stdout=subprocess.DEVNULL).returncode != 0:
+            continue
+        if not cpu:
+            pulled[model] = model
+            continue
+        name = model.replace(":", "-") + "-cpu"
+        with tempfile.TemporaryDirectory() as folder:
+            modelfile = pathlib.Path(folder) / "Modelfile"
+            modelfile.write_text(f"FROM {model}\nPARAMETER num_gpu 0\n")
+            if subprocess.run([ollama, "create", name, "-f", str(modelfile)], env=env,
+                              stdout=subprocess.DEVNULL).returncode == 0:
+                pulled[model] = name
     return process, base, pulled
+
+
+def ollama_processors(ollama: str) -> str:
+    """Where Ollama's loaded models run, as `ollama ps` says (`100% CPU`)."""
+    env = {**os.environ, "OLLAMA_HOST": f"127.0.0.1:{OLLAMA_PORT}"}
+    shown = subprocess.run([ollama, "ps"], env=env, capture_output=True, text=True).stdout
+    return "; ".join(" ".join(line.split()) for line in shown.splitlines()[1:] if line.strip())
 
 
 def write_wav(path: pathlib.Path, pcm: bytes, rate: int) -> None:
@@ -249,6 +305,7 @@ def speaking(speak, folder: pathlib.Path) -> dict:
     return {"sentences": len(rows),
             "first_audio_ms_p50": statistics.median(r["first_audio_ms"] for r in rows),
             "first_audio_ms_max": max(r["first_audio_ms"] for r in rows),
+            "first_word_ms_p50": statistics.median(r["first_word_ms"] for r in rows if r["first_word_ms"] is not None),
             "audio_seconds_per_second": round(sum(r["audio_seconds"] for r in rows) / sum(r["seconds"] for r in rows), 1),
             "rows": rows}
 
@@ -285,8 +342,8 @@ def chart_spec(results: dict) -> dict:
              ("speech_to_text", "word_error_rate_percent")),
             ("stt", "Speech to text: speed", "audio seconds a second, higher is better", "x",
              ("speech_to_text", "audio_seconds_per_second")),
-            ("tts", "Text to speech: first audio", "streamed, lower is better", " ms",
-             ("text_to_speech", "first_audio_ms_p50")),
+            ("tts", "Text to speech: first word heard", "streamed, lower is better", " ms",
+             ("text_to_speech", "first_word_ms_p50")),
             ("tts", "Text to speech: speed", "audio seconds a second, higher is better", "x",
              ("text_to_speech", "audio_seconds_per_second")),
             ("heard", "Text to speech, heard by Oragon's transcriber", "word errors, lower is better", "%",
@@ -322,6 +379,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--clips", type=int, default=73, help="LibriSpeech clips to transcribe (default 73, all)")
     parser.add_argument("--ollama", default="ollama")
+    parser.add_argument("--cpu", action="store_true", help="Ollama's models with num_gpu 0 (Oragon's speech is on the CPU)")
     parser.add_argument("--out", type=pathlib.Path, default=HERE / "results" / "voice.local.json")
     parser.add_argument("--chart", nargs="+", metavar="NAME=RESULT",
                         help="write the chart's data for quality_chart.py from these results to --out, and run nothing")
@@ -338,6 +396,7 @@ def main() -> int:
                            "ollama": vs_llama_cpp.version_of([args.ollama, "--version"]).split()[-1]},
               "models": {"ollama_speech_to_text": OLLAMA_STT, "ollama_text_to_speech": OLLAMA_TTS},
               "clips": "LibriSpeech (CC BY 4.0), hf-internal-testing/librispeech_asr_dummy, clean validation",
+              "compute": "Ollama asked for the CPU (num_gpu 0)" if args.cpu else "each its own choice",
               "oragon": {}, "ollama": {}}
 
     print("Oragon: speech to text, text to speech", file=sys.stderr)
@@ -351,17 +410,20 @@ def main() -> int:
         client.close()
 
     print("Ollama: speech to text, text to speech", file=sys.stderr)
-    process, base, pulled = start_ollama(args.ollama)
+    process, base, pulled = start_ollama(args.ollama, args.cpu)
+    stt, tts = pulled.get(OLLAMA_STT, OLLAMA_STT), pulled.get(OLLAMA_TTS, OLLAMA_TTS)
     try:
         result["ollama"]["speech_to_text"] = attempt(
-            OLLAMA_STT in pulled, lambda: transcription(clips, lambda p: ollama_transcribe(base, p)))
+            OLLAMA_STT in pulled, lambda: transcription(clips, lambda p: ollama_transcribe(base, p, stt)))
+        result["ollama"]["processor"] = {"speech_to_text": ollama_processors(args.ollama)}
         result["ollama"]["text_to_speech"] = attempt(
-            OLLAMA_TTS in pulled, lambda: speaking(lambda t, o: ollama_speak(base, t, o), spoken / "ollama"))
+            OLLAMA_TTS in pulled, lambda: speaking(lambda t, o: ollama_speak(base, t, o, tts), spoken / "ollama"))
+        result["ollama"]["processor"]["text_to_speech"] = ollama_processors(args.ollama)
         if "available" not in result["ollama"]["speech_to_text"]:
             for name in ("oragon", "ollama"):
                 if "available" not in result[name]["text_to_speech"]:
                     result[name]["text_to_speech"]["heard_by_ollama"] = heard(
-                        spoken / name, lambda p: ollama_transcribe(base, p))
+                        spoken / name, lambda p: ollama_transcribe(base, p, stt))
     finally:
         vs_llama_cpp.stop(process)
 

@@ -4,12 +4,12 @@
   "processor": "arm",
   "cpu_count": 10,
   "python": "3.12.0",
-  "measured_at": "2026-12-20T02:50:45+00:00",
+  "measured_at": "2026-12-20T13:18:31+00:00",
   "memory_gb": 16.0,
   "chip": "Apple M4"
  },
  "versions": {
-  "oragon": "0.1.0",
+  "oragon": "next release (SDK and engine)",
   "ollama": "0.40.19"
  },
  "models": {
@@ -17,119 +17,120 @@
   "ollama_text_to_speech": "phonon"
  },
  "clips": "LibriSpeech (CC BY 4.0), hf-internal-testing/librispeech_asr_dummy, clean validation",
+ "compute": "Oragon's speech on the CPU; Ollama's on the Apple GPU (its mlx backend runs speech only there: a num_gpu 0 copy still ran at 100% GPU)",
  "oragon": {
   "speech_to_text": {
    "clips": 73,
    "word_error_rate_percent": 7.8,
    "audio_seconds": 481.0,
-   "seconds": 14.6,
-   "audio_seconds_per_second": 33.0,
+   "seconds": 14.7,
+   "audio_seconds_per_second": 32.8,
    "rows": [
     {
      "file": "clip-000.wav",
-     "seconds": 0.188,
+     "seconds": 0.189,
      "audio_seconds": 5.86,
      "said": "mr quilter is the apostle of the middle classes and we are glad to welcome his gospel."
     },
     {
      "file": "clip-001.wav",
-     "seconds": 0.151,
+     "seconds": 0.149,
      "audio_seconds": 4.82,
      "said": "Nor is Mr. Quilter's manner less interesting than his matter."
     },
     {
      "file": "clip-002.wav",
-     "seconds": 0.428,
+     "seconds": 0.433,
      "audio_seconds": 12.48,
      "said": "He tells us that at this festive season of the year, with Christmas and a roast beef looming before us, similes drawn from eating and its results occur most readily to the mind."
     },
     {
      "file": "clip-003.wav",
-     "seconds": 0.372,
+     "seconds": 0.325,
      "audio_seconds": 9.9,
      "said": "He has grave doubts whether Sir Frederick Layton's work is really Greek after all, and can discover in it but little of Waki Ithaca."
     },
     {
      "file": "clip-004.wav",
-     "seconds": 1.138,
+     "seconds": 1.125,
      "audio_seconds": 29.4,
      "said": "linnell's pictures are a sort of up guards and adam paintings and mason's exquisite idyll's are as national as a jingo poem mr burke at foster's landscapes smile at one much in the same way that mr carker used to flash his teeth and mr john collier gives his sitter a cheerful slap in the back before he says like a shampooer in a turkish bath next man"
     },
     {
      "file": "clip-005.wav",
-     "seconds": 0.26,
+     "seconds": 0.257,
      "audio_seconds": 9.01,
      "said": "It is obviously unnecessary for us to point out how luminous these criticisms are, how delicate an expression."
     },
     {
      "file": "clip-006.wav",
-     "seconds": 0.163,
+     "seconds": 0.161,
      "audio_seconds": 5.64,
      "said": "On the general principles of art, Mr. Quilter writes with equal lucidity."
     },
     {
      "file": "clip-007.wav",
-     "seconds": 0.273,
+     "seconds": 0.264,
      "audio_seconds": 9.24,
      "said": "Painting, he tells us, is of a different quality to mathematics, and Finnish in art is adding more factor."
     },
     {
      "file": "clip-008.wav",
-     "seconds": 0.136,
+     "seconds": 0.141,
      "audio_seconds": 5.12,
      "said": "As for etchings, there are of 2 kinds, British and foreign."
     },
     {
      "file": "clip-009.wav",
-     "seconds": 0.58,
+     "seconds": 0.59,
      "audio_seconds": 18.29,
      "said": "He laments most bitterly the divorce that has been made between decorative art and what we usually call pictures makes the customary appeal to the last judgment and reminds us that in the great days of art michelangelo was the furnishing upholsterer."
     },
     {
      "file": "clip-010.wav",
-     "seconds": 0.145,
+     "seconds": 0.148,
      "audio_seconds": 5.6,
      "said": "Near the fire, any ornaments Fred brought home from India on the mental board."
     },
     {
      "file": "clip-011.wav",
-     "seconds": 0.441,
+     "seconds": 0.451,
      "audio_seconds": 15.12,
      "said": "in fact he is quite severe on mr ruskin for not recognizing that a picture should denote the frailty of man and remarks was pleasing courtesy and felicitous grace that many faces of feeling."
     },
     {
      "file": "clip-012.wav",
-     "seconds": 0.12,
+     "seconds": 0.122,
      "audio_seconds": 5.38,
      "said": "Only, unfortunately, his own work never does get good."
     },
     {
      "file": "clip-013.wav",
-     "seconds": 0.204,
+     "seconds": 0.206,
      "audio_seconds": 7.1,
      "said": "Mr. Quilter has missed his chance, for he has failed even to make himself the Tupper of painting."
     },
     {
      "file": "clip-014.wav",
-     "seconds": 0.079,
+     "seconds": 0.081,
      "audio_seconds": 2.25,
      "said": "By Harry Quilter, M. A."
     },
     {
      "file": "clip-015.wav",
-     "seconds": 0.352,
+     "seconds": 0.36,
      "audio_seconds": 10.88,
      "said": "Because you are sleeping instead of conquering, the lovely rose princess has become a fiddle without a bow, while Port Oshage sits there, a cooing dove."
     },
     {
      "file": "clip-016.wav",
-     "seconds": 0.339,
+     "seconds": 0.347,
      "audio_seconds": 11.13,
      "said": "he has gone and gone for good answered polychrome who had managed to squeeze into the room beside the dragon and had witnessed the occurrences with much interest."
     },
     {
      "file": "clip-017.wav",
-     "seconds": 0.331,
+     "seconds": 0.338,
      "audio_seconds": 11.47,
      "said": "I have remained a prisoner only because I wished to be one. And with this he stepped forward and burst the stout chains as easily as if they had been threads."
     },
@@ -141,61 +142,61 @@
     },
     {
      "file": "clip-019.wav",
-     "seconds": 0.139,
+     "seconds": 0.141,
      "audio_seconds": 4.22,
      "said": "The king is flooded with disgrace, and your friends are asking for you."
     },
     {
      "file": "clip-020.wav",
-     "seconds": 0.154,
+     "seconds": 0.158,
      "audio_seconds": 4.62,
      "said": "I begged Ruggedo long ago to send him away, but he would not do so."
     },
     {
      "file": "clip-021.wav",
-     "seconds": 0.126,
+     "seconds": 0.128,
      "audio_seconds": 4.09,
      "said": "I also offered to help your brother to escape, but he would not go."
     },
     {
      "file": "clip-022.wav",
-     "seconds": 0.12,
+     "seconds": 0.123,
      "audio_seconds": 4.05,
      "said": "He eats and sleeps very steadily, replied the new king."
     },
     {
      "file": "clip-023.wav",
-     "seconds": 0.118,
+     "seconds": 0.123,
      "audio_seconds": 3.67,
      "said": "I hope it doesn't work too hard, said Shaggy."
     },
     {
      "file": "clip-024.wav",
-     "seconds": 0.066,
+     "seconds": 0.068,
      "audio_seconds": 1.91,
      "said": "He doesn't work at all."
     },
     {
      "file": "clip-025.wav",
-     "seconds": 0.312,
+     "seconds": 0.325,
      "audio_seconds": 8.99,
      "said": "In fact, there is nothing he can do in these dominions as well as our gnomes, whose numbers are so great that it worries us to keep them all busy."
     },
     {
      "file": "clip-026.wav",
-     "seconds": 0.074,
+     "seconds": 0.077,
      "audio_seconds": 3.18,
      "said": "Not exactly, returned Calico."
     },
     {
      "file": "clip-027.wav",
-     "seconds": 0.059,
+     "seconds": 0.063,
      "audio_seconds": 2.04,
      "said": "Where is my brother now?"
     },
     {
      "file": "clip-028.wav",
-     "seconds": 0.094,
+     "seconds": 0.096,
      "audio_seconds": 3.7,
      "said": "Inquired Shaggy in the metal forest."
     },
@@ -207,7 +208,7 @@
     },
     {
      "file": "clip-030.wav",
-     "seconds": 0.209,
+     "seconds": 0.21,
      "audio_seconds": 7.38,
      "said": "The Middle Forest is in the Great Domed Cavern, the largest in all our dominions, replied Calico."
     },
@@ -225,7 +226,7 @@
     },
     {
      "file": "clip-033.wav",
-     "seconds": 0.096,
+     "seconds": 0.095,
      "audio_seconds": 2.44,
      "said": "Oh no, I'm quite sure he didn't."
     },
@@ -237,7 +238,7 @@
     },
     {
      "file": "clip-035.wav",
-     "seconds": 0.145,
+     "seconds": 0.143,
      "audio_seconds": 4.65,
      "said": "I don't believe Anne knew any magic or she'd have worked it before."
     },
@@ -249,139 +250,139 @@
     },
     {
      "file": "clip-037.wav",
-     "seconds": 0.065,
+     "seconds": 0.066,
      "audio_seconds": 2.69,
      "said": "True, agreed Calico."
     },
     {
      "file": "clip-038.wav",
-     "seconds": 0.238,
+     "seconds": 0.241,
      "audio_seconds": 7.52,
      "said": "Gallagher went to the big gong and pounded on it just as Rigado used to do, but no one answered the summons."
     },
     {
      "file": "clip-039.wav",
-     "seconds": 0.501,
+     "seconds": 0.488,
      "audio_seconds": 14.47,
      "said": "Having returned to the royal cavern, Calico first pounded the gong and then sat in the throne, wearing ruggedos discarded ruby crown and holding in his hand the sceptre which Ruggedo had so often thrown at his head."
     },
     {
      "file": "clip-040.wav",
-     "seconds": 0.113,
+     "seconds": 0.115,
      "audio_seconds": 4.65,
      "said": "A man said to the universe, Sir, I exist."
     },
     {
      "file": "clip-041.wav",
-     "seconds": 0.218,
+     "seconds": 0.224,
      "audio_seconds": 6.54,
      "said": "Sweat covered Brienne's body, trickling into the tight-loined cloth that was the only garment he wore."
     },
     {
      "file": "clip-042.wav",
-     "seconds": 0.409,
+     "seconds": 0.412,
      "audio_seconds": 13.34,
      "said": "The kadana's chest still dripping blood the ache of his overstrained eyes even the soaring arena around him with the thousands of spectators were trivialities not worth thinking about."
     },
     {
      "file": "clip-043.wav",
-     "seconds": 0.144,
+     "seconds": 0.147,
      "audio_seconds": 5.42,
      "said": "His instant panic was followed by a small sharp blow high on his chest."
     },
     {
      "file": "clip-044.wav",
-     "seconds": 0.135,
+     "seconds": 0.138,
      "audio_seconds": 5.09,
      "said": "One minute, a voice said, and the time buzzer sounded."
     },
     {
      "file": "clip-045.wav",
-     "seconds": 0.164,
+     "seconds": 0.166,
      "audio_seconds": 5.81,
      "said": "A minute is not a very large measure of time, and his body needed every fraction of it."
     },
     {
      "file": "clip-046.wav",
-     "seconds": 0.124,
+     "seconds": 0.125,
      "audio_seconds": 4.93,
      "said": "The buzzers were triggered his muscles into complete relaxation."
     },
     {
      "file": "clip-047.wav",
-     "seconds": 0.131,
+     "seconds": 0.134,
      "audio_seconds": 4.74,
      "said": "Onelea's heart and lungs worked on at a strong measured rate."
     },
     {
      "file": "clip-048.wav",
-     "seconds": 0.127,
+     "seconds": 0.129,
      "audio_seconds": 4.59,
      "said": "He was in reverie, sliding along the borders of consciousness."
     },
     {
      "file": "clip-049.wav",
-     "seconds": 0.268,
+     "seconds": 0.272,
      "audio_seconds": 8.62,
      "said": "The contestants in the twenties needed undisturbed rest, therefore knights in the dormitories were as quiet as death."
     },
     {
      "file": "clip-050.wav",
-     "seconds": 0.302,
+     "seconds": 0.311,
      "audio_seconds": 10.76,
      "said": "Particularly so, on this last night, when only 2 of the little cubicles were occupied, the thousands of others standing with dark empty doors."
     },
     {
      "file": "clip-051.wav",
-     "seconds": 0.139,
+     "seconds": 0.142,
      "audio_seconds": 5.01,
      "said": "The other voice snapped with a harsh urgency, clearly used to command."
     },
     {
      "file": "clip-052.wav",
-     "seconds": 0.221,
+     "seconds": 0.225,
      "audio_seconds": 7.74,
      "said": "I'm here because the matter is of utmost importance, and brand is the one I must see, now stand aside."
     },
     {
      "file": "clip-053.wav",
-     "seconds": 0.05,
+     "seconds": 0.051,
      "audio_seconds": 1.64,
      "said": "The twenties."
     },
     {
      "file": "clip-054.wav",
-     "seconds": 0.215,
+     "seconds": 0.22,
      "audio_seconds": 7.3,
      "said": "You must have drawn his gun because the intruder said quickly, put that away, you're being a fool. Out."
     },
     {
      "file": "clip-055.wav",
-     "seconds": 0.157,
+     "seconds": 0.162,
      "audio_seconds": 5.68,
      "said": "There was silence then, and, still wondering, Brienne was once more asleep."
     },
     {
      "file": "clip-056.wav",
-     "seconds": 0.043,
+     "seconds": 0.044,
      "audio_seconds": 1.85,
      "said": "10 seconds."
     },
     {
      "file": "clip-057.wav",
-     "seconds": 0.115,
+     "seconds": 0.121,
      "audio_seconds": 3.73,
      "said": "He asked the handler, who is needing his aching muscles."
     },
     {
      "file": "clip-058.wav",
-     "seconds": 0.173,
+     "seconds": 0.176,
      "audio_seconds": 6.0,
      "said": "A red-haired mountain of a man was an apparently inexhaustible store of energy."
     },
     {
      "file": "clip-059.wav",
-     "seconds": 0.159,
+     "seconds": 0.13,
      "audio_seconds": 4.7,
      "said": "There could be little art in this last and final round of fencing."
     },
@@ -393,73 +394,73 @@
     },
     {
      "file": "clip-061.wav",
-     "seconds": 0.128,
+     "seconds": 0.129,
      "audio_seconds": 4.65,
      "said": "Every man who entered the twenties had his own training tricks."
     },
     {
      "file": "clip-062.wav",
-     "seconds": 0.251,
+     "seconds": 0.252,
      "audio_seconds": 8.35,
      "said": "There appeared to be an immediate association with the death drama, as if the 2 were inextricably linked into one."
     },
     {
      "file": "clip-063.wav",
-     "seconds": 0.271,
+     "seconds": 0.276,
      "audio_seconds": 8.66,
      "said": "The strength that enables someone in a trance to hold his body stiff and unsupported except at 2 points, the head and heels."
     },
     {
      "file": "clip-064.wav",
-     "seconds": 0.082,
+     "seconds": 0.084,
      "audio_seconds": 3.64,
      "said": "This is physically impossible when conscious."
     },
     {
      "file": "clip-065.wav",
-     "seconds": 0.243,
+     "seconds": 0.248,
      "audio_seconds": 8.72,
      "said": "others had died before during the twenties and deaths during the last round was in some ways easier than defeat."
     },
     {
      "file": "clip-066.wav",
-     "seconds": 0.174,
+     "seconds": 0.179,
      "audio_seconds": 6.63,
      "said": "Breathing deeply, Brienne softly spoke the automatic phrases that triggered the process."
     },
     {
      "file": "clip-067.wav",
-     "seconds": 0.188,
+     "seconds": 0.192,
      "audio_seconds": 6.57,
      "said": "When the buzzer sounded, he pulled his foil from his second startled grasp and ran forward."
     },
     {
      "file": "clip-068.wav",
-     "seconds": 0.146,
+     "seconds": 0.149,
      "audio_seconds": 5.65,
      "said": "I rolled the maze at the sudden fury of the attack, then smiled."
     },
     {
      "file": "clip-069.wav",
-     "seconds": 0.181,
+     "seconds": 0.184,
      "audio_seconds": 6.88,
      "said": "He thought it was the last burst of energy. He knew how close they both were to exhaustion."
     },
     {
      "file": "clip-070.wav",
-     "seconds": 0.196,
+     "seconds": 0.198,
      "audio_seconds": 7.13,
      "said": "Brion saw something close to panic on his opponent's face when the man finally recognized his error."
     },
     {
      "file": "clip-071.wav",
-     "seconds": 0.218,
+     "seconds": 0.217,
      "audio_seconds": 7.12,
      "said": "A wave of despair rolled out from Irohg. Briens sensed it and knew the 5th point was his."
     },
     {
      "file": "clip-072.wav",
-     "seconds": 0.145,
+     "seconds": 0.14,
      "audio_seconds": 4.48,
      "said": "Then the powerful twist that thrusts to the side, in and under the guard,"
     }
@@ -467,88 +468,101 @@
   },
   "text_to_speech": {
    "sentences": 12,
-   "first_audio_ms_p50": 1361.5,
-   "first_audio_ms_max": 1724,
-   "audio_seconds_per_second": 2.5,
+   "first_audio_ms_p50": 197.5,
+   "first_audio_ms_max": 341,
+   "first_word_ms_p50": 250.0,
+   "audio_seconds_per_second": 8.7,
    "rows": [
     {
-     "first_audio_ms": 1634,
-     "seconds": 1.634,
-     "audio_seconds": 4.2,
+     "first_audio_ms": 188,
+     "first_word_ms": 235,
+     "seconds": 0.465,
+     "audio_seconds": 4.14,
      "text": "Your order ships on the third of March and arrives two days later."
     },
     {
-     "first_audio_ms": 1379,
-     "seconds": 1.379,
-     "audio_seconds": 3.35,
+     "first_audio_ms": 190,
+     "first_word_ms": 231,
+     "seconds": 0.395,
+     "audio_seconds": 3.315,
      "text": "Please hold while I check the account details for you."
     },
     {
-     "first_audio_ms": 1117,
-     "seconds": 1.117,
-     "audio_seconds": 3.125,
+     "first_audio_ms": 165,
+     "first_word_ms": 216,
+     "seconds": 0.377,
+     "audio_seconds": 3.29,
      "text": "The clinic opens at eight in the morning on weekdays."
     },
     {
-     "first_audio_ms": 1316,
-     "seconds": 1.316,
-     "audio_seconds": 3.45,
+     "first_audio_ms": 341,
+     "first_word_ms": 405,
+     "seconds": 0.341,
+     "audio_seconds": 3.18,
      "text": "I have moved your appointment to Thursday afternoon."
     },
     {
-     "first_audio_ms": 1278,
-     "seconds": 1.278,
-     "audio_seconds": 3.075,
+     "first_audio_ms": 205,
+     "first_word_ms": 257,
+     "seconds": 0.407,
+     "audio_seconds": 3.29,
      "text": "Can you confirm the last four digits of your card?"
     },
     {
-     "first_audio_ms": 1344,
-     "seconds": 1.345,
-     "audio_seconds": 3.225,
+     "first_audio_ms": 301,
+     "first_word_ms": 356,
+     "seconds": 0.301,
+     "audio_seconds": 2.98,
      "text": "The quarterly report is attached to this message."
     },
     {
-     "first_audio_ms": 1724,
-     "seconds": 1.724,
-     "audio_seconds": 4.25,
+     "first_audio_ms": 190,
+     "first_word_ms": 223,
+     "seconds": 0.477,
+     "audio_seconds": 4.165,
      "text": "Turn left at the second traffic light and the office is on your right."
     },
     {
-     "first_audio_ms": 1043,
-     "seconds": 1.043,
-     "audio_seconds": 2.65,
+     "first_audio_ms": 184,
+     "first_word_ms": 243,
+     "seconds": 0.36,
+     "audio_seconds": 2.84,
      "text": "We could not find a booking under that name."
     },
     {
-     "first_audio_ms": 1532,
-     "seconds": 1.532,
-     "audio_seconds": 3.775,
+     "first_audio_ms": 219,
+     "first_word_ms": 277,
+     "seconds": 0.437,
+     "audio_seconds": 3.69,
      "text": "Your refund was approved and will reach your account this week."
     },
     {
-     "first_audio_ms": 1554,
-     "seconds": 1.554,
-     "audio_seconds": 3.775,
+     "first_audio_ms": 207,
+     "first_word_ms": 259,
+     "seconds": 0.427,
+     "audio_seconds": 3.765,
      "text": "The meeting has been moved to the larger room on the fifth floor."
     },
     {
-     "first_audio_ms": 731,
-     "seconds": 1.803,
-     "audio_seconds": 4.35,
+     "first_audio_ms": 164,
+     "first_word_ms": 232,
+     "seconds": 0.398,
+     "audio_seconds": 3.785,
      "text": "Thank you for waiting, a member of the team will join shortly."
     },
     {
-     "first_audio_ms": 1570,
-     "seconds": 1.57,
-     "audio_seconds": 3.95,
+     "first_audio_ms": 221,
+     "first_word_ms": 262,
+     "seconds": 0.471,
+     "audio_seconds": 3.915,
      "text": "Remember to bring a photo identity card to the appointment."
     }
    ],
    "heard_by_oragon": {
-    "word_error_rate_percent": 4.7
+    "word_error_rate_percent": 5.5
    },
    "heard_by_ollama": {
-    "word_error_rate_percent": 1.6
+    "word_error_rate_percent": 2.3
    }
   }
  },
@@ -557,523 +571,540 @@
    "clips": 73,
    "word_error_rate_percent": 8.2,
    "audio_seconds": 481.0,
-   "seconds": 36.3,
-   "audio_seconds_per_second": 13.2,
+   "seconds": 35.2,
+   "audio_seconds_per_second": 13.7,
    "rows": [
     {
      "file": "clip-000.wav",
-     "seconds": 0.272,
+     "seconds": 0.222,
      "audio_seconds": 5.86,
      "said": "Mr Quilter is the apostle of the middle classes and we are glad to welcome his gospel."
     },
     {
      "file": "clip-001.wav",
-     "seconds": 0.383,
+     "seconds": 0.375,
      "audio_seconds": 4.82,
      "said": "Nor is Mr Quilter's manner less interesting than his matter."
     },
     {
      "file": "clip-002.wav",
-     "seconds": 0.987,
+     "seconds": 0.879,
      "audio_seconds": 12.48,
      "said": "She tells us that at this festive season of the year with Christmas and roast beef looming before us, similes drawn from eating and its results occur most readily to the mind."
     },
     {
      "file": "clip-003.wav",
-     "seconds": 0.81,
+     "seconds": 0.735,
      "audio_seconds": 9.9,
      "said": "He has grave doubts whether Sir Frederick Layton's work is really Greek after all and can discover in it but little of rocky Ithaca."
     },
     {
      "file": "clip-004.wav",
-     "seconds": 2.049,
+     "seconds": 1.888,
      "audio_seconds": 29.4,
      "said": "Linell's pictures are a sort of upguards and Adam paintings and Mason's exquisite idles are as national as a jingo poem Mr. Burke Foster's landscapes smile at one much in the same way that Mr. Carker used to flash his teeth and Mr. John Collier gives his sitter a cheerful slap on the back before he says like a shampooer in a Turkish bath next man"
     },
     {
      "file": "clip-005.wav",
-     "seconds": 0.667,
+     "seconds": 0.64,
      "audio_seconds": 9.01,
      "said": "It is obviously unnecessary for us to point out how luminous these criticisms are, how delicate in expression."
     },
     {
      "file": "clip-006.wav",
-     "seconds": 0.444,
+     "seconds": 0.454,
      "audio_seconds": 5.64,
      "said": "On the general principles of art Mr Quiller writes with equal lucidity"
     },
     {
      "file": "clip-007.wav",
-     "seconds": 0.591,
+     "seconds": 0.614,
      "audio_seconds": 9.24,
      "said": "Painting he tells us is of a different quality to mathematics and finish in art is adding more facts."
     },
     {
      "file": "clip-008.wav",
-     "seconds": 0.506,
+     "seconds": 0.453,
      "audio_seconds": 5.12,
      "said": "As for etchings there are of two kinds British and foreign"
     },
     {
      "file": "clip-009.wav",
-     "seconds": 1.402,
+     "seconds": 1.241,
      "audio_seconds": 18.29,
      "said": "He laments most bitterly the divorce that has been made between decorative art and what we usually call pictures makes a customary appeal to the last judgment and reminds us that in the great days of art Michelangelo was the furnishing apostler"
     },
     {
      "file": "clip-010.wav",
-     "seconds": 0.535,
+     "seconds": 0.47,
      "audio_seconds": 5.6,
      "said": "near the fire and the ornaments Fred brought home from India on the mantelboard"
     },
     {
      "file": "clip-011.wav",
-     "seconds": 1.021,
+     "seconds": 0.975,
      "audio_seconds": 15.12,
      "said": "In fact, he is quite severe on Mr Ruskin for not recognizing that a picture should denote the frailty of man and remarks with pleasing courtesy and philosophical grace that many phases of feeling"
     },
     {
      "file": "clip-012.wav",
-     "seconds": 0.4,
+     "seconds": 0.378,
      "audio_seconds": 5.38,
      "said": "Only unfortunately his own work never does get good"
     },
     {
      "file": "clip-013.wav",
-     "seconds": 0.522,
+     "seconds": 0.497,
      "audio_seconds": 7.1,
      "said": "Mr Quilter has missed his chance for he has failed even to make himself the topper of painting"
     },
     {
      "file": "clip-014.wav",
-     "seconds": 0.242,
+     "seconds": 0.222,
      "audio_seconds": 2.25,
      "said": "By Harry Quilter MA"
     },
     {
      "file": "clip-015.wav",
-     "seconds": 0.963,
+     "seconds": 0.882,
      "audio_seconds": 10.88,
      "said": "Because you were sleeping instead of conquering the lovely rose princess has become a fiddle without a bow oh poor shaggy it's there a cooing dove"
     },
     {
      "file": "clip-016.wav",
-     "seconds": 0.767,
+     "seconds": 0.744,
      "audio_seconds": 11.13,
      "said": "He has gone and gone for good answered Polychrome who had managed to squeeze into the room beside the dragon and had witnessed the occurrences with much interest"
     },
     {
      "file": "clip-017.wav",
-     "seconds": 0.738,
+     "seconds": 0.684,
      "audio_seconds": 11.47,
      "said": "I have remained a prisoner only because I wished to be one and with this he stepped forward and burst the stout chains as easily as if they had been threads"
     },
     {
      "file": "clip-018.wav",
-     "seconds": 0.401,
+     "seconds": 0.371,
      "audio_seconds": 4.75,
      "said": "The little girl had been asleep, but she heard the raps and opened the door."
     },
     {
      "file": "clip-019.wav",
-     "seconds": 0.338,
+     "seconds": 0.35,
      "audio_seconds": 4.22,
-     "said": "The king is flooded with disgrace and your friends are asking for you"
+     "said": "The king is flooded with disgrace and your friends are asking for you."
     },
     {
      "file": "clip-020.wav",
-     "seconds": 0.396,
+     "seconds": 0.382,
      "audio_seconds": 4.62,
      "said": "I begged Rugado long ago to send him away but he would not do so."
     },
     {
      "file": "clip-021.wav",
-     "seconds": 0.337,
+     "seconds": 0.312,
      "audio_seconds": 4.09,
      "said": "I also offered to help your brother to escape, but he would not go."
     },
     {
      "file": "clip-022.wav",
-     "seconds": 0.362,
+     "seconds": 0.367,
      "audio_seconds": 4.05,
      "said": "He eats and sleeps very steadily replaced the new king"
     },
     {
      "file": "clip-023.wav",
-     "seconds": 0.396,
+     "seconds": 0.358,
      "audio_seconds": 3.67,
      "said": "I hope it doesn't work too hard said Shaggy"
     },
     {
      "file": "clip-024.wav",
-     "seconds": 0.221,
+     "seconds": 0.193,
      "audio_seconds": 1.91,
      "said": "He doesn't work at all."
     },
     {
      "file": "clip-025.wav",
-     "seconds": 0.695,
+     "seconds": 0.631,
      "audio_seconds": 8.99,
      "said": "In fact there's nothing he can do with these goblins as well as our gnomes whose numbers are so great that it worries us to keep them all busy"
     },
     {
      "file": "clip-026.wav",
-     "seconds": 0.295,
+     "seconds": 0.308,
      "audio_seconds": 3.18,
      "said": "Not exactly, return Calico."
     },
     {
      "file": "clip-027.wav",
-     "seconds": 0.262,
+     "seconds": 0.203,
      "audio_seconds": 2.04,
      "said": "Aware is my brother now"
     },
     {
      "file": "clip-028.wav",
-     "seconds": 0.381,
+     "seconds": 0.398,
      "audio_seconds": 3.7,
      "said": "inquired shaggy in the metal forest"
     },
     {
      "file": "clip-029.wav",
-     "seconds": 0.161,
+     "seconds": 0.169,
      "audio_seconds": 1.74,
      "said": "Where is that?"
     },
     {
      "file": "clip-030.wav",
-     "seconds": 0.626,
+     "seconds": 0.664,
      "audio_seconds": 7.38,
      "said": "The middle forest is in the great domed cavern the largest in all our dominions replied Caligo"
     },
     {
      "file": "clip-031.wav",
-     "seconds": 0.248,
+     "seconds": 0.237,
      "audio_seconds": 2.28,
      "said": "Caligo hesitated"
     },
     {
      "file": "clip-032.wav",
-     "seconds": 0.334,
+     "seconds": 0.451,
      "audio_seconds": 6.86,
      "said": "However if we look sharp we may be able to discover one of these secret ways"
     },
     {
      "file": "clip-033.wav",
-     "seconds": 0.305,
+     "seconds": 0.286,
      "audio_seconds": 2.44,
      "said": "Oh no I'm quite sure he didn't"
     },
     {
      "file": "clip-034.wav",
-     "seconds": 0.297,
+     "seconds": 0.276,
      "audio_seconds": 3.52,
      "said": "That's funny, remarked Betsy thoughtfully."
     },
     {
      "file": "clip-035.wav",
-     "seconds": 0.404,
+     "seconds": 0.374,
      "audio_seconds": 4.65,
      "said": "I don't believe Anne knew any magic or she'd worked it before"
     },
     {
      "file": "clip-036.wav",
-     "seconds": 0.285,
+     "seconds": 0.292,
      "audio_seconds": 2.6,
      "said": "I do not know confess Shaggy"
     },
     {
      "file": "clip-037.wav",
-     "seconds": 0.261,
+     "seconds": 0.28,
      "audio_seconds": 2.69,
      "said": "True agreed Calico"
     },
     {
      "file": "clip-038.wav",
-     "seconds": 0.559,
+     "seconds": 0.553,
      "audio_seconds": 7.52,
      "said": "Calico went to the big gong and pounded on it just as Vergador used to do but no one answered the summons"
     },
     {
      "file": "clip-039.wav",
-     "seconds": 1.022,
+     "seconds": 1.014,
      "audio_seconds": 14.47,
      "said": "Having returned to the royal cavern Calico first pounded the gong and then sat in the throne wearing Reguido's discarded ruby crown and holding in his hand the scepter which Reguido had so often thrown as his head"
     },
     {
      "file": "clip-040.wav",
-     "seconds": 0.348,
+     "seconds": 0.35,
      "audio_seconds": 4.65,
      "said": "A man said to the universe sir I exist"
     },
     {
      "file": "clip-041.wav",
-     "seconds": 0.589,
+     "seconds": 0.559,
      "audio_seconds": 6.54,
      "said": "Sweat-covered Brian's body trickling into the tight-loincloth that was the only garment he wore."
     },
     {
      "file": "clip-042.wav",
-     "seconds": 0.928,
+     "seconds": 0.912,
      "audio_seconds": 13.34,
      "said": "The cut on his chest still dripping blood, the ache of his over-strained eyes, even the roaring arena around him with thousands of spectators were trivialities not worth thinking about."
     },
     {
      "file": "clip-043.wav",
-     "seconds": 0.391,
+     "seconds": 0.402,
      "audio_seconds": 5.42,
      "said": "His instant panic was followed by a small sharp blow high on his chest."
     },
     {
      "file": "clip-044.wav",
-     "seconds": 0.38,
+     "seconds": 0.405,
      "audio_seconds": 5.09,
      "said": "One minute a voice said and a time buzzer sounded"
     },
     {
      "file": "clip-045.wav",
-     "seconds": 0.395,
+     "seconds": 0.375,
      "audio_seconds": 5.81,
      "said": "A minute is not a very large measure of time and his body needed every fraction of it."
     },
     {
      "file": "clip-046.wav",
-     "seconds": 0.344,
+     "seconds": 0.353,
      "audio_seconds": 4.93,
      "said": "The buzzers were triggered his muscles into complete relaxation."
     },
     {
      "file": "clip-047.wav",
-     "seconds": 0.343,
+     "seconds": 0.329,
      "audio_seconds": 4.74,
      "said": "Only his heart and lungs worked on at a strong measured rate."
     },
     {
      "file": "clip-048.wav",
-     "seconds": 0.393,
+     "seconds": 0.405,
      "audio_seconds": 4.59,
      "said": "He was in reverie sliding along the borders of consciousness"
     },
     {
      "file": "clip-049.wav",
-     "seconds": 0.58,
+     "seconds": 0.553,
      "audio_seconds": 8.62,
      "said": "The contestants in the twenties needed undisturbed rest. Therefore, nights in the dormitories were as quiet as death."
     },
     {
      "file": "clip-050.wav",
-     "seconds": 0.786,
+     "seconds": 0.835,
      "audio_seconds": 10.76,
      "said": "particularly so on its last night when only two of the little cubicles were occupied the thousands of others standing with dark empty doors"
     },
     {
      "file": "clip-051.wav",
-     "seconds": 0.379,
+     "seconds": 0.367,
      "audio_seconds": 5.01,
-     "said": "The other voice snapped with a harsh urgency, clearly used to command."
+     "said": "The other voice snapped with a harsh urgency clearly used to command"
     },
     {
      "file": "clip-052.wav",
-     "seconds": 0.544,
+     "seconds": 0.536,
      "audio_seconds": 7.74,
      "said": "I'm here because the matter is of utmost importance and brand is the one I must see now stand aside"
     },
     {
      "file": "clip-053.wav",
-     "seconds": 0.212,
+     "seconds": 0.232,
      "audio_seconds": 1.64,
      "said": "the twenties"
     },
     {
      "file": "clip-054.wav",
-     "seconds": 0.496,
+     "seconds": 0.515,
      "audio_seconds": 7.3,
      "said": "You must have drawn his gun because the intruder said quickly but that away you're being a fool out"
     },
     {
      "file": "clip-055.wav",
-     "seconds": 0.37,
+     "seconds": 0.372,
      "audio_seconds": 5.68,
      "said": "There is silence then and still wondering Brian was once more asleep."
     },
     {
      "file": "clip-056.wav",
-     "seconds": 0.163,
+     "seconds": 0.165,
      "audio_seconds": 1.85,
      "said": "10 seconds"
     },
     {
      "file": "clip-057.wav",
-     "seconds": 0.277,
+     "seconds": 0.281,
      "audio_seconds": 3.73,
      "said": "He asked the handler who was needing his aching muscles"
     },
     {
      "file": "clip-058.wav",
-     "seconds": 0.479,
+     "seconds": 0.501,
      "audio_seconds": 6.0,
      "said": "A red-haired mountain of a man was an apparently inexhaustible store of energy."
     },
     {
      "file": "clip-059.wav",
-     "seconds": 0.343,
+     "seconds": 0.33,
      "audio_seconds": 4.7,
      "said": "There could be little art in this last and final round of fencing."
     },
     {
      "file": "clip-060.wav",
-     "seconds": 0.312,
+     "seconds": 0.318,
      "audio_seconds": 4.32,
      "said": "Just thrust and parry and victory to the stronger"
     },
     {
      "file": "clip-061.wav",
-     "seconds": 0.289,
+     "seconds": 0.295,
      "audio_seconds": 4.65,
      "said": "Every man who entered the twenties had his own training tricks."
     },
     {
      "file": "clip-062.wav",
-     "seconds": 0.523,
+     "seconds": 0.518,
      "audio_seconds": 8.35,
      "said": "There appeared to be an immediate association with the death trauma as if the two were inextricably linked into one."
     },
     {
      "file": "clip-063.wav",
-     "seconds": 0.535,
+     "seconds": 0.565,
      "audio_seconds": 8.66,
      "said": "To strengthen enables someone in a trance to hold his body stiff and unsupported except at two points the head and heels"
     },
     {
      "file": "clip-064.wav",
-     "seconds": 0.218,
+     "seconds": 0.232,
      "audio_seconds": 3.64,
      "said": "This is physically impossible when conscious"
     },
     {
      "file": "clip-065.wav",
-     "seconds": 0.531,
+     "seconds": 0.492,
      "audio_seconds": 8.72,
      "said": "Others had died before during the twenties and death during the last round was in some ways easier than defeat."
     },
     {
      "file": "clip-066.wav",
-     "seconds": 0.471,
+     "seconds": 0.469,
      "audio_seconds": 6.63,
      "said": "Breathing deeply Brion softly spoke the hypnotic phrases that triggered the process"
     },
     {
      "file": "clip-067.wav",
-     "seconds": 0.451,
+     "seconds": 0.442,
      "audio_seconds": 6.57,
      "said": "When the buzzer sounded he pulled his foil from his second startled grasp and ran forward"
     },
     {
      "file": "clip-068.wav",
-     "seconds": 0.495,
+     "seconds": 0.43,
      "audio_seconds": 5.65,
      "said": "I rolled looked amazed at the sudden fury of the attack then smiled"
     },
     {
      "file": "clip-069.wav",
-     "seconds": 0.476,
+     "seconds": 0.444,
      "audio_seconds": 6.88,
      "said": "He said it was the last burst of energy he knew how close they both were to exhaustion"
     },
     {
      "file": "clip-070.wav",
-     "seconds": 0.474,
+     "seconds": 0.446,
      "audio_seconds": 7.13,
      "said": "Brian saw something close to panic on his opponent's face when the man finally recognized his error."
     },
     {
      "file": "clip-071.wav",
-     "seconds": 0.524,
+     "seconds": 0.502,
      "audio_seconds": 7.12,
      "said": "A wave of despair rolled out from Aerlog Brian sensed it and knew the fifth point was his"
     },
     {
      "file": "clip-072.wav",
-     "seconds": 0.415,
+     "seconds": 0.404,
      "audio_seconds": 4.48,
      "said": "Then the powerful twist that thrusts the side in and under the guard"
     }
    ]
   },
+  "processor": {
+   "speech_to_text": "gemma4:e2b 45d11505b91d 7.5 GB 100% GPU 4096 mlx Forever",
+   "text_to_speech": "phonon:latest 58f58601e4e8 177 MB 100% GPU - mlx Forever; gemma4:e2b 45d11505b91d 7.4 GB 100% GPU 4096 mlx Forever"
+  },
   "text_to_speech": {
    "sentences": 12,
-   "first_audio_ms_p50": 23.5,
-   "first_audio_ms_max": 44,
-   "audio_seconds_per_second": 37.3,
+   "first_audio_ms_p50": 21.0,
+   "first_audio_ms_max": 21,
+   "first_word_ms_p50": 185.5,
+   "audio_seconds_per_second": 42.9,
    "rows": [
     {
-     "first_audio_ms": 20,
+     "first_audio_ms": 21,
+     "first_word_ms": 176,
      "seconds": 0.092,
      "audio_seconds": 4.0,
      "text": "Your order ships on the third of March and arrives two days later."
     },
     {
-     "first_audio_ms": 44,
-     "seconds": 0.098,
-     "audio_seconds": 3.28,
+     "first_audio_ms": 20,
+     "first_word_ms": 213,
+     "seconds": 0.078,
+     "audio_seconds": 3.36,
      "text": "Please hold while I check the account details for you."
     },
     {
-     "first_audio_ms": 33,
-     "seconds": 0.122,
-     "audio_seconds": 3.2,
+     "first_audio_ms": 21,
+     "first_word_ms": 218,
+     "seconds": 0.075,
+     "audio_seconds": 3.28,
      "text": "The clinic opens at eight in the morning on weekdays."
     },
     {
-     "first_audio_ms": 28,
-     "seconds": 0.083,
-     "audio_seconds": 3.04,
+     "first_audio_ms": 20,
+     "first_word_ms": 138,
+     "seconds": 0.074,
+     "audio_seconds": 3.28,
      "text": "I have moved your appointment to Thursday afternoon."
     },
     {
      "first_audio_ms": 21,
-     "seconds": 0.08,
+     "first_word_ms": 208,
+     "seconds": 0.074,
      "audio_seconds": 3.28,
      "text": "Can you confirm the last four digits of your card?"
     },
     {
-     "first_audio_ms": 24,
-     "seconds": 0.082,
-     "audio_seconds": 3.04,
+     "first_audio_ms": 21,
+     "first_word_ms": 209,
+     "seconds": 0.076,
+     "audio_seconds": 3.12,
      "text": "The quarterly report is attached to this message."
     },
     {
-     "first_audio_ms": 23,
-     "seconds": 0.097,
+     "first_audio_ms": 21,
+     "first_word_ms": 193,
+     "seconds": 0.088,
      "audio_seconds": 3.76,
      "text": "Turn left at the second traffic light and the office is on your right."
     },
     {
-     "first_audio_ms": 42,
-     "seconds": 0.085,
+     "first_audio_ms": 21,
+     "first_word_ms": 178,
+     "seconds": 0.064,
      "audio_seconds": 2.72,
      "text": "We could not find a booking under that name."
     },
     {
      "first_audio_ms": 20,
-     "seconds": 0.089,
+     "first_word_ms": 169,
+     "seconds": 0.087,
      "audio_seconds": 3.76,
      "text": "Your refund was approved and will reach your account this week."
     },
     {
-     "first_audio_ms": 23,
-     "seconds": 0.088,
+     "first_audio_ms": 21,
+     "first_word_ms": 168,
+     "seconds": 0.086,
      "audio_seconds": 3.6,
      "text": "The meeting has been moved to the larger room on the fifth floor."
     },
     {
-     "first_audio_ms": 26,
-     "seconds": 0.095,
+     "first_audio_ms": 20,
+     "first_word_ms": 231,
+     "seconds": 0.087,
      "audio_seconds": 3.76,
      "text": "Thank you for waiting, a member of the team will join shortly."
     },
     {
-     "first_audio_ms": 21,
+     "first_audio_ms": 20,
+     "first_word_ms": 161,
      "seconds": 0.086,
      "audio_seconds": 3.52,
      "text": "Remember to bring a photo identity card to the appointment."

@@ -1,0 +1,159 @@
+{
+ "title": "Oragon and Ollama, same model file, same machine, both at 16 lanes",
+ "machine": "Apple M4 MacBook (GPU, and CPU only) and NVIDIA Tesla T4 on Kaggle",
+ "measured": "2026-12-20",
+ "reading": "Each panel says whether lower or higher is better.",
+ "method": "Method: benchmarks/scenarios.py in this repository, one runtime at a time, Oragon next release, Ollama 0.40.",
+ "panels": [
+  {
+   "title": "Tokens per second",
+   "subtitle": "16 at once, higher is better",
+   "unit": "",
+   "band": "a",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 800,
+   "rows": {
+    "Apple M4 GPU": {
+     "oragon": 721,
+     "ollama": 496
+    },
+    "NVIDIA T4": {
+     "oragon": 553,
+     "ollama": 525
+    },
+    "CPU only": {
+     "oragon": 222,
+     "ollama": 100
+    }
+   }
+  },
+  {
+   "title": "JSON that must match a schema",
+   "subtitle": "8 at once, per second, higher is better",
+   "unit": "/s",
+   "band": "a",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 6,
+   "rows": {
+    "Apple M4 GPU": {
+     "oragon": 5.5,
+     "ollama": 2.2
+    },
+    "NVIDIA T4": {
+     "oragon": 5.0,
+     "ollama": 1.9
+    },
+    "CPU only": {
+     "oragon": 2.5,
+     "ollama": 1.3
+    }
+   }
+  },
+  {
+   "title": "Memory, 2,000 requests at once",
+   "subtitle": "peak, GB, lower is better",
+   "unit": " GB",
+   "band": "a",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 10,
+   "rows": {
+    "Apple M4 GPU": {
+     "oragon": 2.3,
+     "ollama": 6.0
+    },
+    "NVIDIA T4": {
+     "oragon": 1.2,
+     "ollama": 9.1
+    },
+    "CPU only": {
+     "oragon": 1.9,
+     "ollama": 2.2
+    }
+   }
+  },
+  {
+   "title": "Start to the first word",
+   "subtitle": "seconds, lower is better",
+   "unit": " s",
+   "band": "b",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 12,
+   "rows": {
+    "Apple M4 GPU": {
+     "oragon": 0.32,
+     "ollama": 0.68
+    },
+    "NVIDIA T4": {
+     "oragon": 1.55,
+     "ollama": 11.47
+    },
+    "CPU only": {
+     "oragon": 0.53,
+     "ollama": 0.88
+    }
+   }
+  },
+  {
+   "title": "Long prompt, Oragon warmed",
+   "subtitle": "first token, ms, lower is better",
+   "unit": " ms",
+   "band": "b",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 4000,
+   "rows": {
+    "Apple M4 GPU": {
+     "oragon": 40,
+     "ollama": 470
+    },
+    "NVIDIA T4": {
+     "oragon": 42,
+     "ollama": 180
+    },
+    "CPU only": {
+     "oragon": 111,
+     "ollama": 3640
+    }
+   }
+  },
+  {
+   "title": "Same question, Oragon cache",
+   "subtitle": "whole answer, ms, lower is better",
+   "unit": " ms",
+   "band": "b",
+   "series": [
+    "oragon",
+    "ollama"
+   ],
+   "of": 120,
+   "rows": {
+    "Apple M4 GPU": {
+     "oragon": 0.3,
+     "ollama": 96
+    },
+    "NVIDIA T4": {
+     "oragon": 0.7,
+     "ollama": 72
+    },
+    "CPU only": {
+     "oragon": 0.4,
+     "ollama": 110
+    }
+   }
+  }
+ ]
+}

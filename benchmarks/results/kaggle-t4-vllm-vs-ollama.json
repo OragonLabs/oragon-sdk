@@ -1,0 +1,224 @@
+{
+ "machine": {
+  "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "processor": "x86_64",
+  "cpu_count": 4,
+  "python": "3.13.16",
+  "measured_at": "2026-12-20T13:21:06+00:00",
+  "memory_gb": 31.3,
+  "chip": "Kaggle T4, 4 CPUs"
+ },
+ "models": {
+  "oragon": "Qwen2.5-0.5B 16-bit on vLLM",
+  "ollama": "qwen2.5:0.5b 4-bit"
+ },
+ "same_file": false,
+ "max_tokens": 128,
+ "waves": 3,
+ "versions": {
+  "oragon": "next release",
+  "ollama": "0.40.25"
+ },
+ "settings": {
+  "oragon": "--gpu auto --lanes 16",
+  "ollama": "OLLAMA_NUM_PARALLEL=16"
+ },
+ "lanes": {
+  "oragon": 16,
+  "ollama": 16
+ },
+ "runs": [
+  {
+   "concurrency": 1,
+   "requests": 3,
+   "answered": 3,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 2.23,
+   "total_tokens_per_second": 172.6,
+   "ttft_median_ms": 24,
+   "ttft_p95_ms": 25,
+   "peak_memory_mb": 5142,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "oragon"
+  },
+  {
+   "concurrency": 2,
+   "requests": 6,
+   "answered": 6,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 2.16,
+   "total_tokens_per_second": 355.9,
+   "ttft_median_ms": 35,
+   "ttft_p95_ms": 39,
+   "peak_memory_mb": 5142,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "oragon"
+  },
+  {
+   "concurrency": 4,
+   "requests": 12,
+   "answered": 12,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 2.3,
+   "total_tokens_per_second": 644.3,
+   "ttft_median_ms": 52,
+   "ttft_p95_ms": 57,
+   "peak_memory_mb": 5144,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "oragon"
+  },
+  {
+   "concurrency": 8,
+   "requests": 24,
+   "answered": 24,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 2.55,
+   "total_tokens_per_second": 1180.5,
+   "ttft_median_ms": 70,
+   "ttft_p95_ms": 85,
+   "peak_memory_mb": 5144,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "oragon"
+  },
+  {
+   "concurrency": 16,
+   "requests": 48,
+   "answered": 48,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 2.96,
+   "total_tokens_per_second": 2058.6,
+   "ttft_median_ms": 83,
+   "ttft_p95_ms": 101,
+   "peak_memory_mb": 5146,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "oragon"
+  },
+  {
+   "concurrency": 32,
+   "requests": 96,
+   "answered": 96,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 6.0,
+   "total_tokens_per_second": 2019.0,
+   "ttft_median_ms": 1051,
+   "ttft_p95_ms": 1091,
+   "peak_memory_mb": 5147,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "oragon"
+  },
+  {
+   "concurrency": 1,
+   "requests": 3,
+   "answered": 3,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 1.56,
+   "total_tokens_per_second": 238.3,
+   "ttft_median_ms": 16,
+   "ttft_p95_ms": 25,
+   "peak_memory_mb": 1523,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "ollama"
+  },
+  {
+   "concurrency": 2,
+   "requests": 6,
+   "answered": 6,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 11.64,
+   "total_tokens_per_second": 61.9,
+   "ttft_median_ms": 24,
+   "ttft_p95_ms": 9660,
+   "peak_memory_mb": 1525,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "ollama"
+  },
+  {
+   "concurrency": 4,
+   "requests": 12,
+   "answered": 12,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 2.99,
+   "total_tokens_per_second": 502.7,
+   "ttft_median_ms": 39,
+   "ttft_p95_ms": 49,
+   "peak_memory_mb": 1526,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "ollama"
+  },
+  {
+   "concurrency": 8,
+   "requests": 24,
+   "answered": 24,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 4.89,
+   "total_tokens_per_second": 580.1,
+   "ttft_median_ms": 68,
+   "ttft_p95_ms": 75,
+   "peak_memory_mb": 1527,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "ollama"
+  },
+  {
+   "concurrency": 16,
+   "requests": 48,
+   "answered": 48,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 7.91,
+   "total_tokens_per_second": 747.5,
+   "ttft_median_ms": 135,
+   "ttft_p95_ms": 153,
+   "peak_memory_mb": 1530,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "ollama"
+  },
+  {
+   "concurrency": 32,
+   "requests": 96,
+   "answered": 96,
+   "failed": 0,
+   "failures": [],
+   "wall_seconds": 16.01,
+   "total_tokens_per_second": 729.8,
+   "ttft_median_ms": 2630,
+   "ttft_p95_ms": 2870,
+   "peak_memory_mb": 1533,
+   "tokens_counted_by": [
+    "usage"
+   ],
+   "runtime": "ollama"
+  }
+ ]
+}

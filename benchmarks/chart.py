@@ -19,7 +19,7 @@ import sys
 
 WIDTH, HEIGHT = 960, 380
 PANEL_TOP, PANEL_HEIGHT = 112, 196
-PANEL_LEFT, PANEL_GAP, PANEL_WIDTH = 56, 100, 216
+PANEL_LEFT, PANEL_GAP, PANEL_WIDTH = 56, 116, 208
 FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
 
 # Colour follows the runtime, never its rank. Slots 1 and 2 of a validated
@@ -202,12 +202,14 @@ def caption(report: dict) -> str:
     date = str(machine.get("measured_at") or "")[:10]
     if report.get("same_file"):
         model = f"the same file on both ({model})"
+    elif models.get("oragon") and models.get("ollama") and models["oragon"] != models["ollama"]:
+        model = f"Oragon {models['oragon']}, Ollama {models['ollama']}"
     pieces = [where, model, f"Oragon {versions.get('oragon', '?')}", f"Ollama {versions.get('ollama', '?')}",
               f"{report.get('max_tokens', '?')} tokens per answer", date]
     return " · ".join(piece for piece in pieces if piece)
 
 
-def render(report: dict) -> str:
+def render(report: dict, title: str = "") -> str:
     levels = sorted({run["concurrency"] for run in report.get("runs", [])})
     if not levels:
         raise ValueError("the result has no runs to draw")
@@ -217,7 +219,8 @@ def render(report: dict) -> str:
              f'<desc id="desc">{html.escape(describe(report))}</desc>',
              f"<style>{STYLE}</style>",
              f'<rect width="{WIDTH}" height="{HEIGHT}" rx="8" class="surface"/>',
-             text(PANEL_LEFT - 32, 30, "Oragon and Ollama, same model, same machine", "ink", 16, weight="600")]
+             text(PANEL_LEFT - 32, 30, title or "Oragon and Ollama, same model, same machine", "ink", 16,
+                  weight="600")]
 
     # Legend: every runtime that has a run, in a fixed order.
     x = PANEL_LEFT - 32
@@ -369,7 +372,7 @@ def _fmt(value, unit: str) -> str:
     return f"{number(value)} {unit}"
 
 
-def render_scenarios(report: dict) -> str:
+def render_scenarios(report: dict, title: str = "") -> str:
     """One summary chart for a scenarios.py result: many requests at once first, then the rest."""
     fig = figures(report)
     levels = fig["levels"]
@@ -386,7 +389,7 @@ def render_scenarios(report: dict) -> str:
              f'<desc id="desc">{html.escape(describe_scenarios(fig, names))}</desc>',
              f"<style>{STYLE}</style>",
              f'<rect width="{SCENARIO_WIDTH}" height="{SCENARIO_HEIGHT}" rx="8" class="surface"/>',
-             text(left - 40, 30, "Oragon and Ollama, same model file, same machine, one at a time", "ink", 16,
+             text(left - 40, 30, f"{title + ': ' if title else ''}Oragon and Ollama, same model file, one at a time", "ink", 16,
                   weight="600")]
     x = left - 40
     # Ollama's best setting may already be Oragon's lane count: then the
@@ -518,11 +521,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Draw a vs_ollama.py result as an SVG chart.")
     parser.add_argument("result", help="the JSON file vs_ollama.py wrote")
     parser.add_argument("-o", "--output", help="where to write the SVG (default: beside the JSON)")
+    parser.add_argument("--title", default="", help="scenario charts: the machine, put first in the title; others: the whole title")
     args = parser.parse_args()
     source = pathlib.Path(args.result)
     report = json.loads(source.read_text())
     output = pathlib.Path(args.output) if args.output else source.with_suffix(".svg")
-    output.write_text(render_scenarios(report) if "free_lanes" in report else render(report))
+    output.write_text(render_scenarios(report, args.title) if "free_lanes" in report else render(report, args.title))
     print(output, file=sys.stderr)
     return 0
 
