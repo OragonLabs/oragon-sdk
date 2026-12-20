@@ -13,7 +13,7 @@
   <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
-  <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
+  <a href="#platforms"><img alt="platforms: macOS 11+, Ubuntu 24.04+, Debian 13+, Fedora 40+; not Windows yet" src="https://img.shields.io/badge/platform-macOS%20%7C%20Ubuntu%2024.04%2B%20%7C%20Debian%2013%2B%20%7C%20Fedora%2040%2B-black"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/OragonLabs/oragon-sdk"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/OragonLabs/oragon-sdk/badge"></a>
 </p>
 
@@ -332,8 +332,10 @@ Guides: [any server](docs/any-server.md),
 | macOS 11+, Apple silicon (speech and voice: macOS 14+) | ✅ Apple GPU | ✅ |
 | Linux x86-64 (Ubuntu 24.04+, Debian 13+, Fedora 40+) | ✅ CUDA, Vulkan | ✅ |
 | Linux arm64 (same versions) | ❌ | ✅ |
+| Windows | not yet | not yet |
 
-Python 3.9 to 3.13. No GPU needed; one is used when it is there. Servers,
+Python 3.9 to 3.13. No GPU needed; one is used when it is there. Ubuntu 22.04 and
+older are not supported: the engine needs a newer system C library (glibc). Servers,
 Docker, Kubernetes and offline sites: [docs/deploy.md](docs/deploy.md) and
 [deploy/](deploy/).
 
