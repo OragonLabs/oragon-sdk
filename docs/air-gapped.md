@@ -93,7 +93,9 @@ export ORAGON_MODEL_DIR=/opt/oragon/models                # the models you copie
 export ORAGON_AUTO_DOWNLOAD=0                             # never try the network
 ```
 
-The engine has its own terms and its own network behaviour; both are on
+On macOS (Apple silicon) and Linux, the wheel you copy in already carries the
+free engine, so `ORAGON_SERVE_BIN` is only needed for the paid engine or
+another system. The engine has its own terms and its own network behaviour; both are on
 [engine-download.md](engine-download.md). The free tier checks in about once
 a week, so a machine that is never online needs a paid licence, which works
 offline for its whole validity ([deploy.md](deploy.md)).

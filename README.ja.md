@@ -116,4 +116,4 @@ Python 3.9 から 3.13。GPU は不要で、あれば使います。
 
 ## 詳しくは
 
-詳しい説明、すべてのベンチマークと方法、ドキュメント、サンプルは[英語の README](README.md)と[ドキュメント](https://sdk-app.oragonlabs.com/docs)にあります。SDK は Apache 2.0 のオープンソースで、エンジンは初回使用時にダウンロードされ、[Oragon ライセンス](LICENSING.md)のもとで無料です。
+詳しい説明、すべてのベンチマークと方法、ドキュメント、サンプルは[英語の README](README.md)と[ドキュメント](https://sdk-app.oragonlabs.com/docs)にあります。SDK は Apache 2.0 のオープンソースで、macOS（Apple シリコン）と Linux では無料のエンジンがパッケージに含まれているため初回実行時のダウンロードは不要で、エンジンは[Oragon ライセンス](LICENSING.md)のもとで無料です。

@@ -116,4 +116,4 @@ Python 3.9 至 3.13。无需 GPU；有 GPU 时会自动使用。
 
 ## 更多
 
-完整说明、所有基准测试与方法、文档和示例请见 [英文 README](README.md) 和 [文档](https://sdk-app.oragonlabs.com/docs)。SDK 以 Apache 2.0 开源；引擎在首次使用时下载，免费使用，遵循 [Oragon 许可](LICENSING.md)。
+完整说明、所有基准测试与方法、文档和示例请见 [英文 README](README.md) 和 [文档](https://sdk-app.oragonlabs.com/docs)。SDK 以 Apache 2.0 开源；在 macOS（Apple 芯片）和 Linux 上，免费引擎已包含在安装包中，首次运行无需下载；引擎免费使用，遵循 [Oragon 许可](LICENSING.md)。

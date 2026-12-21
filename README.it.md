@@ -116,4 +116,4 @@ Python dalla 3.9 alla 3.13. Nessuna GPU necessaria; se c'è, viene usata.
 
 ## Per saperne di più
 
-Tutti i dettagli, ogni benchmark e il suo metodo, la documentazione e gli esempi: il [README in inglese](README.md) e la [documentazione](https://sdk-app.oragonlabs.com/docs). L'SDK è open source con licenza Apache 2.0; il motore si scarica al primo utilizzo ed è gratuito secondo la [licenza Oragon](LICENSING.md).
+Tutti i dettagli, ogni benchmark e il suo metodo, la documentazione e gli esempi: il [README in inglese](README.md) e la [documentazione](https://sdk-app.oragonlabs.com/docs). L'SDK è open source con licenza Apache 2.0; su macOS (Apple silicon) e Linux il motore gratuito è incluso nel pacchetto, niente da scaricare al primo avvio; è gratuito secondo la [licenza Oragon](LICENSING.md).

@@ -1,16 +1,18 @@
 # The engine download
 
-The `oragon` wheel holds Python files only. Oragon's engine, the native
-program that runs models on this machine, is fetched separately, and only
-when you use it. This page is for reviewers who approve the package and the
-engine as two separate things.
+On macOS (Apple silicon), Linux x86-64 and Linux arm64, `pip install oragon`
+installs a wheel that already carries the free engine (`oragon/_bin/`), so
+nothing is downloaded for it. Everywhere else the plain wheel holds Python
+files only, and the engine is fetched separately, the first time it is used;
+a machine on a paid plan fetches the paid engine the same way. This page is
+for reviewers who approve the package and the engine as two separate things.
 
 ## In short
 
 | Question | Answer |
 |---|---|
 | What is it? | `oragon-serve`, a native program for this operating system and processor, of the same version as the `oragon` package |
-| When is it downloaded? | The first time code on this machine starts Oragon's engine (for example `Oragon(engine="embedded")`, `oragon serve`, `oragon try`), and only if none is installed |
+| When is it downloaded? | Never, for the free engine on macOS (Apple silicon) and Linux: it is inside the package. Otherwise the first time code on this machine starts Oragon's engine (for example `Oragon(engine="embedded")`, `oragon serve`, `oragon try`), and only if none is installed |
 | When is it never downloaded? | With `Oragon(base_url=...)`, on importing `oragon`, on `pip install`, and with `ORAGON_AUTO_DOWNLOAD=0` |
 | From where? | The SDK asks Oragon's server (`https://sdk-licensing.oragonlabs.com`) for this version's engine; the answer names an HTTPS download link, the file's SHA-256 and its size |
 | What is sent? | The package name (for example `oragon-engine-free-linux-x86_64`) and the version. Nothing about you, your code or your data. Only the paid engine's request carries the account key (and, for a key tied to one device, that device's ID) |
@@ -22,8 +24,8 @@ engine as two separate things.
 
 The `oragon` package and this repository are Apache 2.0. The engine is not:
 it comes under the Oragon licence, in a LICENSE file beside the engine.
-Using the package with your own server (`base_url=`) never downloads the
-engine, so then only Apache 2.0 applies. [LICENSING.md](../LICENSING.md)
+Using the package with your own server (`base_url=`) never uses the engine,
+so then only Apache 2.0 applies. [LICENSING.md](../LICENSING.md)
 summarises the engine's terms.
 
 ## Once installed, what the engine contacts
