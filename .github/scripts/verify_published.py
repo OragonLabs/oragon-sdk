@@ -60,9 +60,12 @@ def _release(version: str | None, wait: float):
 def resolve(version: str | None, wait: float, out: Path) -> int:
     release = _release(version, wait)
     version = release["info"]["version"]
-    wheels = [f for f in release["urls"] if f["packagetype"] == "bdist_wheel"]
+    # The plain wheel is the one rebuilt from source and compared; the
+    # platform wheels are that wheel plus the published engine.
+    wheels = [f for f in release["urls"]
+              if f["packagetype"] == "bdist_wheel" and f["filename"].endswith("-py3-none-any.whl")]
     if len(wheels) != 1:
-        print(f"::error::{PROJECT} {version} has {len(wheels)} wheels on PyPI; expected one plain wheel")
+        print(f"::error::{PROJECT} {version} has {len(wheels)} plain wheels on PyPI; expected one")
         return 1
     wheel = wheels[0]
     out.mkdir(parents=True, exist_ok=True)

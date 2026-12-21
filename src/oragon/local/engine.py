@@ -467,6 +467,12 @@ def _resolve_binary() -> Path:
             )
         return path
 
+    # The free engine this package carries: no download on a first run. A
+    # machine on a paid plan still gets the paid engine.
+    carried = engine_fetch.bundled()
+    if carried is not None and _is_engine(str(carried)):
+        return engine_fetch.for_this_machine(carried)
+
     candidates = _binary_candidates()
     impostors = []
     for candidate in candidates:

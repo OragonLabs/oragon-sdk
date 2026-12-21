@@ -25,7 +25,7 @@ with Oragon(engine="embedded") as client:
   `"[Oragon](/ˈɔɹəɡɑn/) is here"`.
 - `client.audio.voices()` lists the voices; `speed=1.0` is normal.
 - The voice model downloads the first time you use it.
-- Next release: beside a chat model, the voice model loads on the first
+- Beside a chat model, the voice model loads on the first
   spoken request or call, so the engine starts with less memory; that first
   reply takes about half a second longer, once.
 

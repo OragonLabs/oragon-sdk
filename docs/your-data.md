@@ -33,7 +33,7 @@ This is everything else the SDK sends or fetches:
 |---|---|---|
 | **Free tier check-in** | About once a week, in the background, never in the way of a request | A device ID (a one-way hash, not the machine's own identifier), usage counts (chat requests and tokens, minutes of speech and the number of words transcribed, never the words), and what kind of machine it is (for example whether it is a server or a laptop). Never a hostname, an address or a serial number |
 | **Speech start** | Each time speech starts | A short check with Oragon's server, which is why speech needs the internet to start. Nothing about the audio |
-| **Engine download** | Once, the first time an engine is needed | Asks Oragon's server for the engine of the SDK's own version for this platform, then downloads it, checked against its hash |
+| **Engine download** | Once, the first time an engine is needed, and only where the package does not carry it (the macOS and Linux packages carry the free engine; a paid plan's engine is always downloaded) | Asks Oragon's server for the engine of the SDK's own version for this platform, then downloads it, checked against its hash |
 | **NVIDIA support** | Once, only on a machine with an NVIDIA card | Downloads the engine's NVIDIA module, checked against its hash |
 | **Model downloads** | The first time you use a model | Incoming only. An open model comes from its publisher (for example Hugging Face), at the exact file Oragon signed; Oragon's own models come from Oragon |
 | **Oragon's model list** | When a name from it is needed: `oragon models`, the speech model, an Oragon model not yet on disk | A request for the list; nothing about you |

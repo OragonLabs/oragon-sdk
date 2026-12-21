@@ -6,21 +6,25 @@ Two licences cover Oragon. Which one applies depends on what you are using.
 
 Everything here (the Python package in `src/oragon`, docs, examples,
 benchmark scripts, deploy files) is under the [Apache License 2.0](LICENSE).
+On macOS (Apple silicon) and Linux the package you install from PyPI also
+carries the free engine, in `oragon/_bin`, which is under the Oragon licence
+below.
 Read it, change it, ship it in your own software, commercial or not. Keep the
 licence notice if you copy whole files.
 
 ## Using the package without the engine: Apache 2.0 only
 
 Point the package at a server you already run (`Oragon(base_url=...)`:
-Ollama, vLLM, LM Studio, a cloud API) and no engine is downloaded. Then only
+Ollama, vLLM, LM Studio, a cloud API) and the engine is not used. Then only
 the Apache License 2.0 applies: no Oragon licence terms, no free-tier limits,
 no check-in, and nothing is sent to Oragon. Your server's own licence covers
 your server.
 
 ## The engine: the Oragon licence
 
-The `oragon` package downloads the engine the first time it is needed. The
-engine is **free to use, but not open source**: its source is not published,
+On macOS (Apple silicon) and Linux the `oragon` package comes with the free
+engine inside it; elsewhere, and for a paid plan's engine, it downloads the
+engine the first time it is needed. The engine is **free to use, but not open source**: its source is not published,
 and it comes under the Oragon licence, in a LICENSE file beside the engine.
 
 In short, the free tier lets you:
@@ -30,8 +34,7 @@ In short, the free tier lets you:
   revenue, money raised and (for public bodies and non-profits) budget are
   each up to US$1M a year, with no limit on users, machines or servers;
 - run up to 16 chat lanes (requests generating at once) per machine, and up
-  to 4 for speech and for text to speech; more needs a paid plan. (From the
-  next release; before it, up to 4 chat lanes.)
+  to 4 for speech and for text to speech; more needs a paid plan.
 
 It does not let you copy, modify or redistribute the engine itself, reverse
 engineer it, or get around its limits. Above the production limit, a paid

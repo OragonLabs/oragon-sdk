@@ -7,7 +7,7 @@ release and print a deprecation warning naming the new one.
 
 | New | Earlier | What it sets |
 |---|---|---|
-| `lanes=` | `slots=` | Requests generated at once. Up to 16 lanes free (next release; 4 before); more than 16 needs a paid plan |
+| `lanes=` | `slots=` | Requests generated at once. Up to 16 lanes free; more than 16 needs a paid plan |
 | `context_size=` | `n_ctx=` | Tokens each lane can hold |
 | `shared_cache=` | `kv_pool=` | Size of the cache all lanes share, in tokens, or `"auto"` |
 | `cache_precision=` | `kv_type=` | `"full"` (default), `"half"` or `"quarter"`; earlier values `"q8_0"`, `"q4_0"` |
