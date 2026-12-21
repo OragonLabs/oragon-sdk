@@ -74,6 +74,7 @@ SDK: Apache 2.0, open source. Engine: closed source, free up to US$1M a year in 
 ## Oragon against Ollama
 
 The chart at the top: same model file ([which ones](benchmarks/README.md#model-files)), same machine, one runtime at a time, both at 16 lanes.
+Built on [llama.cpp and vLLM](docs/built-on.md), with our own scheduling and caching on top.
 
 Also ahead: on CPU only, every one of 2,000 requests at once answered,
 where Ollama left 1,546 unanswered after 10 minutes; on a Mac, speech to text
