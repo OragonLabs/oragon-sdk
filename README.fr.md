@@ -5,9 +5,9 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>Moteur d'inférence de niveau production pour les LLM et la voix.</b><br>
+  <b>Moteur d'inférence pour les LLM et la voix.</b><br>
   Conversation, outils, JSON et agents vocaux pour de nombreux utilisateurs à la fois, sur votre CPU ou GPU.<br>
-  <b>Jusqu'à 2,8 × le débit d'Ollama</b> avec 16 utilisateurs simultanés.
+  <b>2,2 × le débit d'Ollama sur CPU</b> avec 16 utilisateurs simultanés, même fichier de modèle.
 </p>
 
 <p align="center">
@@ -45,6 +45,8 @@
   <b>Français</b> ·
   <a href="README.it.md">Italiano</a>
 </p>
+
+<p align="center"><i>Traduction : en cas de différence, le README anglais fait foi.</i></p>
 
 <p align="center">
   <img src="docs/media/at-a-glance.svg" width="860" alt="Oragon / Ollama">
@@ -99,7 +101,7 @@ Reconnaissance vocale (fichiers ou en direct), synthèse vocale et agents vocaux
 
 ## De nombreux utilisateurs à la fois
 
-Les requêtes s'exécutent côte à côte dans des voies, regroupées en lots. Quand toutes les voies sont occupées, elles attendent dans une file bornée ; quand la file est pleine, la requête est refusée aussitôt avec un « occupé » que l'on peut renvoyer (HTTP `429`), et le SDK la renvoie pour vous. Rien n'est perdu ni laissé en suspens.
+Les requêtes s'exécutent côte à côte dans des voies, regroupées en lots. Quand toutes les voies sont occupées, elles attendent dans une file bornée ; quand la file est pleine, la requête est refusée aussitôt avec un « occupé » que l'on peut renvoyer (HTTP `429`), et le SDK la renvoie pour vous.
 
 ## Plateformes
 

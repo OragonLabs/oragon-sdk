@@ -5,9 +5,9 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>Motore di inferenza di livello produzione per LLM e voce.</b><br>
+  <b>Motore di inferenza per LLM e voce.</b><br>
   Chat, strumenti, JSON e agenti vocali per molti utenti insieme, sulla tua CPU o GPU.<br>
-  <b>Fino a 2,8 volte il throughput di Ollama</b> con 16 utenti contemporanei.
+  <b>2,2 volte il throughput di Ollama su CPU</b> con 16 utenti contemporanei, stesso file del modello.
 </p>
 
 <p align="center">
@@ -45,6 +45,8 @@
   <a href="README.fr.md">Français</a> ·
   <b>Italiano</b>
 </p>
+
+<p align="center"><i>Traduzione: in caso di differenze, fa fede il README in inglese.</i></p>
 
 <p align="center">
   <img src="docs/media/at-a-glance.svg" width="860" alt="Oragon / Ollama">
@@ -99,7 +101,7 @@ Riconoscimento vocale (file o dal vivo), sintesi vocale e agenti vocali full dup
 
 ## Molti utenti insieme
 
-Le richieste girano affiancate in corsie, raggruppate in lotti. Quando tutte le corsie sono occupate aspettano in una coda limitata; quando la coda è piena la richiesta viene respinta subito con un "occupato" da ripetere (HTTP `429`), e l'SDK la ripete per te. Niente va perso o resta sospeso.
+Le richieste girano affiancate in corsie, raggruppate in lotti. Quando tutte le corsie sono occupate aspettano in una coda limitata; quando la coda è piena la richiesta viene respinta subito con un "occupato" da ripetere (HTTP `429`), e l'SDK la ripete per te.
 
 ## Piattaforme
 

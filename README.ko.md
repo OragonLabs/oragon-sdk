@@ -5,9 +5,9 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>프로덕션급 LLM·음성 추론 엔진.</b><br>
+  <b>LLM·음성 추론 엔진.</b><br>
   채팅, 도구, JSON, 음성 에이전트를 많은 동시 사용자에게, 여러분의 CPU 또는 GPU에서.<br>
-  <b>Ollama 처리량의 최대 2.8배</b>(동시 사용자 16명).
+  <b>CPU에서 Ollama 처리량의 2.2배</b>(동시 사용자 16명, 같은 모델 파일).
 </p>
 
 <p align="center">
@@ -45,6 +45,8 @@
   <a href="README.fr.md">Français</a> ·
   <a href="README.it.md">Italiano</a>
 </p>
+
+<p align="center"><i>번역본입니다. 내용이 다르면 영어 README가 기준입니다.</i></p>
 
 <p align="center">
   <img src="docs/media/at-a-glance.svg" width="860" alt="Oragon / Ollama">
@@ -99,7 +101,7 @@ Ollama가 앞서는 부분: Apple GPU에서 말하기 시작한 뒤 음성 생�
 
 ## 많은 사용자를 동시에
 
-요청은 레인에서 함께 배칭되어 실행됩니다. 모든 레인이 차면 제한된 큐에서 기다리고, 큐가 가득 차면 즉시 재시도 가능한 "busy"(HTTP `429`)를 돌려주며 SDK가 대신 재시도합니다. 잃어버리거나 멈추는 요청이 없습니다.
+요청은 레인에서 함께 배칭되어 실행됩니다. 모든 레인이 차면 제한된 큐에서 기다리고, 큐가 가득 차면 즉시 재시도 가능한 "busy"(HTTP `429`)를 돌려주며 SDK가 대신 재시도합니다.
 
 ## 플랫폼
 
