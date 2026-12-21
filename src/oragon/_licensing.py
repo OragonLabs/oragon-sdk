@@ -651,6 +651,10 @@ def unsent_lines(path: Path) -> typing.List[str]:
     return lines
 
 
+#: The suffix of a record file moved aside for sending: `.<pid>.<ns>`.
+_MOVED = re.compile(r"\.\d+\.\d+")
+
+
 def _take_for_sending(path: Path) -> typing.List[str]:
     """Move `path`'s records aside and return everything waiting to be sent.
 
@@ -665,10 +669,15 @@ def _take_for_sending(path: Path) -> typing.List[str]:
         moved = None
     if moved is not None:
         time.sleep(_SETTLE_S)
+    # This move, and any a process that stopped during its pause left behind
+    # (only one process takes records at a time, so none is still settling).
+    for stray in sorted(path.parent.glob(f"{path.name}.*.*")):
+        if not _MOVED.fullmatch(stray.name[len(path.name):]):
+            continue
         try:
             with open(_aside(path), "a") as out:
-                out.write(moved.read_text())
-            moved.unlink()
+                out.write(stray.read_text())
+            stray.unlink()
         except OSError:
             pass
     try:
@@ -802,6 +811,75 @@ def _batches(lines: typing.List[str], most: int) -> typing.List[typing.Tuple[int
     return runs
 
 
+def _record_customer(line: str) -> typing.Optional[str]:
+    """The customer a usage record was written under, if it says."""
+    try:
+        record = json.loads(line)
+        body = record.get("body") if isinstance(record, dict) else None
+        customer = body.get("customer") if isinstance(body, dict) else None
+    except ValueError:
+        return None
+    return customer if isinstance(customer, str) and customer else None
+
+
+def _record_time(line: str, field: str) -> typing.Optional[int]:
+    try:
+        record = json.loads(line)
+        if field == "ts":
+            record = record.get("body") if isinstance(record, dict) else None
+        value = record.get(field) if isinstance(record, dict) else None
+    except ValueError:
+        return None
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def _for_this_licence(path: Path, usage: typing.List[str], telemetry: typing.List[str],
+                      key: typing.Optional[LicenseKey] = None
+                      ) -> typing.Tuple[typing.List[str], typing.List[str], typing.Set[str]]:
+    """The records this check-in may send: those written under the licence it
+    renews, since a licence carries only its own. Records of another
+    customer (from an account this machine used before) are set aside beside
+    the originals, never sent, and said once; telemetry periods that ended by
+    the last of them go with them. With no valid licence the customer is
+    unknown, so everything is offered as before (`_renew`). An engine that
+    names no customer sends everything, as before.
+    Returns what to send, and the lines set aside."""
+    if not usage and not telemetry:
+        return usage, telemetry, set()
+    status = license_status(path)
+    customer = status.get("customer") if status.get("valid") else None
+    if not isinstance(customer, str) or not customer:
+        return usage, telemetry, set()
+    other = [line for line in usage if _record_customer(line) not in (None, customer)]
+    if not other:
+        return usage, telemetry, set()
+    times = (_record_time(line, "ts") for line in other)
+    until = max((t for t in times if t is not None), default=None)
+    old_periods = [line for line in telemetry
+                   if until is not None and (_record_time(line, "period_end") or until + 1) <= until]
+    for lines, record in ((other, _ledger_path(key)), (old_periods, _telemetry_path(key))):
+        if lines:
+            try:
+                with open(record.with_name(record.name + ".other-licence"), "a") as out:
+                    out.write("".join(line + "\n" for line in lines))
+            except OSError:
+                pass
+    warn(log, "records_of_another_licence",
+         "%d usage record(s) on this machine were written under another Oragon licence, so they "
+         "cannot be sent with this one. They were set aside in %s and are not sent.",
+         len(other), _ledger_path(key).with_name(_ledger_path(key).name + ".other-licence"))
+    set_aside = set(other) | set(old_periods)
+    return ([line for line in usage if line not in set_aside],
+            [line for line in telemetry if line not in set_aside], set_aside)
+
+
+def _still_held(held: typing.List[str], taken: typing.List[str], set_aside: typing.Set[str]) -> typing.List[str]:
+    """What stays aside for the next check-in: everything held except what
+    the server took and what was set aside as another licence's."""
+    gone = set(taken) | set_aside
+    return [line for line in held if line not in gone]
+
+
 def _keep_unsent(sent: Path, unsent: typing.List[str]) -> None:
     """Leave only `unsent` aside for the next check-in: what the server took
     is deleted, never what it did not."""
@@ -899,6 +977,8 @@ def _renew(path: Path, creds: typing.Dict[str, str], now: int, expiry: typing.Op
     # same trips. Sent only when there is some; a free deployment writes
     # none, and the payload is unchanged for it.
     telemetry = _take_for_sending(_telemetry_path(key)) if mine else []
+    held_usage, held_telemetry = usage, telemetry
+    usage, telemetry, set_aside = _for_this_licence(path, usage, telemetry, key)
     usage_runs = _batches(usage, UPLOAD_BATCH_LINES)
     telemetry_runs = _batches(telemetry, UPLOAD_BATCH_PERIODS)
     usage_sent = telemetry_sent = 0
@@ -923,13 +1003,24 @@ def _renew(path: Path, creds: typing.Dict[str, str], now: int, expiry: typing.Op
         renewed = True
         usage_sent, telemetry_sent = usage_end, telemetry_end
 
+    if not renewed and refused is not None and (usage or telemetry):
+        # Refused with records on board, and no licence yet to say whose they
+        # are: they may be another account's. Renew without them; they stay
+        # here, and the next check-in, with this licence's customer known,
+        # sends only its own.
+        issued, refused, outage = _post_checkin(creds, {
+            "license_key": creds["license_key"], "device_fingerprint": device_fingerprint(), "usage": []})
+        if issued is not None:
+            _write_private(path, issued.decode())
+            renewed = True
+
     # The server has what it took; only that is deleted, never the files the
     # engine went on writing. Uploading and deleting in this order means a
     # crash between the two double-reports rather than losing records; the
     # server discards duplicates.
-    if mine and renewed:
-        _keep_unsent(_aside(_ledger_path(key)), usage[usage_sent:])
-        _keep_unsent(_aside(_telemetry_path(key)), telemetry[telemetry_sent:])
+    if mine and (renewed or set_aside):
+        _keep_unsent(_aside(_ledger_path(key)), _still_held(held_usage, usage[:usage_sent], set_aside))
+        _keep_unsent(_aside(_telemetry_path(key)), _still_held(held_telemetry, telemetry[:telemetry_sent], set_aside))
 
     if renewed:
         if refused is not None:
