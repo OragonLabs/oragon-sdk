@@ -121,6 +121,20 @@ def machine() -> dict:
     return info
 
 
+def model_file(path) -> dict:
+    """The exact model file a run used, so anyone can fetch the same one:
+    its name, size and SHA-256. Read once, before anything is timed."""
+    import hashlib
+    import pathlib
+
+    path = pathlib.Path(path)
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return {"name": path.name, "bytes": path.stat().st_size, "sha256": digest.hexdigest()}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Many requests at once against OpenAI-compatible servers.")
     parser.add_argument("--compare", choices=["ollama"], help="also measure this runtime, after Oragon")

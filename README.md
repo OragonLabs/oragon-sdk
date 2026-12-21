@@ -71,7 +71,7 @@ pip install oragon
 
 ## Oragon against Ollama
 
-The chart at the top: same model file, same machine, one runtime at a time, both at 16 lanes.
+The chart at the top: same model file ([which ones](benchmarks/README.md#model-files)), same machine, one runtime at a time, both at 16 lanes.
 
 Also ahead: on CPU only, every one of 2,000 requests at once answered,
 where Ollama left 1,546 unanswered after 10 minutes; on a Mac, speech to text
@@ -301,6 +301,7 @@ and reserves memory up front; Ollama runs its 4-bit file.
 ![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](docs/media/quality-vs-ollama.svg)
 
 Same model files, temperature 0, measured with the next release's engine.
+Which files, with their exact downloads and SHA-256: [benchmarks/](benchmarks/README.md#model-files).
 Oragon gets more tool calls right on 5 of 6 small models, and with its answer
 checker it refuses more questions the documents cannot answer on all 4;
 Ollama answers more of the ones they can on 2 of 4. Method and every case:

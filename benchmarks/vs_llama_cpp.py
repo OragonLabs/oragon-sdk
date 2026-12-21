@@ -177,6 +177,7 @@ def main() -> int:
     report = {
         "machine": concurrency.machine(),
         "model_file": model.name,
+        "model_file_sha256": concurrency.model_file(model)["sha256"],
         "lanes": args.lanes, "ctx_per_request": args.ctx, "max_tokens": args.max_tokens,
         "versions": {"oragon": oragon_version(), "llama-server": version_of([args.llama_server, "--version"])},
         "commands": {name: " ".join(shlex.quote(part) for part in servers[name]) for name in names},

@@ -833,6 +833,7 @@ def main() -> int:
               # An engine other than the SDK's own, named without its path.
               "oragon_engine": "ORAGON_SERVE_BIN" if os.environ.get("ORAGON_SERVE_BIN") else "the SDK's",
               "model": gguf.name, "model_large": large.name if large else None, "same_file": True,
+              "model_files": [concurrency.model_file(path) for path in (gguf, large) if path],
               "context": args.context, "levels": levels, "waves": args.waves,
               "free_lanes": FREE_LANES, "tuning": [], "runs": []}
     names = [args.only] if args.only else ["oragon", "ollama"]

@@ -351,6 +351,7 @@ def main() -> int:
         "models": {"oragon": pathlib.Path(oragon_model).name if gguf else oragon_model,
                    "ollama": gguf.name if gguf else ollama_model},
         "same_file": bool(gguf),
+        "model_file": concurrency.model_file(gguf) if gguf else None,
         "max_tokens": args.max_tokens,
         "waves": args.waves,
         "versions": {"oragon": vs_llama_cpp.oragon_version(),
