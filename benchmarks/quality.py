@@ -282,7 +282,8 @@ def main() -> int:
     args = parser.parse_args()
     gguf = args.gguf.resolve()
 
-    result = {"measure": args.measure, "model": gguf.name, "machine": concurrency.machine(),
+    result = {"measure": args.measure, "model": gguf.name, "model_file": concurrency.model_file(gguf),
+              "machine": concurrency.machine(),
               "versions": {"oragon": vs_llama_cpp.oragon_version(),
                            "ollama": vs_llama_cpp.version_of([args.ollama, "--version"]).split()[-1]},
               "scores": {}}

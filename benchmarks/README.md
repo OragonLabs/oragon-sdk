@@ -4,6 +4,31 @@ Every number we publish comes from a script here, and you can run it on your
 own hardware. Each result records the machine it ran on, because a number
 without its machine is not a measurement.
 
+## Model files
+
+Every published result used these exact files, the same file on both servers.
+To rerun on the very same model, fetch the file and check its SHA-256:
+
+| Name | Quantization | File (pinned download) | Size | SHA-256 | Used for |
+|---|---|---|---|---|---|
+| `qwen2.5-0.5b` | Q4_K_M | [Qwen/Qwen2.5-0.5B-Instruct-GGUF / qwen2.5-0.5b-instruct-q4_k_m.gguf](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf) | 491,400,032 bytes | `74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db` | speed, answer quality |
+| `qwen2.5-1.5b` | Q4_K_M | [Qwen/Qwen2.5-1.5B-Instruct-GGUF / qwen2.5-1.5b-instruct-q4_k_m.gguf](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf) | 1,117,320,736 bytes | `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e` | speed, answer quality |
+| `qwen3-0.6b` | Q8_0 | [Qwen/Qwen3-0.6B-GGUF / Qwen3-0.6B-Q8_0.gguf](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/23749fefcc72300e3a2ad315e1317431b06b590a/Qwen3-0.6B-Q8_0.gguf) | 639,446,688 bytes | `9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031` | answer quality |
+| `qwen3-1.7b` | Q8_0 | [Qwen/Qwen3-1.7B-GGUF / Qwen3-1.7B-Q8_0.gguf](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/90862c4b9d2787eaed51d12237eafdfe7c5f6077/Qwen3-1.7B-Q8_0.gguf) | 1,834,426,016 bytes | `061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a` | answer quality |
+| `qwen3-4b` | Q4_K_M | [Qwen/Qwen3-4B-GGUF / Qwen3-4B-Q4_K_M.gguf](https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf) | 2,497,280,256 bytes | `7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5` | answer quality |
+| `phi-4-mini` | Q4_K_M | [unsloth/Phi-4-mini-instruct-GGUF / Phi-4-mini-instruct-Q4_K_M.gguf](https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/resolve/78eb92a46fc37e6b524df991ed9aca9bc6aa7b80/Phi-4-mini-instruct-Q4_K_M.gguf) | 2,491,874,272 bytes | `88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a` | answer quality |
+
+```sh
+oragon download qwen2.5-0.5b                 # the same file, checked against its SHA-256
+shasum -a 256 qwen2.5-0.5b-instruct-q4_k_m.gguf   # or check a file you downloaded yourself
+```
+
+Pass the file to a script with `--gguf` so Oragon and Ollama load the very same
+file, rather than each runtime's own download. From now on each result file
+records the model file's name, size and SHA-256 (`model_file`). The NVIDIA vLLM result
+ran Qwen/Qwen2.5-0.5B-Instruct's original 16-bit weights against Ollama's
+4-bit `qwen2.5:0.5b`, as its chart says.
+
 ## Many requests at once
 
 [concurrency.py](concurrency.py) fires requests at the same instant against
