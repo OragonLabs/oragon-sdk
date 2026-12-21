@@ -3,6 +3,11 @@
 English speech to text, from recordings or a live microphone, on the same
 engine. The audio never leaves the machine.
 
+**Before you build on it:** speech is free to try, 50 hours on each computer
+with no account, then 10 hours a month with a free account. Speech needs the
+internet to start; once started, it keeps working offline. See
+[Free speech](#free-speech).
+
 ```python
 from oragon import Oragon
 
