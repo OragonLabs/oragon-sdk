@@ -5,7 +5,7 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>LLM・音声推論エンジン。</b><br>
+  <b>本番運用向けの LLM・音声推論エンジン。</b><br>
   チャット、ツール、JSON、音声エージェントを多数の同時ユーザーへ、あなたの CPU や GPU で。<br>
   <b>CPU で Ollama の 2.2 倍のスループット</b>（同時 16 ユーザー、同じモデルファイル）。
 </p>

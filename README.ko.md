@@ -5,7 +5,7 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>LLM·음성 추론 엔진.</b><br>
+  <b>프로덕션급 LLM·음성 추론 엔진.</b><br>
   채팅, 도구, JSON, 음성 에이전트를 많은 동시 사용자에게, 여러분의 CPU 또는 GPU에서.<br>
   <b>CPU에서 Ollama 처리량의 2.2배</b>(동시 사용자 16명, 같은 모델 파일).
 </p>
