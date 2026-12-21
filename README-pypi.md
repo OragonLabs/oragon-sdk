@@ -1,8 +1,8 @@
 # Oragon
 
-**Production-grade inference engine for LLMs and voice.** Chat, tools, JSON
-and voice agents for many users at once, on your own CPU or GPU. **Up to 2.8×
-Ollama's throughput** at 16 concurrent users. Laptops, servers and
+**Inference engine for LLMs and voice.** Chat, tools, JSON and voice agents
+for many users at once, on your own CPU or GPU. **2.2× Ollama's throughput on
+CPU** at 16 concurrent users, same model file. Laptops, servers and
 datacenters, one engine; your prompts, answers and audio never leave your
 machines.
 
@@ -30,13 +30,15 @@ does not have.
 
 Where Ollama is ahead: its voice runs 4.7 times faster once speaking, on the
 Apple GPU (the only place it runs), and Ollama's own transcriber hears every
-word of it (Oragon's voice: 1.6% missed); and, on the Apple M4's GPU, mixed
-traffic at 32 at once and a flood of 2,000 requests (5.6 min against 6.9).
+word of it (Oragon's voice: 1.6% missed); on the NVIDIA T4, tokens per second
+at 32 at once (553 against 503); and, on the Apple M4's GPU, the mixed-traffic
+test (short and long prompts together) at 32 at once, and a flood of 2,000
+requests (5.6 min against 6.9).
 
 Full charts, one per machine: [Apple M4 GPU](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama.png),
 [NVIDIA T4 GPU](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-t4.png),
-[Apple M4, CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png). Measured with
-the next release; every number, setting and script is in
+[Apple M4, CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png). Every number,
+setting and script is in
 [benchmarks](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/README.md). Run them on your machine.
 
 ## What you can build
@@ -48,7 +50,7 @@ the next release; every number, setting and script is in
 | **Speech to text** | Files or live audio, with timed words and clean transcripts |
 | **Text to speech** | Natural voices, streamed as they are made |
 | **Answers your code can trust** | JSON that matches your schema, one of your labels, cited document answers |
-| **Many users at once** | Lanes that batch, and a clear "busy" when full: nothing lost or left hanging |
+| **Many users at once** | Lanes that batch; when full, a `429` at once and the SDK retries |
 
 **Docs:** [sdk-app.oragonlabs.com/docs](https://sdk-app.oragonlabs.com/docs)
 
@@ -71,6 +73,8 @@ print(reply.choices[0].message.content)
 ![A Python script streams a chat answer word by word from a local model](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/chat.gif)
 
 ## Speech and voice
+
+Speech is English only for now.
 
 ```python
 transcript = client.audio.transcribe("meeting.wav")   # WAV, MP3, M4A, FLAC, Ogg or Opus
@@ -103,7 +107,7 @@ Every error is a typed exception that says whether a retry is safe.
 
 ![Voice on an Apple M4, Oragon on the CPU and Ollama on the Apple GPU: speech to text word errors 7.3% and 8.1%, speed 33.6 and 14.0 times real time; text to speech first word heard 158 and 187 ms, speed 9.3 and 44.0 times real time; each side's speech transcribed back with no word errors by Oragon, 1.6% and 0% by Ollama](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/voice-vs-ollama.png)
 
-On an Apple M4, next release: Oragon transcribes with fewer errors and 2.4
+On an Apple M4: Oragon transcribes with fewer errors and 2.4
 times faster, and its voice says its first word sooner, on the CPU against
 Ollama on the Apple GPU (Ollama's voice runs only there). Once speaking,
 Ollama's voice is faster. Numbers count as the words said for them.
@@ -143,11 +147,11 @@ client = Oragon(base_url="auto")   # finds the server running on this machine
 Requests run side by side in lanes and are batched together. When every lane
 is busy, new ones wait in a bounded queue. When the queue is full, a request is
 turned away at once with a retryable "busy" (`429` over HTTP), and the SDK
-retries it for you. Nothing is lost or left hanging.
+retries it for you.
 
-Up to 16 lanes free (next release; 4 on 0.1.10); more than 16 needs a paid plan.
+Up to 16 lanes free; more than 16 needs a paid plan.
 
-The same scenarios on three machines, both at 16 lanes, next release:
+The same scenarios on three machines, both at 16 lanes:
 
 | | Tokens per second, 1 / 16 / 32 at once | 2,000 requests at once | JSON to a schema, 8 at once |
 |---|---|---|---|
@@ -166,13 +170,14 @@ The same scenarios on three machines, both at 16 lanes, next release:
 
 ![NVIDIA T4 GPU on Kaggle: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-t4.png)
 
-**NVIDIA T4 GPU, Oragon on vLLM** (`oragon serve MODEL --gpu auto`, `pip install "oragon[gpu]"`)
+**NVIDIA T4 GPU, Oragon on vLLM**
 
 ![NVIDIA T4 GPU, one at a time: Oragon on vLLM (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (173 and 238 at 1, 2,059 and 748 at 16, 2,019 and 730 at 32), time to first token, and peak memory (5.1 and 1.5 GB)](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vllm-vs-ollama-t4.png)
 
-At 16 requests at once, 2.8 times Ollama's tokens per second; Ollama is
-faster for one request alone. vLLM runs the model's original 16-bit weights
-and reserves memory up front; Ollama runs its 4-bit file.
+Not the same file: vLLM runs the model's original 16-bit weights and
+reserves memory up front; Ollama runs its 4-bit file. In this comparison,
+Oragon on vLLM has 2.8 times Ollama's tokens per second at 16 requests at
+once, and Ollama is faster for one request alone.
 
 **Apple M4, CPU only**
 
@@ -180,7 +185,7 @@ and reserves memory up front; Ollama runs its 4-bit file.
 
 ![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/quality-vs-ollama.png)
 
-Same model files, temperature 0, measured with the next release's engine.
+Same model files, temperature 0.
 Oragon gets more tool calls right on 5 of 6 small models, and with its answer
 checker it refuses more questions the documents cannot answer on all 4;
 Ollama answers more of the ones they can on 2 of 4. Method and every case are in the
@@ -188,7 +193,7 @@ Ollama answers more of the ones they can on 2 of 4. Method and every case are in
 
 ## What you get
 
-| | Your server¹ | Oragon free | Oragon paid |
+| | Your own model server¹ | Oragon free | Oragon paid |
 |---|:---:|:---:|:---:|
 | Chat and streaming | ✅ | ✅ | ✅ |
 | Tool calling | ✅ | ✅ | ✅ |
@@ -196,8 +201,8 @@ Ollama answers more of the ones they can on 2 of 4. Method and every case are in
 | Checked JSON | ✅ | ✅ | ✅ |
 | Label decisions | ✅ | ✅ | ✅ |
 | Cited document answers | ✅ | ✅ | ✅ |
-| Document answers checked against their sources (next release) | ❌ | ✅⁴ | ✅ |
-| Tool calls made only when the request needs one (next release) | ❌ | ✅ | ✅ |
+| Document answers checked against their sources | ❌ | ✅⁴ | ✅ |
+| Tool calls made only when the request needs one | ❌ | ✅ | ✅ |
 | Speech to text | ✅ | ✅ | ✅ |
 | Text to speech | ✅ | ✅ | ✅ |
 | Live speech | ❌ | ✅ | ✅ |
@@ -206,7 +211,7 @@ Ollama answers more of the ones they can on 2 of 4. Method and every case are in
 | Phone calls | ❌ | ❌ | ✅ |
 | Browser calls | ❌ | ❌ | ✅ |
 | Bounded queue with a retryable "busy" | ❌ | ✅ | ✅ |
-| More than 16 lanes (next release; 4 before) | ✅² | ❌ | ✅ |
+| More than 16 lanes | ✅² | ❌ | ✅ |
 | One model shared by all processes | ✅ | ❌ | ✅ |
 | Sealed models | ❌ | ❌ | ✅ |
 | Usage records and audit export | ❌ | ❌ | ✅ |
@@ -230,8 +235,8 @@ public bodies and non-profits, budget, with no limit on users or servers.
 
 | | Free | Paid |
 |---|:---:|:---:|
-| Up to 16 lanes (next release; 4 before), plus the queue | ✅ | ✅ |
-| Document answers checked against their sources: 5,000 a month with a free account, every answer on a paid plan (next release) | ✅ | ✅ |
+| Up to 16 lanes, plus the queue | ✅ | ✅ |
+| Document answers checked against their sources: 5,000 a month with a free account, every answer on a paid plan | ✅ | ✅ |
 | Chat: 10 million tokens per computer with no account, then unlimited with a free account | ✅ | ✅ |
 | Speech: a 50-hour trial per computer, then 10 hours a month per free account | ✅ | ✅ |
 | More than 16 lanes, more speech, phone and browser calls | ❌ | ✅ |
@@ -255,12 +260,13 @@ is listed in [your data](https://github.com/OragonLabs/oragon-sdk/blob/main/docs
 | | GPU | CPU |
 |---|:---:|:---:|
 | macOS 11+, Apple silicon (speech and voice: macOS 14+) | ✅ Apple GPU | ✅ |
-| Linux x86-64: Ubuntu 20.04+, Debian 11+, Red Hat 8+ (and Rocky, Alma, Fedora), next release | ✅ CUDA, Vulkan | ✅ |
+| Linux x86-64: Ubuntu 20.04+, Debian 11+, Red Hat 8+ (and Rocky, Alma, Fedora) | ✅ CUDA, Vulkan | ✅ |
 | Linux arm64 (same systems) | ❌ | ✅ |
 | Windows | not yet | not yet |
 
-Python 3.9 to 3.13. No GPU needed; one is used when it is there. On 0.1.10 Linux
-needs Ubuntu 24.04+, Debian 13+ or Fedora 40+.
+Python 3.9 to 3.13. No GPU needed; one is used when it is there. On NVIDIA,
+Oragon can run on vLLM: `pip install "oragon[gpu]"`, then
+`oragon serve MODEL --gpu auto`.
 
 ## Licences
 
@@ -274,6 +280,7 @@ servers, [vLLM](https://github.com/vllm-project/vllm) (Apache 2.0).
 | | |
 |---|---|
 | Documentation | [sdk-app.oragonlabs.com/docs](https://sdk-app.oragonlabs.com/docs) |
+| What changed in each release | [CHANGELOG.md](https://github.com/OragonLabs/oragon-sdk/blob/main/CHANGELOG.md) |
 | Source, examples and guides | [github.com/OragonLabs/oragon-sdk](https://github.com/OragonLabs/oragon-sdk) |
 | Questions and bugs | [GitHub Issues](https://github.com/OragonLabs/oragon-sdk/issues) |
 | Contact | [hello@oragonlabs.com](mailto:hello@oragonlabs.com) |

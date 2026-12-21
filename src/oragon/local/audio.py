@@ -334,7 +334,7 @@ def _checking_in(engine: LocalEngine, call: typing.Callable[[], typing.Any]) -> 
 
     Through the running engine (`engine.control`): a free sealed model's key
     comes with the check-in, and only the engine that asked can open it."""
-    from .._checkin import check_in
+    from .._checkin import check_in, tell_speech_trial_once
 
     for _ in range(_MAX_CHECKINS):
         try:
@@ -350,6 +350,7 @@ def _checking_in(engine: LocalEngine, call: typing.Callable[[], typing.Any]) -> 
                 # refusal's own words (the month spent, a pause) rather than a
                 # bare "check in"; with nothing held it is the same error.
                 return call()
+            tell_speech_trial_once(engine._license_key)
     return call()
 
 
@@ -508,9 +509,10 @@ class LocalAudioClient:
                 # the refusal comes before any audio.
                 if pieces or engine._tcp is not None or attempt == _MAX_CHECKINS:
                     raise
-                from .._checkin import check_in
+                from .._checkin import check_in, tell_speech_trial_once
 
-                check_in(_resolve_binary(), reason="speech", control=engine.control, key=engine._license_key)
+                if check_in(_resolve_binary(), reason="speech", control=engine.control, key=engine._license_key):
+                    tell_speech_trial_once(engine._license_key, kind="tts")
             except TtsUnavailableError:
                 # No voice model on this machine yet: fetched once, on first
                 # use, where fetching is allowed, as the speech model is.

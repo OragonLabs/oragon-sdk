@@ -116,6 +116,38 @@ def _write_state(state: typing.Dict[str, typing.Any], key: typing.Optional[Licen
         log.debug("could not record the check-in schedule at %s", path)
 
 
+#: Said once per computer, the first time it starts speech (or text to
+#: speech) with no account, so the account is asked for later and never as a
+#: surprise. The figures are the free terms the server sets.
+TRIAL_NOTICES = {
+    "speech": (
+        "speech is free to try: 50 hours on this computer before a free Oragon account is needed. "
+        "A free account then gives 10 hours a month, shared by your computers. Speech needs the "
+        "internet to start; once started it keeps working offline."
+    ),
+    "tts": (
+        "text to speech is free for an hour of audio a month on this computer, or shared by your "
+        "computers once they are connected to a free Oragon account; a plan has more. It needs the "
+        "internet to start."
+    ),
+}
+SPEECH_TRIAL_NOTICE = TRIAL_NOTICES["speech"]
+
+
+def tell_speech_trial_once(key: typing.Optional[LicenseKey] = None, kind: str = "speech") -> None:
+    """Say `kind`'s free terms once on this computer, unless it is already
+    connected to an account or the application gives its own key."""
+    if key is not None:
+        return
+    state = _read_state()
+    told = f"{kind}_trial_told"
+    if state.get("connected_key") or state.get(told):
+        return
+    warn(log, f"{kind}_trial", "%s", TRIAL_NOTICES[kind])
+    state[told] = True
+    _write_state(state)
+
+
 def _number(state: typing.Dict[str, typing.Any], key: str) -> float:
     value = state.get(key)
     return float(value) if isinstance(value, (int, float)) else 0.0
@@ -406,7 +438,7 @@ def _needs_lease(binary: Path, key: typing.Optional[LicenseKey] = None) -> bool:
 
 def _watch(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = None) -> None:
     """One thread per process (and per key given in code): say once what
-    the engine warns of (chat without an account nearly spent, a slowdown),
+    the engine warns of (chat without an account nearly spent),
     then keep the weekly check-in for a process that runs for weeks, as
     servers do."""
     if not _watching.claim(key):
