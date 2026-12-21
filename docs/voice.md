@@ -32,7 +32,8 @@ with Oragon(engine="embedded") as client:
 Over HTTP it is OpenAI's speech API: `POST /v1/audio/speech` with `input`,
 `voice`, `speed` and `response_format` (`wav`, the default, or `pcm`).
 
-The free tier includes two voices and a monthly allowance of minutes; a plan
+The free tier includes two voices and an hour of audio a month, per account
+(or per computer without one), counted apart from speech-to-text hours; a plan
 has more. Once they are used, `speak` raises `TtsAllowanceError` with the date
 they start again. Up to 4 text-to-speech lanes free; more than 4 needs a
 paid plan.
