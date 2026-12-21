@@ -12,15 +12,13 @@ machines.
 pip install oragon
 ```
 
-No compiler, no API key. The engine downloads once, on first use, checked
-against its hash.
+No compiler, no API key. On macOS (Apple silicon) and Linux the free engine
+comes inside the package, so nothing downloads on first use; elsewhere it
+downloads once, checked against its hash.
 
 ## Oragon against Ollama
 
 ![Oragon and Ollama, same model file, same machine, both at 16 lanes, on an Apple M4 GPU, an NVIDIA T4 GPU and the Apple M4's CPU only: tokens per second at 16 at once (721 and 496, 553 and 525, 222 and 100), JSON that must match a schema at 8 at once (5.5 and 2.2, 5.0 and 1.9, 2.5 and 1.3 a second), peak memory during 2,000 requests at once (2.3 and 6.0, 1.2 and 9.1, 1.9 and 2.2 GB), start to the first word (0.32 and 0.68, 1.55 and 11.47, 0.53 and 0.88 s), the first request with a long prompt (40 and 470, 42 and 180, 111 and 3,640 ms) and the same question again (0.3 and 96, 0.7 and 72, 0.4 and 110 ms)](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/at-a-glance.png)
-
-Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main/docs/built-on.md), with our own
-scheduling and caching on top.
 
 Also ahead: on CPU only, every one of 2,000 requests at once answered,
 where Ollama left 1,546 unanswered after 10 minutes; on a Mac, speech to text

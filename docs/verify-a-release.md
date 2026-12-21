@@ -9,7 +9,13 @@ at Oragon Labs. Four records let you check that for yourself.
 | PyPI attestation (PEP 740) | The file's page on PyPI, "Verified details" | The file was uploaded by this repository's release workflow, through PyPI's trusted publishing |
 | GitHub build attestation | `gh attestation verify` | The wheel was built by this repository's workflow, from the commit the release names |
 | Sigstore signature | `oragon-<version>-py3-none-any.whl.sigstore.json`, attached to the GitHub release | The wheel was signed by this repository's release workflow, and the signing is in Sigstore's public log |
-| Software bill of materials (CycloneDX) | Inside the wheel, and attached to the GitHub release | Every package an install of this version brings in, at the versions that resolved |
+| Software bill of materials (CycloneDX) | Inside the wheel, and attached to the GitHub release | Every package an install of this version brings in, at the versions that resolved; in a platform wheel, also the engine it carries |
+
+A release has a plain wheel (`py3-none-any`) and a wheel per supported platform
+(`py3-none-macosx_11_0_arm64`, `py3-none-manylinux_2_28_x86_64`,
+`py3-none-manylinux_2_28_aarch64`) that also carries the free engine. Each has
+its own attestation, signature and bill of materials; the checks below work
+the same way for any of them.
 
 ## Check the build
 

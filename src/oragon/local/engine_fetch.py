@@ -51,6 +51,9 @@ _PLATFORMS = {
 # without it (the public one) runs the engine this machine's licence buys.
 _MARKER = Path(__file__).resolve().parent.parent / "_bin" / "engine.json"
 
+# The free engine a platform package carries, so a first run needs no download.
+_BUNDLED = Path(__file__).resolve().parent.parent / "_bin" / ("serve.exe" if os.name == "nt" else "serve")
+
 # What the loader says when the system C library is older than the engine's.
 _GLIBC_NEEDED = re.compile(r"GLIBC_(\d+\.\d+)' not found")
 
@@ -105,9 +108,33 @@ def fetch_for_machine(
     marked = _marked_tier()
     if marked is not None:
         return fetch(force=force, progress=progress, which=marked)
-    free = fetch(force=force, progress=progress, which="free")
+    free = bundled() or fetch(force=force, progress=progress, which="free")
+    return for_this_machine(free, force=force, progress=progress)
+
+
+def bundled() -> typing.Optional[Path]:
+    """The free engine inside this package, when it is a platform package."""
+    return _BUNDLED if _BUNDLED.is_file() else None
+
+
+def for_this_machine(
+    free: Path,
+    *,
+    force: bool = False,
+    progress: typing.Optional[typing.Callable[[int, typing.Optional[int], bool], None]] = None,
+) -> Path:
+    """`free`, unless this machine's licence is a paid plan's: then the paid
+    engine, fetched when it is not installed yet (and downloads are allowed).
+    The free engine runs when the paid one cannot be had."""
     if not _buys_pro(free):
         return free
+    from .download import auto_download_enabled
+
+    present = installed("pro")
+    if present is not None and not force:
+        return present
+    if not auto_download_enabled():
+        return present or free
     try:
         return fetch(force=force, progress=progress, which="pro")
     except ApiError as exc:

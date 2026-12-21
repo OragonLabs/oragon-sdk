@@ -3,7 +3,7 @@
 Oragon is built to serve traffic, not one chat window. When requests pile up:
 
 1. **Several run at the same time.** The engine has lanes; each generates one
-   request at a time. Up to 16 lanes free (next release; 4 on 0.1.10); more
+   request at a time. Up to 16 lanes free; more
    than 16 needs a paid plan. With no `lanes=`, the engine runs as many as
    the model's memory allows on this machine, and says so when that is fewer.
    Requests in different lanes share the same passes over the model, so four
@@ -29,7 +29,7 @@ from oragon import Oragon, Engine, LocalModel
 client = Oragon(
     engine=Engine.EMBEDDED,
     model=LocalModel.QWEN2_5_1_5B,
-    lanes=4,             # unset, the engine sizes it: up to 16 free (next release; 4 on 0.1.10)
+    lanes=4,             # unset, the engine sizes it: up to 16 free
     max_queue=512,       # how many may wait for a lane
     max_queue_wait=10,   # seconds a caller will wait; 0 = always wait
 )

@@ -1,9 +1,11 @@
 name: release
 
-# Publishing a GitHub release named vX.Y.Z puts `oragon` X.Y.Z on PyPI: one
-# plain wheel, no source archive. The engine is not in it; the package fetches
-# the engine of its own version on first use, so this version's engines must
-# already be published (the `engines` check refuses otherwise).
+# Publishing a GitHub release named vX.Y.Z puts `oragon` X.Y.Z on PyPI, no
+# source archive: a wheel per supported platform (macOS arm64, Linux x86-64,
+# Linux arm64) carrying the free engine, so a first run needs no download, and
+# one plain wheel for every other platform, which fetches the engine on first
+# use. The engines are taken from Oragon's server, so this version's engines
+# must already be published (the `engines` check refuses otherwise).
 #
 # PyPI side, once: add a trusted publisher for project `oragon` with
 # repository OragonLabs/oragon-sdk, workflow release.yml, environment pypi.
@@ -56,6 +58,13 @@ jobs:
         run: python .github/scripts/sbom.py dist/*.whl sbom
       - name: One plain wheel, Python files only
         run: python .github/scripts/check_release.py wheel dist/*.whl
+      - name: A wheel per platform, carrying the free engine
+        run: python .github/scripts/bundle_engines.py dist/*-py3-none-any.whl dist sbom
+      - name: Each platform wheel carries its engine and nothing else
+        run: |
+          for wheel in dist/*-py3-none-macosx_*.whl dist/*-py3-none-manylinux_*.whl; do
+            python .github/scripts/check_release.py platform "$wheel"
+          done
       - name: Sign the wheel with Sigstore
         uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
         with:

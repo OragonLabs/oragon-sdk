@@ -6,7 +6,13 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
-## Unreleased
+## 0.1.11
+
+**The engine comes inside the package on macOS and Linux.** `pip install
+oragon` on macOS (Apple silicon), Linux x86-64 and Linux arm64 installs the
+free engine with the package, so the first run downloads nothing and works
+offline. Other systems, and a paid plan's engine, still download it once.
+The NVIDIA module still downloads on first use on an NVIDIA machine.
 
 **Up to 16 lanes free.** Free chat runs up to 16 requests at once on a machine
 (it was 4); more needs a paid plan. With no `lanes=`, the engine runs as many
