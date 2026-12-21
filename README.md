@@ -257,8 +257,9 @@ flowchart LR
     sdk -.->|"base_url"| other["Your model server<br/>Ollama, vLLM, LM Studio,<br/>llama.cpp server or<br/>a cloud API"]
 ```
 
-The SDK and this repository are Apache 2.0. The engine downloads on first
-use: no compiler, no API key. It is free under the [Oragon licence](LICENSING.md).
+The SDK and this repository are Apache 2.0. On macOS (Apple silicon) and Linux
+the free engine comes inside the package: no compiler, no API key, nothing to
+download on first run. It is free under the [Oragon licence](LICENSING.md).
 
 ## Many requests at once
 

@@ -6,8 +6,8 @@
 pip install oragon
 ```
 
-The first run downloads the engine for your machine. Python 3.9 to 3.13 on macOS (Apple
-silicon) and Linux (x86-64, arm64). See [Platforms](../README.md#platforms).
+On macOS (Apple silicon) and Linux (x86-64, arm64) the free engine comes inside the
+package, so the first run downloads nothing but the model. Python 3.9 to 3.13. See [Platforms](../README.md#platforms).
 
 ## Try it
 
