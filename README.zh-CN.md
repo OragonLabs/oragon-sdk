@@ -5,9 +5,9 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>面向生产环境的大模型（LLM）与语音推理引擎。</b><br>
+  <b>大模型（LLM）与语音推理引擎。</b><br>
   为大量并发用户提供对话、工具、JSON 和语音智能体，运行在你自己的 CPU 或 GPU 上。<br>
-  <b>最高达 Ollama 吞吐量的 2.8 倍</b>（16 个并发用户）。
+  <b>CPU 上达 Ollama 吞吐量的 2.2 倍</b>（16 个并发用户，同一模型文件）。
 </p>
 
 <p align="center">
@@ -45,6 +45,8 @@
   <a href="README.fr.md">Français</a> ·
   <a href="README.it.md">Italiano</a>
 </p>
+
+<p align="center"><i>本文为译本；如有出入，以英文 README 为准。</i></p>
 
 <p align="center">
   <img src="docs/media/at-a-glance.svg" width="860" alt="Oragon / Ollama">
@@ -99,7 +101,7 @@ Ollama 领先之处：在 Apple GPU 上开口之后，其语音生成速度快 4
 
 ## 大量用户同时使用
 
-请求在并发通道中批量运行；通道全满时进入有界队列；队列满时立即返回可重试的“繁忙”（HTTP `429`），SDK 会自动重试。不会丢失，也不会挂起。
+请求在并发通道中批量运行；通道全满时进入有界队列；队列满时立即返回可重试的“繁忙”（HTTP `429`），SDK 会自动重试。
 
 ## 平台
 

@@ -5,9 +5,9 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>本番運用向けの LLM・音声推論エンジン。</b><br>
+  <b>LLM・音声推論エンジン。</b><br>
   チャット、ツール、JSON、音声エージェントを多数の同時ユーザーへ、あなたの CPU や GPU で。<br>
-  <b>Ollama の最大 2.8 倍のスループット</b>（同時 16 ユーザー）。
+  <b>CPU で Ollama の 2.2 倍のスループット</b>（同時 16 ユーザー、同じモデルファイル）。
 </p>
 
 <p align="center">
@@ -45,6 +45,8 @@
   <a href="README.fr.md">Français</a> ·
   <a href="README.it.md">Italiano</a>
 </p>
+
+<p align="center"><i>翻訳版です。内容が異なる場合は英語版 README が正となります。</i></p>
 
 <p align="center">
   <img src="docs/media/at-a-glance.svg" width="860" alt="Oragon / Ollama">
@@ -99,7 +101,7 @@ Ollama が先行する点：Apple GPU 上で話し始めた後の音声生成が
 
 ## 多数のユーザーを同時に
 
-リクエストはレーンで並べてバッチ実行されます。すべてのレーンが埋まると上限付きのキューで待ち、キューが満杯ならすぐに再試行可能な「busy」（HTTP `429`）を返し、SDK が再試行します。失われることも止まることもありません。
+リクエストはレーンで並べてバッチ実行されます。すべてのレーンが埋まると上限付きのキューで待ち、キューが満杯ならすぐに再試行可能な「busy」（HTTP `429`）を返し、SDK が再試行します。
 
 ## プラットフォーム
 
