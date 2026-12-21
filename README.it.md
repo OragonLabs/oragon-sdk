@@ -5,7 +5,7 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>Motore di inferenza per LLM e voce.</b><br>
+  <b>Motore di inferenza di livello produzione per LLM e voce.</b><br>
   Chat, strumenti, JSON e agenti vocali per molti utenti insieme, sulla tua CPU o GPU.<br>
   <b>2,2 volte il throughput di Ollama su CPU</b> con 16 utenti contemporanei, stesso file del modello.
 </p>

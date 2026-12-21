@@ -5,7 +5,7 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>Moteur d'inférence pour les LLM et la voix.</b><br>
+  <b>Moteur d'inférence de niveau production pour les LLM et la voix.</b><br>
   Conversation, outils, JSON et agents vocaux pour de nombreux utilisateurs à la fois, sur votre CPU ou GPU.<br>
   <b>2,2 × le débit d'Ollama sur CPU</b> avec 16 utilisateurs simultanés, même fichier de modèle.
 </p>

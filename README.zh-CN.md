@@ -5,7 +5,7 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>大模型（LLM）与语音推理引擎。</b><br>
+  <b>面向生产环境的大模型（LLM）与语音推理引擎。</b><br>
   为大量并发用户提供对话、工具、JSON 和语音智能体，运行在你自己的 CPU 或 GPU 上。<br>
   <b>CPU 上达 Ollama 吞吐量的 2.2 倍</b>（16 个并发用户，同一模型文件）。
 </p>

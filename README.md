@@ -5,7 +5,7 @@
 <h1 align="center">Oragon</h1>
 
 <p align="center">
-  <b>Inference engine for LLMs and voice.</b><br>
+  <b>Production-grade inference engine for LLMs and voice.</b><br>
   Chat, tools, JSON and voice agents for many users at once, on your own CPU or GPU.<br>
   <b>2.2× Ollama's throughput on CPU</b> at 16 concurrent users, same model file.
 </p>
