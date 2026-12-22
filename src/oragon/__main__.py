@@ -532,6 +532,9 @@ def _serve_command(binary, model, args) -> list:
     # No `--auth-token` here: the token reaches the engine through its
     # environment (`_engine_env`), because argv is readable by every user on
     # the machine (`ps`) and ends up in debug logs.
+    if getattr(args, "auth_keys", None):
+        # A path, not a secret: the keys stay in the file.
+        command += ["--auth-keys", os.path.expanduser(str(args.auth_keys))]
     if args.insecure:
         command.append("--insecure")
     return command
@@ -609,6 +612,7 @@ def _serve(args) -> int:
     if (
         reachable_beyond_this_machine
         and not args.auth_token
+        and not getattr(args, "auth_keys", None)
         and not os.environ.get("ORAGON_AUTH_TOKEN")
         and not args.insecure
     ):
@@ -1004,6 +1008,13 @@ def main() -> int:
         "--auth-token",
         help="shared secret clients must present; required to bind beyond "
         "loopback (falls back to $ORAGON_AUTH_TOKEN)",
+    )
+    serve.add_argument(
+        "--auth-keys",
+        metavar="FILE",
+        help="a JSON file of keys, one per application: "
+        '{"keys": [{"key": ..., "tenant": ..., "max_inflight": 2, "requests_per_minute": 120}]}. '
+        "Each key lets one tenant in, with its own limits, and names it in usage",
     )
     serve.add_argument(
         "--insecure",

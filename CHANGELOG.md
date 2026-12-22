@@ -6,6 +6,13 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.12
+
+**`oragon serve --auth-keys FILE`.** One key per application, each with its
+own limits and named in usage, from a JSON file:
+`{"keys": [{"key": ..., "tenant": ..., "max_inflight": 2, "requests_per_minute": 120}]}`.
+The engine already took the file; `oragon serve` now passes it on.
+
 ## 0.1.11
 
 **The engine comes inside the package on macOS and Linux.** `pip install
