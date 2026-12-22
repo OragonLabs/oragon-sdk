@@ -104,7 +104,7 @@ Voice ran Oragon on the CPU against Ollama on the Apple GPU. Charts:
 |---|---|
 | **Chat** | Streaming, MCP and an OpenAI-compatible API |
 | **Agents that call your functions** | Pass plain Python functions; chat and voice agents call them when a request needs one |
-| **Voice agents** | Calls that listen, think and answer out loud; by phone or browser on paid plans |
+| **Voice agents** | Calls that listen, call your functions and answer out loud; by phone or browser on paid plans |
 | **Speech to text** | Files or live audio, with timed words and clean transcripts |
 | **Text to speech** | Natural voices, streamed as they are made |
 | **Answers your code can trust** | JSON that matches your schema, one of your labels, cited document answers |
@@ -130,28 +130,30 @@ print(reply.choices[0].message.content)
 
 ![A Python script streams a chat answer word by word from a local model](docs/media/chat.gif)
 
-## Agents that call your functions
+## Agents that call your functions, in chat and voice calls
 
 Give the agent plain Python functions. It calls one when the request needs it,
-and answers with the result.
+in a chat or in the middle of a voice call, and answers with the result.
 
 ```python
 def order_status(order_id: str) -> dict:
     """Where an order is, by its number."""
     return {"order_id": order_id, "status": "shipped", "arrives": "Thursday"}
 
-reply = client.chat.act(messages="Hi, where is my order 1042?", tools=[order_status])
+client.chat.act(messages="Hi, where is my order 1042?", tools=[order_status])   # chat
+client.voice.open(instructions="You answer our phone line.", tools=[order_status])  # voice call
 ```
 
 What happened when we ran it (`qwen2.5-1.5b`; replies vary):
 
-| Message | The agent |
-|---|---|
-| "Hi, where is my order 1042?" | Called `order_status("1042")`, then: "Your order 1042 has been shipped and is expected to arrive on Thursday." |
-| "What are your opening hours?" | Called no tool, and answered directly |
+| | Someone says | The agent |
+|---|---|---|
+| Chat | "Hi, where is my order 1042?" | Called `order_status("1042")`: "Your order 1042 has been shipped and is expected to arrive on Thursday." |
+| Chat | "What are your opening hours?" | Called no tool, and answered directly |
+| Voice call | "Can I book a table for four people at 8 p.m. tonight?" | Called `find_table(4, "8 p.m.")`, then said out loud: "I found a table for four people at 8 p.m. by the window." |
 
-Voice agents take the same functions (`client.voice.open(tools=[...])`): see the
-restaurant line below. Also MCP tool servers: [docs/mcp.md](docs/mcp.md).
+The voice call is the restaurant line below. MCP tool servers work too:
+[docs/mcp.md](docs/mcp.md).
 
 ## Speech and voice
 
