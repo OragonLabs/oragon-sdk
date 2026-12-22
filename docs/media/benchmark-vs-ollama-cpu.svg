@@ -144,5 +144,5 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="774.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel: 16 of 16 valid</text>
 <path d="M768.0,486.0 h84.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-84.4 z" class="s2" stroke="none"/>
 <text x="862.4" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">1.3 per s</text>
-<text x="24.0" y="586.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">Apple M4, CPU only, 16 GB · Oragon next release (SDK and engine) · Ollama 0.40.19 · medians of 2 rounds · 2026-12-20</text>
+<text x="24.0" y="586.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">Apple M4, CPU only, 16 GB · Oragon 0.1.11 (SDK and engine) · Ollama 0.40.19 · medians of 2 rounds · 2026-12-20</text>
 </svg>

@@ -22,8 +22,8 @@ What is held equal:
 
 Anything else each server does by default, it does here too. Pass extra flags
 with `--oragon-args` and `--llama-args`, and say which you used when you
-share a result. Up to 16 lanes are free on Oragon (from the next release; 4
-before it); more than 16 needs a paid plan.
+share a result. Up to 16 lanes are free on Oragon; more than 16 needs a paid
+plan.
 """
 
 import argparse

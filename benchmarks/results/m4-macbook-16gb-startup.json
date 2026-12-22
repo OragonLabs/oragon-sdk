@@ -12,7 +12,7 @@
   "oragon": "0.1.10",
   "ollama": "0.40.19"
  },
- "oragon_engine": "the next release (ahead of its release), through ORAGON_SERVE_BIN",
+ "oragon_engine": "0.1.11 (just before its release), through ORAGON_SERVE_BIN",
  "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
  "model_large": null,
  "same_file": true,

@@ -9,7 +9,7 @@
   "chip": "Apple M4"
  },
  "versions": {
-  "oragon": "next release (SDK and engine)"
+  "oragon": "0.1.11 (SDK and engine)"
  },
  "chat_model": "qwen2.5-0.5b",
  "compute": "chat on the GPU, speech on the CPU",

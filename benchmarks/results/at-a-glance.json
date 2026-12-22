@@ -3,7 +3,7 @@
  "machine": "Apple M4 MacBook (GPU, and CPU only) and NVIDIA Tesla T4 on Kaggle",
  "measured": "2026-12-20",
  "reading": "Each panel says whether lower or higher is better.",
- "method": "Method: benchmarks/scenarios.py in this repository, one runtime at a time, Oragon next release, Ollama 0.40.",
+ "method": "Method: benchmarks/scenarios.py in this repository, one runtime at a time, Oragon 0.1.11, Ollama 0.40.",
  "panels": [
   {
    "title": "Tokens per second",

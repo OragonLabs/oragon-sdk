@@ -9,7 +9,7 @@
   "chip": "NVIDIA Tesla T4 (Kaggle), 4 CPUs"
  },
  "versions": {
-  "oragon": "next release (SDK and engine)",
+  "oragon": "0.1.11 (SDK and engine)",
   "ollama": "0.40.25"
  },
  "oragon_engine": "an unreleased build, through ORAGON_SERVE_BIN",

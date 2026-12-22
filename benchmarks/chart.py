@@ -470,8 +470,6 @@ def render_scenarios(report: dict, title: str = "") -> str:
         where += f", {number(machine['memory_gb'])} GB"
     versions = report.get("versions") or {}
     oragon = f"Oragon {versions.get('oragon', '?')}"
-    if "next release" in str(report.get("oragon_engine")):
-        oragon += " SDK, next release's engine"
     caption_text = " · ".join([where, oragon, f"Ollama {versions.get('ollama', '?')}",
                                "medians of " + str(max((r.get("round", 0) for r in report.get("runs", [])), default=0))
                                + " rounds", str(machine.get("measured_at") or "")[:10]])

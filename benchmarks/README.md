@@ -100,8 +100,8 @@ python benchmarks/chart.py benchmarks/results/scenarios.local.json -o scenarios.
 ```
 
 Oragon is driven through its Python SDK, where all of its options are, and
-Ollama through its own HTTP API. Up to 16 lanes free (from the next release;
-4 before it); more than 16 needs a paid plan. These runs use 16 on both. A full
+Ollama through its own HTTP API. Up to 16 lanes free; more
+than 16 needs a paid plan. These runs use 16 on both. A full
 run with `--tune` takes about an hour and a half; `--rounds 1`,
 `--part overload` and `--part startup` shorten it.
 
@@ -141,9 +141,8 @@ raw figures; the settings are the ones the 18 December tuning chose, reused
 with `--settings-from`, and Oragon at 16 lanes). The tables are printed from
 the result by [scenario_tables.py](scenario_tables.py).
 
-Oragon here is the **next release**, SDK and engine (the engine set with
-`ORAGON_SERVE_BIN`): up to 16 lanes free. On 0.1.10, the published release,
-up to 4 lanes are free.
+Oragon here is 0.1.11, SDK and engine, measured just before its release:
+up to 16 lanes free.
 
 **Many requests at once, all sharing one 1,577-token system prompt**, three waves per level:
 
@@ -245,7 +244,7 @@ For one request alone the two generate at about the same speed: 191 against
 ### On an NVIDIA T4
 
 The same script on a Kaggle machine with an NVIDIA Tesla T4 and 4 CPUs, 20
-December 2026, Oragon's next release against Ollama 0.40.25, 16 lanes on
+December 2026, Oragon 0.1.11 against Ollama 0.40.25, 16 lanes on
 both, the same model files ([result](results/kaggle-t4-scenarios.json),
 [chart](../docs/media/benchmark-vs-ollama-t4.svg)). One round: a full run
 sends more than 10 million chat tokens, where a computer with no Oragon
@@ -419,7 +418,7 @@ python benchmarks/quality.py documents --gguf ./qwen2.5-1.5b-instruct-q4_k_m.ggu
 The published figures are in
 [results/m4-macbook-16gb-quality-vs-ollama.json](results/m4-macbook-16gb-quality-vs-ollama.json),
 drawn with [quality_chart.py](quality_chart.py). They were measured with the
-next release's engine, whose answer checker reads each sentence of a document
+0.1.11 engine, whose answer checker reads each sentence of a document
 answer against its passage and turns an unsupported answer into a refusal: on
 every plan, and on the free plan for 5,000 answers a month with a free
 account. For the document answers Oragon was given the passage as one
@@ -452,9 +451,9 @@ a result.
 ## Rules we follow when quoting numbers
 
 - **Same model file, same machine, one runtime loaded at a time.**
-- **Match the parallelism, and show each runtime's best.** Oragon answers 4
-  requests at once on the free plan, so Ollama is measured at
-  `OLLAMA_NUM_PARALLEL=4` too, and at its own best setting, which can be
+- **Match the parallelism, and show each runtime's best.** Oragon answers up
+  to 16 requests at once on the free plan, so Ollama is measured at the same
+  number (`OLLAMA_NUM_PARALLEL`), and at its own best setting, which can be
   more. Every result names the settings of both.
 - **Show where Ollama is ahead, in words as well as numbers.**
 - **Say "requests at once", not "users".** A request is not a person.
@@ -493,8 +492,7 @@ qwen2.5-1.5b Q4_K_M file on both:
 | One request, generation speed, Apple M4 GPU | 83 tokens/s | 101 tokens/s |
 | One request, time to first token, Apple M4 GPU | 289 to 312 ms | 278 to 280 ms |
 
-More than 16 lanes needs a paid plan (from the next release; more than 4
-before). For a single request on a Mac GPU, the 20 December scenario run had
+More than 16 lanes needs a paid plan. For a single request on a Mac GPU, the 20 December scenario run had
 both at about the same speed (86 tokens a second each with the 1.5B model)
 and Ollama's first token 4 ms sooner; the earlier runs above had Ollama
 ahead. Accuracy is the model's, not the runtime's: the same
