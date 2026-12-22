@@ -7,7 +7,7 @@
 <p align="center">
   <b>프로덕션급 LLM·음성 추론 엔진.</b><br>
   채팅, 도구, JSON, 음성 에이전트를 많은 동시 사용자에게, 여러분의 CPU 또는 GPU에서.<br>
-  <b>CPU에서 Ollama 처리량의 2.2배</b>(동시 사용자 16명, 같은 모델 파일).
+  <b>CPU에서 Ollama 처리량의 2.2배</b>(동시 요청 16개, 같은 모델 파일).
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@ print(reply.choices[0].message.content)
 | CPU 전용 | **222** | 100 |
 | NVIDIA T4, vLLM 위의 Oragon | **2,059** | 748 |
 
-<sub>초당 토큰, 동시 16</sub>
+<sub>초당 작성하는 텍스트(토큰), 동시 요청 16개</sub>
 
 CPU만으로 요청 2,000개를 동시에: Oragon은 모두 응답(19분), Ollama는 10분 시점에 1,546개 미응답. 음성: 첫 단어까지 Oragon 158ms, Ollama 187ms(Apple M4).
 

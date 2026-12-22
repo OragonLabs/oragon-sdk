@@ -231,7 +231,7 @@ def render(report: dict, title: str = "") -> str:
             x += 18 + 7 * len(label(report, name)) + 24
 
     panel = PANEL_LEFT
-    parts += line_panel(panel, "Total tokens per second", "higher is better", "tok/s",
+    parts += line_panel(panel, "Text per second (tokens)", "higher is better", "tok/s",
                         series_by_runtime(report, "total_tokens_per_second"), levels)
     panel += PANEL_WIDTH + PANEL_GAP
     parts += line_panel(panel, "Time to first token", "median, lower is better", "ms",
@@ -411,9 +411,9 @@ def render_scenarios(report: dict, title: str = "") -> str:
         return [(n, v["value"]) for n, v in zip(levels, fig["shared"][name][key]) if v["value"] is not None]
 
     shared_note = "1,577-token shared system prompt"
-    parts += line_panel(columns[0], "Total tokens per second", shared_note + ", higher is better", "tok/s",
+    parts += line_panel(columns[0], "Text per second (tokens)", shared_note + ", higher is better", "tok/s",
                         {n: line(n, "tokens_per_second") for n in shown}, levels, row_one, 190, width)
-    parts += line_panel(columns[1], "First token, 95th percentile", "same requests, lower is better", "ms",
+    parts += line_panel(columns[1], "Time to first word, 95th percentile", "same requests, lower is better", "ms",
                         {n: line(n, "ttft_p95_ms") for n in shown}, levels, row_one, 190, width)
     flood = fig["flood"]
     in_flood = [name for name in shown if flood[name]["makespan_seconds"]["value"] is not None]
@@ -445,7 +445,7 @@ def render_scenarios(report: dict, title: str = "") -> str:
 
     first = fig["first"]
     parts += bar_panel(columns[0], row_two, width, "First request with the long prompt",
-                       "first token, lower is better", [
+                       "time to first word, lower is better", [
         ("Oragon, warm_prompt", "oragon", first["oragon_warm_prompt"]["value"],
          _fmt(first["oragon_warm_prompt"]["value"], "ms")),
         ("Oragon, no warm-up", "oragon", first["oragon"]["value"], _fmt(first["oragon"]["value"], "ms")),
@@ -459,9 +459,9 @@ def render_scenarios(report: dict, title: str = "") -> str:
         ("Ollama", "ollama", repeat["ollama"]["value"], _fmt(repeat["ollama"]["value"], "ms"))])
     js = fig["json"]
     at_once = number(js["oragon"]["at_once"]["value"] or js["ollama"]["at_once"]["value"] or 0)
-    parts += bar_panel(columns[2], row_two, width, "JSON that must match a schema",
+    parts += bar_panel(columns[2], row_two, width, "Orders read from messages",
                        f"{at_once} at once, per second, higher is better", [
-        (f"{names[n]}: {number(js[n]['valid']['low'] or 0)} of {number(js[n]['requests']['value'] or 0)} valid", n,
+        (f"{names[n]}: {number(js[n]['valid']['low'] or 0)} of {number(js[n]['requests']['value'] or 0)} right", n,
          js[n]["answers_per_second"]["value"], _fmt(js[n]["answers_per_second"]["value"], "per s"))
         for n in shown if js[n]["answers_per_second"]["value"] is not None])
     machine = report.get("machine") or {}
@@ -509,7 +509,7 @@ def describe_scenarios(fig: dict, names: dict) -> str:
     if flood["makespan_seconds"]["value"] is not None:
         sentences.append(f"{names['ollama_matched']}, {number(flood['requests']['value'] or 0)} requests at once: "
                          f"every one answered in {value(flood['makespan_seconds'], 's')}.")
-    sentences.append("JSON that must match a schema: " + ", ".join(
+    sentences.append("Orders read from messages: " + ", ".join(
         f"{names[n]} {value(js[n]['answers_per_second'], 'per s')}"
         for n in ("oragon", "ollama", "ollama_matched") if js[n]["answers_per_second"]["value"] is not None) + ".")
     return " ".join(sentences)

@@ -7,7 +7,7 @@
 <p align="center">
   <b>Production-grade inference engine for LLMs and voice.</b><br>
   Chat, tools, JSON and voice agents for many users at once, on your own CPU or GPU.<br>
-  <b>2.2× Ollama's throughput on CPU</b> at 16 concurrent users, same model file.
+  <b>2.2× Ollama's speed on CPU</b>, 16 requests at once, same model file.
 </p>
 
 <p align="center">
@@ -73,30 +73,28 @@ SDK: Apache 2.0, open source. Engine: closed source, free up to US$1M a year in 
 
 ## Oragon against Ollama
 
-The chart at the top: same model file ([which ones](benchmarks/README.md#model-files)), same machine, one runtime at a time, both at 16 lanes.
-Built on [llama.cpp and vLLM](docs/built-on.md), with our own scheduling and caching on top.
+Same model file, same machine, one at a time, both at 16 requests at once.
+Built on [llama.cpp and vLLM](docs/built-on.md).
 
-Also ahead: on CPU only, every one of 2,000 requests at once answered,
-where Ollama left 1,546 unanswered after 10 minutes; on a Mac, speech to text
-with fewer errors (7.3% against 8.1%) and 2.4 times faster, and text to
-speech that says its first word sooner (158 ms against 187), Oragon on the
-CPU against Ollama on the Apple GPU; more tool calls right on 5 of 6 small
-models; voice agents that go quiet 0.1 s after you talk over them, live
-speech, speech tidy, and phone and browser calls (paid plans), which Ollama
-does not have.
+**Oragon is ahead**
+- 2.2× more text per second on CPU
+- 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
+- Speech to text on a Mac: fewer errors (7.3% vs 8.1%), 2.4× faster
+- Text to speech: first word sooner (158 vs 187 ms)
+- More tool calls right on 5 of 6 small models
+- Voice agents, live speech and phone calls, which Ollama doesn't have
 
-Where Ollama is ahead: its voice runs 4.7 times faster once speaking, on the
-Apple GPU (the only place it runs), and Ollama's own transcriber hears every
-word of it (Oragon's voice: 1.6% missed); on the NVIDIA T4, tokens per second
-at 32 at once (553 against 503); and, on the Apple M4's GPU, the mixed-traffic
-test (short and long prompts together) at 32 at once, and a flood of 2,000
-requests (5.6 min against 6.9).
+**Ollama is ahead**
+- Its voice speaks 4.7× faster once started (Apple GPU only)
+- Its own transcriber catches every word of its voice (Oragon's: 1.6% missed)
+- NVIDIA T4, 32 at once: 553 vs 503 tokens a second
+- Apple M4 GPU: 2,000 requests done sooner (5.6 vs 6.9 min), and mixed short and long prompts at 32 at once
 
-Full charts, one per machine: [Apple M4 GPU](docs/media/benchmark-vs-ollama.svg),
-[NVIDIA T4 GPU](docs/media/benchmark-vs-ollama-t4.svg),
-[Apple M4, CPU only](docs/media/benchmark-vs-ollama-cpu.svg). Every number,
-setting and script is in
-[benchmarks/](benchmarks/README.md). Run them on your machine.
+Voice ran Oragon on the CPU against Ollama on the Apple GPU. Charts:
+[Apple M4 GPU](docs/media/benchmark-vs-ollama.svg),
+[NVIDIA T4](docs/media/benchmark-vs-ollama-t4.svg),
+[CPU only](docs/media/benchmark-vs-ollama-cpu.svg). Every script:
+[benchmarks/](benchmarks/README.md).
 
 ## What you can build
 
@@ -161,11 +159,9 @@ with client.voice.open(instructions="You book tables at Mama's Kitchen.") as cal
 
 ![Voice on an Apple M4, Oragon on the CPU and Ollama on the Apple GPU: speech to text word errors 7.3% and 8.1%, speed 33.6 and 14.0 times real time; text to speech first word heard 158 and 187 ms, speed 9.3 and 44.0 times real time; each side's speech transcribed back with no word errors by Oragon, 1.6% and 0% by Ollama](docs/media/voice-vs-ollama.svg)
 
-On an Apple M4: Oragon transcribes with fewer errors and 2.4
-times faster, and its voice says its first word sooner, on the CPU against
-Ollama on the Apple GPU (Ollama's voice runs only there). Once speaking,
-Ollama's voice is faster. Numbers count as the words said for them.
-Method: [benchmarks/voice.py](benchmarks/voice.py).
+Apple M4: Oragon on the CPU, Ollama on the Apple GPU (its voice runs only
+there). Oragon transcribes with fewer errors, 2.4× faster, and speaks its
+first word sooner. Once speaking, Ollama is faster. Method: [benchmarks/voice.py](benchmarks/voice.py).
 
 | Voice agent, full duplex, Apple M4 | p50 | p95 |
 |---|---|---|
@@ -275,7 +271,7 @@ retries it. Up to 16 lanes free; more than 16 needs a paid plan. See [docs/many-
 
 The same scenarios on three machines, both at 16 lanes:
 
-| | Tokens per second, 1 / 16 / 32 at once | 2,000 requests at once | JSON to a schema, 8 at once |
+| | Text per second (tokens), 1 / 16 / 32 at once | 2,000 requests at once | Orders read from messages, per second, 8 at once |
 |---|---|---|---|
 | Apple M4 GPU, Oragon | **259 / 721 / 723** | all answered in 6.9 min | **5.5 a second** |
 | Apple M4 GPU, Ollama | 155 / 496 / 569 | all answered in **5.6 min** | 2.2 a second |
@@ -296,10 +292,9 @@ The same scenarios on three machines, both at 16 lanes:
 
 ![NVIDIA T4 GPU, one at a time: Oragon on vLLM (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (173 and 238 at 1, 2,059 and 748 at 16, 2,019 and 730 at 32), time to first token, and peak memory (5.1 and 1.5 GB)](docs/media/benchmark-vllm-vs-ollama-t4.svg)
 
-Not the same file: vLLM runs the model's original 16-bit weights and
-reserves memory up front; Ollama runs its 4-bit file. In this comparison,
-Oragon on vLLM has 2.8 times Ollama's tokens per second at 16 requests at
-once, and Ollama is faster for one request alone.
+Different files: vLLM runs the full 16-bit model, Ollama its 4-bit file. At 16
+at once, Oragon on vLLM writes 2.8× more text per second; for one request
+alone, Ollama is faster.
 
 **Apple M4, CPU only**
 
@@ -307,12 +302,10 @@ once, and Ollama is faster for one request alone.
 
 ![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](docs/media/quality-vs-ollama.svg)
 
-Same model files, temperature 0.
-Which files, with their exact downloads and SHA-256: [benchmarks/](benchmarks/README.md#model-files).
-Oragon gets more tool calls right on 5 of 6 small models, and with its answer
-checker it refuses more questions the documents cannot answer on all 4;
-Ollama answers more of the ones they can on 2 of 4. Method and every case:
-[benchmarks/](benchmarks/README.md#answer-quality).
+Same model files. Oragon gets more tool calls right on 5 of 6 models, and
+says "not in the documents" more often when the answer isn't there (4 of 4).
+Ollama answers more of the questions the documents do cover (2 of 4).
+[Every case](benchmarks/README.md#answer-quality).
 
 ![python -m oragon bench measures a running server at 1, 2, 4 and 8 requests at once](docs/media/bench.gif)
 

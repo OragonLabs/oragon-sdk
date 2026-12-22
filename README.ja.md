@@ -7,7 +7,7 @@
 <p align="center">
   <b>本番運用向けの LLM・音声推論エンジン。</b><br>
   チャット、ツール、JSON、音声エージェントを多数の同時ユーザーへ、あなたの CPU や GPU で。<br>
-  <b>CPU で Ollama の 2.2 倍のスループット</b>（同時 16 ユーザー、同じモデルファイル）。
+  <b>CPU で Ollama の 2.2 倍のスループット</b>（同時 16 リクエスト、同じモデルファイル）。
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@ print(reply.choices[0].message.content)
 | CPU のみ | **222** | 100 |
 | NVIDIA T4、vLLM 上の Oragon | **2,059** | 748 |
 
-<sub>毎秒トークン数、16 同時</sub>
+<sub>1 秒あたりに書くテキスト量（トークン）、同時 16 リクエスト</sub>
 
 CPU のみで 2,000 件を同時に送信：Oragon はすべて応答（19 分）、Ollama は 10 分の時点で 1,546 件が未応答。音声：最初の単語まで Oragon 158 ミリ秒、Ollama 187 ミリ秒（Apple M4）。
 

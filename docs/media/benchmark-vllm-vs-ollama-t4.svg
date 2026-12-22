@@ -30,7 +30,7 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="42.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes</text>
 <rect x="178" y="42" width="12" height="12" rx="2" class="s2" stroke="none"/>
 <text x="196.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel</text>
-<text x="56.0" y="82.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Total tokens per second</text>
+<text x="56.0" y="82.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Text per second (tokens)</text>
 <text x="56.0" y="100.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">higher is better</text>
 <line x1="56" x2="264" y1="308.0" y2="308.0" class="axis"/>
 <text x="50.0" y="312.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">0</text>
