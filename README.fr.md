@@ -124,8 +124,8 @@ Exemple complet : [README en anglais](README.md#one-server-many-apps).
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS, puce Apple | GPU Apple | oui |
-| Linux x86-64 (Ubuntu, Debian, Red Hat, Fedora) | CUDA, Vulkan | oui |
-| Linux arm64 | ❌ | oui |
+| Linux, processeurs Intel ou AMD (x86-64 : Ubuntu, Debian, Red Hat, Fedora) | NVIDIA (CUDA), Vulkan | oui |
+| Linux, processeurs ARM (arm64 : AWS Graviton, Raspberry Pi) | CPU seulement pour l'instant | oui |
 | Windows | pas encore | pas encore |
 
 Python 3.9 à 3.13. Aucun GPU requis ; il est utilisé s'il est présent.
