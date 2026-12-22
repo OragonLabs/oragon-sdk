@@ -78,7 +78,7 @@ Stesso file del modello, stessa macchina, un motore alla volta, 16 corsie per en
 |---|---|---|
 | GPU Apple M4 | **721** | 496 |
 | Solo CPU | **222** | 100 |
-| NVIDIA T4, Oragon su vLLM | **2,059** | 748 |
+| NVIDIA T4 | **2,059** | 748 |
 
 <sub>Testo scritto al secondo (token), 16 richieste alla volta</sub>
 

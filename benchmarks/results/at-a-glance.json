@@ -3,7 +3,7 @@
  "machine": "Apple M4 MacBook (GPU, and CPU only) and NVIDIA Tesla T4 on Kaggle",
  "measured": "2026-12-20",
  "reading": "Each panel says whether lower or higher is better.",
- "method": "Method: benchmarks/ in this repository, one at a time, Oragon 0.1.11, Ollama 0.40. NVIDIA: Oragon's vLLM engine (16-bit) vs Ollama (4-bit).",
+ "method": "Method: benchmarks/ in this repository, one at a time, Oragon 0.1.11, Ollama 0.40. NVIDIA: Oragon 16-bit model, Ollama 4-bit file.",
  "panels": [
   {
    "title": "Text per second (tokens)",
@@ -20,7 +20,7 @@
      "oragon": 721,
      "ollama": 496
     },
-    "NVIDIA (vLLM)": {
+    "NVIDIA T4": {
      "oragon": 2059,
      "ollama": 748
     },
