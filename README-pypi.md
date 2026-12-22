@@ -237,8 +237,8 @@ others. See [Serving over HTTP](https://github.com/OragonLabs/oragon-sdk/blob/ma
 | Fully offline | ✅ | ⚠️³ | ✅ |
 
 ¹ Through `base_url`. ² In the server's own way. ³ Free chat and speech check
-in about once a week and work offline in between; speech needs the internet
-to start. Fully offline needs a paid licence. ⁴ 5,000 answers a month with a
+in about once a week and work offline for about 10 days between check-ins;
+the first use needs the internet. Fully offline needs a paid licence. ⁴ 5,000 answers a month with a
 free account; after that, answers keep coming, unchecked, until the 1st.
 
 ![Oragon and Ollama feature by feature: voice (speech to text, live speech, speech tidy, text to speech, voice agents, phone calls, browser calls), answers (chat and tools, JSON to a schema, embeddings, tool calls only when needed, label decisions, cited document answers, answers checked against their sources) and production (lanes, turning away work it cannot start in time, API key, metrics, answer cache, warm prompt, shared model, offline, Linux and Docker, sealed models, usage records)](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/capabilities-vs-ollama.png)
