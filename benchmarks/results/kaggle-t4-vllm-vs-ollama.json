@@ -16,7 +16,7 @@
  "max_tokens": 128,
  "waves": 3,
  "versions": {
-  "oragon": "next release",
+  "oragon": "0.1.11",
   "ollama": "0.40.25"
  },
  "settings": {

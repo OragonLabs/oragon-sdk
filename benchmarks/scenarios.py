@@ -19,8 +19,7 @@ gone, before the next one starts.
 
 Oragon is driven through its Python SDK, which is where all of its
 documented options live; Ollama through its own HTTP API, with its own
-documented options. Up to 16 lanes are free on Oragon (from the next
-release; 4 before it); more than 16 needs a paid plan, and this script uses
+documented options. Up to 16 lanes are free on Oragon; more than 16 needs a paid plan, and this script uses
 16, with Ollama matched at OLLAMA_NUM_PARALLEL=16. Run it on a quiet machine.
 """
 

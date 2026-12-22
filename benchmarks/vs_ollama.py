@@ -17,8 +17,7 @@ results as JSON and draws them as a chart (chart.py). Standard library only.
 Both answer the same number of requests at once: Oragon runs 16 lanes, and
 Ollama gets OLLAMA_NUM_PARALLEL=16 to match, not its own default. Change
 either with `--oragon-args` and `--ollama-parallel`; the settings used are
-recorded in the result. Up to 16 lanes are free on Oragon (from the next
-release; 4 before it); more than 16 needs a paid plan. Run it on a quiet
+recorded in the result. Up to 16 lanes are free on Oragon; more than 16 needs a paid plan. Run it on a quiet
 machine: other programs change the numbers.
 """
 

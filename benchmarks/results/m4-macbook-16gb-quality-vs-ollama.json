@@ -1,7 +1,7 @@
 {
   "machine": "Apple M4 MacBook, 16 GB",
   "measured": "2026-12-19",
-  "note": "Measured with the next release's engine. Same GGUF file on both servers, temperature 0, one server loaded at a time. Tool calls: the 115 cases in benchmarks/quality/, through each server's OpenAI endpoint, 4 at once and an 8,192-token window on both. Document answers: FaithEval (Salesforce, ICLR 2025), 100 questions whose answer was removed from the passage and 100 whose passage holds it, one at a time and a 4,096-token window on both; Oragon in its grounded document mode with its answer checker (every plan; free accounts up to 5,000 answers a month), given the passage as one numbered source, [1] <passage> (DocumentQA, which benchmarks/quality.py uses, also names the source); Ollama with a plain grounded prompt; qwen3 reasoning off on both.",
+  "note": "Measured with the 0.1.11 engine. Same GGUF file on both servers, temperature 0, one server loaded at a time. Tool calls: the 115 cases in benchmarks/quality/, through each server's OpenAI endpoint, 4 at once and an 8,192-token window on both. Document answers: FaithEval (Salesforce, ICLR 2025), 100 questions whose answer was removed from the passage and 100 whose passage holds it, one at a time and a 4,096-token window on both; Oragon in its grounded document mode with its answer checker (every plan; free accounts up to 5,000 answers a month), given the passage as one numbered source, [1] <passage> (DocumentQA, which benchmarks/quality.py uses, also names the source); Ollama with a plain grounded prompt; qwen3 reasoning off on both.",
   "panels": [
     {
       "title": "Tool calls right",
@@ -36,7 +36,7 @@
           "ollama": 51
         }
       },
-      "subtitle": "out of 115, next release"
+      "subtitle": "out of 115, 0.1.11"
     },
     {
       "title": "Refused when the answer is not there",
@@ -63,7 +63,7 @@
           "ollama": 60
         }
       },
-      "subtitle": "out of 100, next release"
+      "subtitle": "out of 100, 0.1.11"
     },
     {
       "title": "Right when the answer is there",
@@ -90,7 +90,7 @@
           "ollama": 58
         }
       },
-      "subtitle": "out of 100, next release"
+      "subtitle": "out of 100, 0.1.11"
     }
   ],
   "method": "Method and every case: benchmarks/quality.py in this repository."

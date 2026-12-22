@@ -4,8 +4,8 @@
     python examples/08-concurrency/many_requests.py
 
 All 16 share one system prompt, so it is computed once. The engine runs as
-many at the same time as the model's memory allows, up to 16 free (from the
-next release; 4 on 0.1.10; more needs a paid plan); the rest wait in the
+many at the same time as the model's memory allows, up to 16 free (more needs a
+paid plan); the rest wait in the
 queue and start as lanes free up. Nothing is dropped.
 """
 

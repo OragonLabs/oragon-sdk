@@ -2,7 +2,7 @@
   "title": "Oragon and Ollama, feature by feature",
   "checked": "2026-12-20",
   "ollama_version": "0.40.19",
-  "note": "yes: built in. partly: built in with a limit, named in the note. no: not built in (a proxy or a third-party library may add it). Oragon features marked next release are on main and not yet on PyPI.",
+  "note": "yes: built in. partly: built in with a limit, named in the note. no: not built in (a proxy or a third-party library may add it).",
   "sections": [
     {
       "title": "Voice",
@@ -22,16 +22,16 @@
         {"feature": "Chat, streaming, tool calling", "oragon": ["yes", ""], "ollama": ["yes", ""]},
         {"feature": "JSON that matches a schema", "oragon": ["yes", ""], "ollama": ["yes", ""]},
         {"feature": "Embeddings", "oragon": ["yes", ""], "ollama": ["yes", ""]},
-        {"feature": "Tool calls only when the request needs one", "oragon": ["yes", "next release"], "ollama": ["no", ""]},
+        {"feature": "Tool calls only when the request needs one", "oragon": ["yes", ""], "ollama": ["no", ""]},
         {"feature": "Label decisions: one of your labels, or none", "oragon": ["yes", ""], "ollama": ["partly", "schema enum, cannot abstain"]},
         {"feature": "Document answers with citations, or a refusal", "oragon": ["yes", ""], "ollama": ["no", ""]},
-        {"feature": "Answers checked against their sources", "oragon": ["yes", "next release"], "ollama": ["no", ""]}
+        {"feature": "Answers checked against their sources", "oragon": ["yes", ""], "ollama": ["no", ""]}
       ]
     },
     {
       "title": "Production",
       "rows": [
-        {"feature": "Requests at once, free", "oragon": ["yes", "up to 16 (next release)"], "ollama": ["yes", "set by hand"]},
+        {"feature": "Requests at once, free", "oragon": ["yes", "up to 16"], "ollama": ["yes", "set by hand"]},
         {"feature": "Turns away work it cannot start in time, with Retry-After", "oragon": ["yes", ""], "ollama": ["partly", "503 once 512 are waiting"]},
         {"feature": "API key on the OpenAI endpoint", "oragon": ["yes", ""], "ollama": ["no", "needs a proxy"]},
         {"feature": "Metrics endpoint", "oragon": ["yes", ""], "ollama": ["no", ""]},
