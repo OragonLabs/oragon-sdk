@@ -195,6 +195,28 @@ checker it refuses more questions the documents cannot answer on all 4;
 Ollama answers more of the ones they can on 2 of 4. Method and every case are in the
 [benchmarks](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/README.md#answer-quality).
 
+## One server, many apps
+
+A clinic runs one Oragon server for a public website chatbot and a staff
+tool. Each app gets its own key and limits, so a busy website never slows
+the staff down:
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+Each app sends its key as its API key. The chatbot runs at most 2 answers at
+a time (more wait their turn) and starts at most 60 a minute (more are
+refused with how long to wait). A leaked key is deleted without touching the
+others. See [Serving over HTTP](https://github.com/OragonLabs/oragon-sdk/blob/main/docs/http-api.md#one-key-per-app).
+
 ## What you get
 
 | | Your own model server¹ | Oragon free | Oragon paid |
