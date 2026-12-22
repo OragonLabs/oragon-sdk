@@ -89,7 +89,6 @@ package was installed.
 """
 
 import argparse
-import functools
 import getpass
 import json
 import os
@@ -97,6 +96,8 @@ import re
 import subprocess
 import urllib.parse
 
+from .local.engine import engine_shares_its_model as _engine_shares_its_model
+from .local.engine import shared_engine_running
 from ._logging import emit, logger as _root_logger
 from ._messages import warn
 
@@ -168,7 +169,6 @@ def _import_model(args) -> int:
     the output is written (subprocess.run waits for it), so its memory is
     returned to the OS immediately; nothing stays resident after import.
     """
-    import re
     import shutil
     import subprocess
     import tempfile
@@ -424,23 +424,6 @@ def _lan_address() -> str:
         return "<this machine's address>"
 
 
-@functools.lru_cache(maxsize=None)
-def _engine_shares_its_model(binary: str) -> bool:
-    """Whether this engine build has `--listen`, the native socket.
-
-    Not every engine build has it. Passed to a build without it, the engine
-    refuses the unknown argument and `oragon serve` never starts, so ask the
-    binary rather than assume.
-    """
-    try:
-        shown = subprocess.run(
-            [binary, "--help"], capture_output=True, text=True, timeout=15
-        ).stdout
-    except (OSError, subprocess.SubprocessError):
-        return False
-    return re.search(r"^\s+--listen(\s|$)", shown, re.M) is not None
-
-
 def _usable_port(host: str, port: int) -> int:
     """`port`, unless it is one below 1024 this user may not open.
 
@@ -482,9 +465,16 @@ def _serve_command(binary, model, args) -> list:
     what it enforces does not depend on what this function chose to append.
     The flag still exists for an operator naming a licence by hand.
     """
+    listen = _engine_shares_its_model(str(binary))
+    if listen and shared_engine_running(str(model)):
+        # Found testing as a user: an app already runs the shared engine for
+        # this model, and a second engine on its socket refused to start.
+        log.info("a shared engine for %s already serves the apps on this machine; "
+                 "this server answers over HTTP with its own copy of the model", model)
+        listen = False
     command = [
         str(binary),
-        *(["--listen"] if _engine_shares_its_model(str(binary)) else []),
+        *(["--listen"] if listen else []),
         "--listen-http",
         f"{args.host}:{args.port}",
         "--ctx",
@@ -1073,7 +1063,7 @@ def main() -> int:
                           help="leave it out: it is read from $ORAGON_LICENSE_KEY, else asked for, "
                                "so it stays out of your shell history and the process list")
     activate.add_argument("--server", default=None,
-                          help="the licence server (default: Oragon Labs)")
+                          help="the licence server (default: $ORAGON_LICENSE_SERVER, else Oragon Labs)")
 
     commands.add_parser("checkin", help="renew the license and upload usage now")
 
@@ -1267,7 +1257,10 @@ def main() -> int:
             log.error("not activated: no licence key given")
             return 2
         try:
-            path = _licensing.activate(key, args.server or _licensing.ORAGON_SERVER)
+            # Same order as everywhere a key is used: --server, then
+            # $ORAGON_LICENSE_SERVER, then the Oragon server.
+            server = args.server or os.environ.get("ORAGON_LICENSE_SERVER") or _licensing.ORAGON_SERVER
+            path = _licensing.activate(key, server)
         except ModelLicenseError as exc:
             log.error("not activated: %s", exc.body)
             log.error("nothing on this computer changed; check the key, or "

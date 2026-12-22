@@ -45,7 +45,7 @@ except ImportError:
 from .._core.api_error import ApiError
 from . import _trial, engine_fetch
 from .._logging import logger as _root_logger
-from .._messages import warn
+from .._messages import warn, worded
 from .._version import PROTOCOL_VERSION
 from ..config import config
 from ..types.local_models import EmbeddingModels, LocalModels
@@ -64,6 +64,7 @@ from .errors import (
     ModelLicenseError,
     _BY_CODE,
     error_for,
+    PaidPlanRequiredError,
 )
 
 if typing.TYPE_CHECKING:
@@ -95,6 +96,70 @@ def _warn_unused_gpu(ready: typing.Dict[str, typing.Any]) -> None:
         unused.get("reason") or "no reason given",
         ready.get("device") or "the CPU",
     )
+
+
+def _device_name(device: str) -> str:
+    """A greeting's device as a person reads it: `Apple M4 [MTL0] via MTL
+    (11.8 GiB)` is `Apple M4, 11.8 GiB`."""
+    name = re.sub(r"\s*\[[^\]]*\]", "", device)
+    name = re.sub(r"\s+via\s+\S+", "", name)
+    memory = re.search(r"\(([^()]*\d[^()]*)\)\s*$", name)
+    name = re.sub(r"\s*\([^()]*\)\s*$", "", name).strip()
+    return f"{name}, {memory.group(1)}" if memory else name
+
+
+def _say_where_it_runs(ready: typing.Dict[str, typing.Any]) -> None:
+    """Say once per start where the engine computes, so nobody has to guess
+    whether their GPU is in use. An NVIDIA card left unused is said by
+    `_warn_unused_gpu` instead, with its reason."""
+    if isinstance(ready.get("unused_gpu"), dict) and ready["unused_gpu"].get("card"):
+        return
+    device = ready.get("device")
+    if not isinstance(device, str) or not device.strip():
+        return
+    if device.strip().lower() == "gpu-server":
+        warn(log, "running_on_gpu_server", "Oragon: running on the GPU, through its GPU model server.")
+    elif _runs_on_gpu(device):
+        warn(log, "running_on_gpu", "Oragon: running on the GPU (%s).", _device_name(device))
+    elif device.strip() == "CPU":
+        cores = os.cpu_count()
+        warn(log, "running_on_cpu", "Oragon: running on the CPU%s. No GPU found.",
+             f" ({cores} cores)" if cores else "")
+    elif "forced" in device.lower():
+        warn(log, "running_on_cpu_asked", "Oragon: running on the CPU, as asked (cpu=True).")
+    # A speech-only engine (`cpu`) runs on the CPU by design: nothing to say.
+@functools.lru_cache(maxsize=None)
+def engine_shares_its_model(binary: str) -> bool:
+    """Whether this engine build has `--listen`, the shared engine's socket.
+
+    The free engine is built without it (the shared engine is part of the
+    paid plans), and passed `--listen` it refuses the unknown argument and
+    dies, so ask the binary rather than assume.
+    """
+    try:
+        shown = subprocess.run(
+            [binary, "--help"], capture_output=True, text=True, timeout=15
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return re.search(r"^\s+--listen(\s|$)", shown, re.M) is not None
+
+
+def shared_engine_running(model: typing.Optional[str] = None) -> bool:
+    """Whether a shared engine for `model` is already answering on its
+    socket. A second engine asked to listen there would refuse to start."""
+    path = default_socket_path(model)
+    if not path.exists():
+        return False
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    sock.settimeout(1)
+    try:
+        sock.connect(str(path))
+        return True
+    except OSError:
+        return False
+    finally:
+        sock.close()
 
 
 def _startup_refusal(event: typing.Any) -> typing.Optional[LocalEngineError]:
@@ -1582,6 +1647,7 @@ class LocalEngine:
                 "being metered or reported. The model runs normally. Why: %s", refused
             )
         _warn_unused_gpu(event)
+        _say_where_it_runs(event)
         log.info(
             "engine ready: model=%s engine_version=%s start #%d",
             event.get("model") or "none (speech only)",
@@ -1732,6 +1798,12 @@ class LocalEngine:
                     )
 
                 command = self._shared_engine_command()
+                if not engine_shares_its_model(command[0]):
+                    raise PaidPlanRequiredError(body=worded("paid_plan_required", (
+                        'the shared engine (engine="shared": one engine and one copy of the model for every '
+                        "process on this machine) is part of the paid plans, and this is the free engine. "
+                        'Use engine="embedded" (up to 16 requests at once, free), or activate a paid plan.'
+                    )))
                 log.debug("starting shared engine: %s", " ".join(command))
                 from .cuda import env_for
 
