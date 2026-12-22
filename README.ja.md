@@ -77,7 +77,6 @@ print(reply.choices[0].message.content)
 | マシン | Oragon | Ollama |
 |---|---|---|
 | Apple M4 GPU | **721** | 496 |
-| NVIDIA T4 | **553** | 525 |
 | CPU のみ | **222** | 100 |
 | NVIDIA T4、vLLM 上の Oragon | **2,059** | 748 |
 
