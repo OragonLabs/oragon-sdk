@@ -103,6 +103,23 @@ Ollama 领先之处：在 Apple GPU 上开口之后，其语音生成速度快 4
 
 请求在并发通道中批量运行；通道全满时进入有界队列；队列满时立即返回可重试的“繁忙”（HTTP `429`），SDK 会自动重试。
 
+## 一台服务器，多个应用
+
+一家诊所用一台 Oragon 服务器同时支持两个应用：网站上的公开聊天机器人和员工工具。每个应用都有自己的密钥和限额（`max_inflight`：同时处理的回答数；`requests_per_minute`：每分钟请求数），因此网站再忙也不会拖慢员工工具。泄露的密钥可以单独删除，不影响其他密钥。
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+完整示例：[英文 README](README.md#one-server-many-apps)。
+
 ## 平台
 
 |  | GPU | CPU |

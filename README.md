@@ -319,6 +319,42 @@ Ollama answers more of the ones they can on 2 of 4. Method and every case:
 Every number we publish comes from a script in [benchmarks/](benchmarks/),
 with the machine it ran on. Run them on yours.
 
+## One server, many apps
+
+A clinic runs one Oragon server for two apps: a chatbot on its website, open
+to the public, and a staff tool. Each app gets its own key and its own limits,
+so a busy website never slows the staff down.
+
+`keys.json`:
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+```python
+from openai import OpenAI
+
+bot = OpenAI(base_url="http://clinic-server:8080/v1", api_key="web-chat-key")
+staff = OpenAI(base_url="http://clinic-server:8080/v1", api_key="staff-key")
+```
+
+| What happens | Why |
+|---|---|
+| 500 visitors at once: the chatbot runs 2 answers at a time, the rest wait their turn | `max_inflight: 2`, so the staff tool always finds room |
+| A bot sends 1,000 requests a minute: past 60, each is refused with how long to wait | `requests_per_minute: 60` |
+| No key, or a wrong one | refused (401) |
+| The website key leaks | delete its line and restart; the staff tool keeps working |
+| On a paid plan | usage shows per app on the Deployment page |
+
+See [docs/http-api.md](docs/http-api.md#one-key-per-app).
+
 ## Any model, including your own
 
 ```python

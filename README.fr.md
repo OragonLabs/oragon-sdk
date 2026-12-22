@@ -103,6 +103,23 @@ Reconnaissance vocale (fichiers ou en direct), synthèse vocale et agents vocaux
 
 Les requêtes s'exécutent côte à côte dans des voies, regroupées en lots. Quand toutes les voies sont occupées, elles attendent dans une file bornée ; quand la file est pleine, la requête est refusée aussitôt avec un « occupé » que l'on peut renvoyer (HTTP `429`), et le SDK la renvoie pour vous.
 
+## Un serveur, plusieurs applications
+
+Une clinique fait tourner un seul serveur Oragon pour deux applications : un chatbot public sur son site et un outil pour le personnel. Chaque application a sa propre clé et ses propres limites (`max_inflight` : réponses en même temps ; `requests_per_minute` : requêtes par minute), donc un site très fréquenté ne ralentit jamais le personnel. Une clé divulguée se supprime sans toucher aux autres.
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+Exemple complet : [README en anglais](README.md#one-server-many-apps).
+
 ## Plateformes
 
 |  | GPU | CPU |
