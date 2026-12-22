@@ -6,7 +6,7 @@
  "method": "Method: benchmarks/scenarios.py in this repository, one runtime at a time, Oragon 0.1.11, Ollama 0.40.",
  "panels": [
   {
-   "title": "Tokens per second",
+   "title": "Text per second (tokens)",
    "subtitle": "16 at once, higher is better",
    "unit": "",
    "band": "a",
@@ -31,8 +31,8 @@
    }
   },
   {
-   "title": "JSON that must match a schema",
-   "subtitle": "8 at once, per second, higher is better",
+   "title": "Orders read from messages",
+   "subtitle": "per second, 8 at once, higher is better",
    "unit": "/s",
    "band": "a",
    "series": [
@@ -56,8 +56,8 @@
    }
   },
   {
-   "title": "Memory, 2,000 requests at once",
-   "subtitle": "peak, GB, lower is better",
+   "title": "Memory used, 2,000 requests at once",
+   "subtitle": "GB, lower is better",
    "unit": " GB",
    "band": "a",
    "series": [
@@ -106,8 +106,8 @@
    }
   },
   {
-   "title": "Long prompt, Oragon warmed",
-   "subtitle": "first token, ms, lower is better",
+   "title": "Long prompt, time to first word",
+   "subtitle": "ms, Oragon pre-read it, lower is better",
    "unit": " ms",
    "band": "b",
    "series": [
@@ -131,7 +131,7 @@
    }
   },
   {
-   "title": "Same question, Oragon cache",
+   "title": "Same question asked again",
    "subtitle": "whole answer, ms, lower is better",
    "unit": " ms",
    "band": "b",

@@ -157,7 +157,7 @@ up to 16 lanes free.
 
 **Mixed traffic**:
 
-| At once | | Tokens per second | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
+| At once | | Text per second (tokens) | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
 |---|---|---|---|---|---|---|
 | 8 | Oragon, 16 lanes | 284 (278 to 289) | 150 / 2,582 / 2,582 ms | 3.7 / 3.7 s | 16 of 16 | 2.3 GB |
 | 8 | Ollama, 16 parallel | 176 (174 to 179) | 100 / 2,019 / 2,019 ms | 5.7 / 5.7 s | 16 of 16 | 3.8 GB |
@@ -188,12 +188,12 @@ up to 16 lanes free.
 | The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.3 ms (0.2 to 0.4) (18 of 20 from the cache); 95 ms (95 to 96) without | 96 ms |
 | A different 3,000-token document each time, first token | 1,376 ms (1,312 to 1,441) | 1,160 ms (1,159 to 1,162) |
 
-**JSON that must match a schema**, 16 order extractions:
+**Orders read from messages** (JSON that must match a schema), 16 orders:
 
 | | Oragon | Ollama, 16 parallel |
 |---|---|---|
-| 1 at once | 1.7 a second (1.7 to 1.8), 16 of 16 valid | 1.5 a second, 16 of 16 valid |
-| 8 at once | 5.5 a second (5.4 to 5.5), 16 of 16 valid | 2.2 a second (2.1 to 2.3), 16 of 16 valid |
+| 1 at once | 1.7 a second (1.7 to 1.8), 16 of 16 right | 1.5 a second, 16 of 16 right |
+| 8 at once | 5.5 a second (5.4 to 5.5), 16 of 16 right | 2.2 a second (2.1 to 2.3), 16 of 16 right |
 
 **Conversations**: 4 at once, 5 turns each. First token on turns 2 to 5, p50 / p95: Oragon 36 / 74 ms, Oragon with `session=` 32 / 94 ms, Ollama 57 / 78 ms.
 
@@ -264,7 +264,7 @@ reached it, so only the first is shown.
 
 **Mixed traffic**:
 
-| At once | | Tokens per second | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
+| At once | | Text per second (tokens) | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
 |---|---|---|---|---|---|---|
 | 8 | Oragon, 16 lanes | 404 | 118 / 1,495 / 1,495 ms | 2.4 / 2.4 s | 16 of 16 | 1.2 GB |
 | 8 | Ollama, 16 parallel | 272 | 86 / 987 / 987 ms | 3.6 / 3.6 s | 16 of 16 | 2.3 GB |
@@ -295,12 +295,12 @@ reached it, so only the first is shown.
 | The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.7 ms (10 of 10 from the cache); 86 ms without | 72 ms |
 | A different 3,000-token document each time, first token | 349 ms | 371 ms |
 
-**JSON that must match a schema**, 16 order extractions:
+**Orders read from messages** (JSON that must match a schema), 16 orders:
 
 | | Oragon | Ollama, 16 parallel |
 |---|---|---|
-| 1 at once | 2.2 a second, 16 of 16 valid | 1.6 a second, 16 of 16 valid |
-| 8 at once | 5.0 a second, 16 of 16 valid | 1.9 a second, 16 of 16 valid |
+| 1 at once | 2.2 a second, 16 of 16 right | 1.6 a second, 16 of 16 right |
+| 8 at once | 5.0 a second, 16 of 16 right | 1.9 a second, 16 of 16 right |
 
 **Conversations**: 4 at once, 5 turns each. First token on turns 2 to 5, p50 / p95: Oragon 23 / 41 ms, Oragon with `session=` 22 / 54 ms, Ollama 40 / 83 ms.
 
@@ -336,7 +336,7 @@ so every request was answered.
 
 **Mixed traffic**:
 
-| At once | | Tokens per second | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
+| At once | | Text per second (tokens) | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
 |---|---|---|---|---|---|---|
 | 8 | Oragon, 16 lanes | 85 (63 to 107) | 264 / 10,442 / 10,442 ms | 13.8 / 13.8 s | 16 of 16 | 1.6 GB |
 | 8 | Ollama, 16 parallel | 40 (37 to 42) | 358 / 19,444 / 19,444 ms | 28.9 / 28.9 s | 16 of 16 | 2.8 GB |
@@ -367,12 +367,12 @@ so every request was answered.
 | The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.4 ms (0.3 to 0.6) (20 of 20 from the cache); 110 ms without | 110 ms |
 | A different 3,000-token document each time, first token | 4,138 ms (4,112 to 4,164) | 14,421 ms (14,416 to 14,426) |
 
-**JSON that must match a schema**, 16 order extractions:
+**Orders read from messages** (JSON that must match a schema), 16 orders:
 
 | | Oragon | Ollama, 16 parallel |
 |---|---|---|
-| 1 at once | 1.3 a second, 16 of 16 valid | 1.2 a second, 16 of 16 valid |
-| 8 at once | 2.5 a second (2.5 to 2.6), 16 of 16 valid | 1.3 a second (1.2 to 1.3), 16 of 16 valid |
+| 1 at once | 1.3 a second, 16 of 16 right | 1.2 a second, 16 of 16 right |
+| 8 at once | 2.5 a second (2.5 to 2.6), 16 of 16 right | 1.3 a second (1.2 to 1.3), 16 of 16 right |
 
 **Conversations**: 4 at once, 5 turns each. First token on turns 2 to 5, p50 / p95: Oragon 110 / 244 ms, Oragon with `session=` 101 / 170 ms, Ollama 293 / 512 ms.
 

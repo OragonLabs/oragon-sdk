@@ -7,7 +7,7 @@
 <p align="center">
   <b>面向生产环境的大模型（LLM）与语音推理引擎。</b><br>
   为大量并发用户提供对话、工具、JSON 和语音智能体，运行在你自己的 CPU 或 GPU 上。<br>
-  <b>CPU 上达 Ollama 吞吐量的 2.2 倍</b>（16 个并发用户，同一模型文件）。
+  <b>CPU 上达 Ollama 吞吐量的 2.2 倍</b>（16 个并发请求，同一模型文件）。
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@ print(reply.choices[0].message.content)
 | 仅 CPU | **222** | 100 |
 | NVIDIA T4，Oragon 运行于 vLLM | **2,059** | 748 |
 
-<sub>每秒 token 数，16 个并发</sub>
+<sub>每秒写出的文本量（token），16 个并发请求</sub>
 
 仅用 CPU 同时发出 2,000 个请求：Oragon 全部答复（19 分钟）；Ollama 在 10 分钟时仍有 1,546 个未答复。语音：Oragon 说出第一个词用时 158 毫秒，Ollama 为 187 毫秒（Apple M4）。
 

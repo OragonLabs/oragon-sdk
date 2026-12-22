@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" role="img" aria-labelledby="title desc">
 <title id="title">Oragon and Ollama on the same machine and model, scenario by scenario</title>
-<desc id="desc">Oragon, 16 lanes, shared system prompt: 1 at once 118 tok/s (first token p95 76 ms), 2 at once 148 tok/s (first token p95 152 ms), 4 at once 164 tok/s (first token p95 261 ms), 8 at once 193 tok/s (first token p95 501 ms), 16 at once 222 tok/s (first token p95 1,015 ms), 32 at once 206 tok/s (first token p95 6,718 ms). 2,000 requests at once: every one answered in 19.0 min, 0 never answered. Ollama, 16 parallel, shared system prompt: 1 at once 74 tok/s (first token p95 162 ms), 2 at once 48 tok/s (first token p95 4,232 ms), 4 at once 66 tok/s (first token p95 4,533 ms), 8 at once 100 tok/s (first token p95 829 ms), 16 at once 100 tok/s (first token p95 1,796 ms), 32 at once 99 tok/s (first token p95 13,352 ms). 2,000 requests at once: every one answered in 10.1 min, 1,550 never answered. First request with the system prompt: Oragon with warm_prompt 111 ms, Oragon without 1,652 ms, Ollama with the model preloaded 3,640 ms. The same question again: Oragon with answer_cache 0.4 ms in the 2 of 2 rounds its cache served, Ollama 110 ms. JSON that must match a schema: Oragon, 16 lanes 2.5 per s, Ollama, 16 parallel 1.3 per s.</desc>
+<desc id="desc">Oragon, 16 lanes, shared system prompt: 1 at once 118 tok/s (first token p95 76 ms), 2 at once 148 tok/s (first token p95 152 ms), 4 at once 164 tok/s (first token p95 261 ms), 8 at once 193 tok/s (first token p95 501 ms), 16 at once 222 tok/s (first token p95 1,015 ms), 32 at once 206 tok/s (first token p95 6,718 ms). 2,000 requests at once: every one answered in 19.0 min, 0 never answered. Ollama, 16 parallel, shared system prompt: 1 at once 74 tok/s (first token p95 162 ms), 2 at once 48 tok/s (first token p95 4,232 ms), 4 at once 66 tok/s (first token p95 4,533 ms), 8 at once 100 tok/s (first token p95 829 ms), 16 at once 100 tok/s (first token p95 1,796 ms), 32 at once 99 tok/s (first token p95 13,352 ms). 2,000 requests at once: every one answered in 10.1 min, 1,550 never answered. First request with the system prompt: Oragon with warm_prompt 111 ms, Oragon without 1,652 ms, Ollama with the model preloaded 3,640 ms. The same question again: Oragon with answer_cache 0.4 ms in the 2 of 2 rounds its cache served, Ollama 110 ms. Orders read from messages: Oragon, 16 lanes 2.5 per s, Ollama, 16 parallel 1.3 per s.</desc>
 <style>
 .surface { fill: #ffffff; }
 .ink { fill: #191919; }
@@ -30,7 +30,7 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="42.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes</text>
 <rect x="178" y="42" width="12" height="12" rx="2" class="s2" stroke="none"/>
 <text x="196.0" y="52.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel</text>
-<text x="64.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Total tokens per second</text>
+<text x="64.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Text per second (tokens)</text>
 <text x="64.0" y="108.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">1,577-token shared system prompt, higher is better</text>
 <line x1="64" x2="300" y1="310.0" y2="310.0" class="axis"/>
 <text x="58.0" y="314.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">0</text>
@@ -67,7 +67,7 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="308.0" y="216.2" class="ink" font-size="11" text-anchor="start" font-weight="normal">206 tok/s</text>
 <rect x="296.0" y="258.8" width="8" height="8" rx="2" class="s2"/>
 <text x="308.0" y="266.8" class="ink" font-size="11" text-anchor="start" font-weight="normal">99 tok/s</text>
-<text x="416.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">First token, 95th percentile</text>
+<text x="416.0" y="90.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Time to first word, 95th percentile</text>
 <text x="416.0" y="108.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">same requests, lower is better</text>
 <line x1="416" x2="652" y1="310.0" y2="310.0" class="axis"/>
 <text x="410.0" y="314.0" class="ink-2" font-size="11" text-anchor="end" font-weight="normal">0</text>
@@ -115,7 +115,7 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="768.0" y="242.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">declined requests kept and resent by the client</text>
 <text x="768.0" y="258.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">never answered: still waiting at the 10-minute limit</text>
 <text x="64.0" y="394.0" class="ink" font-size="14" text-anchor="start" font-weight="600">First request with the long prompt</text>
-<text x="64.0" y="412.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">first token, lower is better</text>
+<text x="64.0" y="412.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">time to first word, lower is better</text>
 <line x1="64" x2="64" y1="424" y2="550" class="axis"/>
 <text x="70.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, warm_prompt</text>
 <path d="M64.0,444.0 h1.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-1.3 z" class="s1" stroke="none"/>
@@ -135,13 +135,13 @@ text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
 <text x="422.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama</text>
 <path d="M416.0,486.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s2" stroke="none"/>
 <text x="597.4" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">110 ms</text>
-<text x="768.0" y="394.0" class="ink" font-size="14" text-anchor="start" font-weight="600">JSON that must match a schema</text>
+<text x="768.0" y="394.0" class="ink" font-size="14" text-anchor="start" font-weight="600">Orders read from messages</text>
 <text x="768.0" y="412.0" class="ink-2" font-size="12" text-anchor="start" font-weight="normal">8 at once, per second, higher is better</text>
 <line x1="768" x2="768" y1="424" y2="508" class="axis"/>
-<text x="774.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes: 16 of 16 valid</text>
+<text x="774.0" y="438.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Oragon, 16 lanes: 16 of 16 right</text>
 <path d="M768.0,444.0 h171.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-171.4 z" class="s1" stroke="none"/>
 <text x="949.4" y="457.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">2.5 per s</text>
-<text x="774.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel: 16 of 16 valid</text>
+<text x="774.0" y="480.0" class="ink" font-size="12" text-anchor="start" font-weight="normal">Ollama, 16 parallel: 16 of 16 right</text>
 <path d="M768.0,486.0 h84.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-84.4 z" class="s2" stroke="none"/>
 <text x="862.4" y="499.0" class="ink" font-size="11" text-anchor="start" font-weight="normal">1.3 per s</text>
 <text x="24.0" y="586.0" class="ink-2" font-size="11" text-anchor="start" font-weight="normal">Apple M4, CPU only, 16 GB · Oragon 0.1.11 (SDK and engine) · Ollama 0.40.19 · medians of 2 rounds · 2026-12-20</text>

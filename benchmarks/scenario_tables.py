@@ -80,7 +80,7 @@ def main() -> int:
             f"{number(median_of(l, lambda x: x['peak_memory_mb']) / 1024, 1)} GB |")
 
     out += ["", "**Mixed traffic**:", "",
-            "| At once | | Tokens per second | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |",
+            "| At once | | Text per second (tokens) | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |",
             "|---|---|---|---|---|---|---|"]
     for n in sorted({row["at_once"] for run in o_best for row in run["mixed"]}):
         for name, runs in ((oragon, o_best), (ollama, l_best)):
@@ -139,13 +139,13 @@ def main() -> int:
 
     def js(runs, n):
         return [at(r["json_schema"], n) for r in runs]
-    out += ["", "**JSON that must match a schema**, 16 order extractions:", "", f"| | Oragon | {ollama} |", "|---|---|---|"]
+    out += ["", "**Orders read from messages** (JSON that must match a schema), 16 orders:", "", f"| | Oragon | {ollama} |", "|---|---|---|"]
     for n in sorted({row["at_once"] for run in o_best for row in run["json_schema"]}):
         o, l = js(o_best, n), js(l_best, n)
         out.append(f"| {n} at once | {figure([x['answers_per_second'] for x in o], 1, ' a second')}, "
-                   f"{min(x['valid'] for x in o)} of {o[0]['requests']} valid | "
+                   f"{min(x['valid'] for x in o)} of {o[0]['requests']} right | "
                    f"{figure([x['answers_per_second'] for x in l], 1, ' a second')}, "
-                   f"{min(x['valid'] for x in l)} of {l[0]['requests']} valid |")
+                   f"{min(x['valid'] for x in l)} of {l[0]['requests']} right |")
 
     def conv(runs, key):
         return statistics.median(r[key]["later_turns_ttft_ms_p50"] for r in runs)

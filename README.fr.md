@@ -7,7 +7,7 @@
 <p align="center">
   <b>Moteur d'inférence de niveau production pour les LLM et la voix.</b><br>
   Conversation, outils, JSON et agents vocaux pour de nombreux utilisateurs à la fois, sur votre CPU ou GPU.<br>
-  <b>2,2 × le débit d'Ollama sur CPU</b> avec 16 utilisateurs simultanés, même fichier de modèle.
+  <b>2,2 × le débit d'Ollama sur CPU</b> avec 16 requêtes à la fois, même fichier de modèle.
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@ Même fichier de modèle, même machine, un moteur à la fois, 16 voies des deux
 | CPU seul | **222** | 100 |
 | NVIDIA T4, Oragon sur vLLM | **2,059** | 748 |
 
-<sub>Tokens par seconde, 16 à la fois</sub>
+<sub>Texte écrit par seconde (tokens), 16 requêtes à la fois</sub>
 
 2 000 requêtes à la fois sur CPU seul : Oragon les a toutes servies (19 min) ; Ollama en laissait 1 546 sans réponse au bout de 10 min. Voix : premier mot entendu en 158 ms pour Oragon, 187 ms pour Ollama (Apple M4).
 
