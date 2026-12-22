@@ -149,12 +149,25 @@ client.audio.speak("Your order ships on March 3rd.").save("order.wav")
 
 from oragon.voice import LocalAudio   # pip install "oragon[voice]"
 
-with client.voice.open(instructions="You book tables at Mama's Kitchen.") as call:
+def find_table(people: int, time: str) -> str:
+    """Find a free table."""
+    return f"a table for {people} at {time}, by the window"
+
+with client.voice.open(instructions="You book tables at Mama's Kitchen.", tools=[find_table]) as call:
     with LocalAudio(call):            # this computer's microphone and speaker
         for event in call.events():
             if event.type == "reply_text":
                 print(event.text)
 ```
+
+A restaurant's phone line that books tables:
+
+| The caller | The agent |
+|---|---|
+| "A table for four at 8pm?" | Usually runs `find_table`, then answers out loud |
+| Talks over it | Goes quiet, typically in about 0.1 s, and listens |
+| Says "mm-hm" | Usually keeps talking |
+| Pauses to think | Usually waits until they have finished |
 
 ![client.audio.speak turns a sentence into a WAV file](docs/media/speak.gif)
 ![A voice call as its event stream: the caller's words, then the spoken reply's text](docs/media/voice-call.gif)
@@ -182,11 +195,45 @@ Guides: [speech](docs/speech.md), [voice](docs/voice.md),
 |---|---|
 | `response_schema=` | Data that matches the schema, or `ExtractionError` |
 | `response_format={"type": "choice", ...}` | Exactly one of your labels, or `matched=False` |
-| `DocumentQA(...).ask()` | A cited answer checked against its sources, or `refused=True` |
+| `DocumentQA(...).ask()` | An answer from your documents, often with the passage it came from, or `refused=True` when they don't cover it |
 
 ![An invoice sentence comes back as JSON that matches the schema](docs/media/structured.gif)
 ![Four support messages each get one team label, and an off-topic one goes to a person](docs/media/decide.gif)
 ![A handbook question gets a cited answer, and a question it does not cover is refused](docs/media/documents.gif)
+
+**A handbook bot that won't make things up:**
+
+```python
+from oragon.rag import DocumentQA, EngineRetriever, ingest
+
+client = Oragon(engine=Engine.EMBEDDED, model=LocalModel.QWEN2_5_1_5B, embed_model="embed-small")
+docs = EngineRetriever(index="handbook")
+ingest(["handbook.md"], docs)
+qa = DocumentQA(client, model=LocalModel.QWEN2_5_1_5B, retriever=docs)
+
+qa.ask("How many vacation days do new hires get?").text   # for example "New hires receive 25 vacation days per year."
+qa.ask("What is the CEO's salary?").refused               # usually True: the handbook doesn't say
+```
+
+**Orders from customer messages:**
+
+```python
+from oragon import system, user
+
+ORDER = {"type": "object", "required": ["customer", "product", "quantity", "is_order"],
+         "properties": {"customer": {"type": "string"}, "product": {"type": "string"},
+                        "quantity": {"type": "integer"}, "is_order": {"type": "boolean"}}}
+
+order = client.chat.generate(
+    messages=[system("is_order is true only if they ask to buy something."),
+              user("Hi, it's Ada. Can I get 2 blue shirts, size M?")],
+    response_schema=ORDER)
+# for example {'customer': 'Ada', 'product': 'blue shirts', 'quantity': 2, 'is_order': True}
+```
+
+Every reply has exactly these fields and types. The values are the model's
+reading of the message: a small model can misread one (in our test, a thank-you
+note came back with `is_order` true), so check before you act on it.
 
 Guides: [structured output](docs/structured-output.md),
 [documents](docs/documents.md).
