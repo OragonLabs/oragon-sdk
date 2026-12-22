@@ -103,6 +103,23 @@ Ollama가 앞서는 부분: Apple GPU에서 말하기 시작한 뒤 음성 생�
 
 요청은 레인에서 함께 배칭되어 실행됩니다. 모든 레인이 차면 제한된 큐에서 기다리고, 큐가 가득 차면 즉시 재시도 가능한 "busy"(HTTP `429`)를 돌려주며 SDK가 대신 재시도합니다.
 
+## 서버 하나, 앱 여러 개
+
+한 병원이 Oragon 서버 한 대로 두 앱을 운영합니다. 웹사이트의 공개 챗봇과 직원용 도구입니다. 앱마다 자체 키와 한도(`max_inflight`: 동시에 처리하는 답변 수, `requests_per_minute`: 분당 요청 수)가 있어서, 사이트가 붐벼도 직원용 도구는 느려지지 않습니다. 유출된 키는 다른 키에 영향 없이 삭제할 수 있습니다.
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+전체 예시: [영문 README](README.md#one-server-many-apps).
+
 ## 플랫폼
 
 |  | GPU | CPU |

@@ -103,6 +103,23 @@ Ollama が先行する点：Apple GPU 上で話し始めた後の音声生成が
 
 リクエストはレーンで並べてバッチ実行されます。すべてのレーンが埋まると上限付きのキューで待ち、キューが満杯ならすぐに再試行可能な「busy」（HTTP `429`）を返し、SDK が再試行します。
 
+## 1 台のサーバー、複数のアプリ
+
+あるクリニックは 1 台の Oragon サーバーで 2 つのアプリを動かしています。サイト上の公開チャットボットと、スタッフ用ツールです。アプリごとに専用のキーと上限（`max_inflight`：同時に処理する回答数、`requests_per_minute`：1 分あたりのリクエスト数）があるので、サイトが混んでもスタッフ側は遅くなりません。漏れたキーは、ほかのキーに影響を与えずに削除できます。
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+完全な例：[英語の README](README.md#one-server-many-apps)。
+
 ## プラットフォーム
 
 |  | GPU | CPU |

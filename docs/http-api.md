@@ -26,6 +26,37 @@ client = OpenAI(base_url="http://my-server:8080/v1", api_key=TOKEN)
 client.chat.completions.create(model="qwen2.5-1.5b", messages=[...])
 ```
 
+## One key per app
+
+Several apps sharing one server each get their own key, from a JSON file:
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+Each app sends its own key as a bearer token, exactly as above.
+
+| Field | What it does |
+|---|---|
+| `key` | The secret the app sends |
+| `tenant` | The app's name, shown in errors and, on a paid plan, in usage on the Deployment page |
+| `max_inflight` | Optional. How many of this app's requests run at once; more wait their turn |
+| `requests_per_minute` | Optional. How many this app may start a minute; past it, a request is refused (`rate_limited`) with how long to wait, and nothing was generated |
+
+- A request with no key or an unlisted one is refused (401).
+- With `--auth-keys`, `--expose` creates no extra token. `ORAGON_AUTH_TOKEN`
+  can be set as well, for one more caller with no limits.
+- To revoke a key, delete its line and restart the server.
+- Keep the file readable only by the user the server runs as. A file that
+  does not parse stops the server from starting.
+
 ## Routes
 
 | Route | What it is |

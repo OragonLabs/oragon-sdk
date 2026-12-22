@@ -103,6 +103,23 @@ Riconoscimento vocale (file o dal vivo), sintesi vocale e agenti vocali full dup
 
 Le richieste girano affiancate in corsie, raggruppate in lotti. Quando tutte le corsie sono occupate aspettano in una coda limitata; quando la coda è piena la richiesta viene respinta subito con un "occupato" da ripetere (HTTP `429`), e l'SDK la ripete per te.
 
+## Un server, molte app
+
+Una clinica usa un solo server Oragon per due app: un chatbot pubblico sul sito e uno strumento per il personale. Ogni app ha la sua chiave e i suoi limiti (`max_inflight`: risposte contemporanee; `requests_per_minute`: richieste al minuto), così un sito molto visitato non rallenta mai il personale. Una chiave trapelata si elimina senza toccare le altre.
+
+```json
+{"keys": [
+  {"key": "web-chat-key", "tenant": "website-chatbot", "max_inflight": 2, "requests_per_minute": 60},
+  {"key": "staff-key",    "tenant": "staff-tool"}
+]}
+```
+
+```sh
+oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
+```
+
+Esempio completo: [README in inglese](README.md#one-server-many-apps).
+
 ## Piattaforme
 
 |  | GPU | CPU |
