@@ -25,7 +25,7 @@ shasum -a 256 qwen2.5-0.5b-instruct-q4_k_m.gguf   # or check a file you download
 
 Pass the file to a script with `--gguf` so Oragon and Ollama load the very same
 file, rather than each runtime's own download. From now on each result file
-records the model file's name, size and SHA-256 (`model_file`). The NVIDIA vLLM result
+records the model file's name, size and SHA-256 (`model_file`). The NVIDIA T4 result
 ran Qwen/Qwen2.5-0.5B-Instruct's original 16-bit weights against Ollama's
 4-bit `qwen2.5:0.5b`, as its chart says.
 
@@ -243,8 +243,7 @@ For one request alone the two generate at about the same speed: 191 against
 
 ### On an NVIDIA T4
 
-On NVIDIA GPUs Oragon uses its vLLM engine (`pip install "oragon[gpu]"`,
-`oragon serve MODEL --gpu auto`). Kaggle T4, 20 December 2026, Oragon 0.1.11
+On NVIDIA GPUs: `pip install "oragon[gpu]"`, then `oragon serve MODEL --gpu auto`. Kaggle T4, 20 December 2026, Oragon 0.1.11
 with `--gpu auto --lanes 16` (Qwen2.5-0.5B, 16-bit) against Ollama 0.40.25 with
 `OLLAMA_NUM_PARALLEL=16` (qwen2.5:0.5b, 4-bit), one at a time, 128 tokens per
 answer, 3 waves per level ([result](results/kaggle-t4-vllm-vs-ollama.json),
@@ -259,7 +258,7 @@ answer, 3 waves per level ([result](results/kaggle-t4-vllm-vs-ollama.json),
 | 16 | **2,059** | 748 | **83** / 135 ms |
 | 32 | **2,019** | 730 | **1,051** / 2,630 ms |
 
-Memory: Oragon 5.1 GB (vLLM reserves memory up front), Ollama 1.5 GB.
+Memory: Oragon 5.1 GB (it reserves GPU memory up front), Ollama 1.5 GB.
 
 ### CPU only
 

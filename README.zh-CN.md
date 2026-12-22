@@ -78,7 +78,7 @@ print(reply.choices[0].message.content)
 |---|---|---|
 | Apple M4 GPU | **721** | 496 |
 | 仅 CPU | **222** | 100 |
-| NVIDIA T4，Oragon 运行于 vLLM | **2,059** | 748 |
+| NVIDIA T4 | **2,059** | 748 |
 
 <sub>每秒写出的文本量（token），16 个并发请求</sub>
 

@@ -78,7 +78,7 @@ Même fichier de modèle, même machine, un moteur à la fois, 16 voies des deux
 |---|---|---|
 | GPU Apple M4 | **721** | 496 |
 | CPU seul | **222** | 100 |
-| NVIDIA T4, Oragon sur vLLM | **2,059** | 748 |
+| NVIDIA T4 | **2,059** | 748 |
 
 <sub>Texte écrit par seconde (tokens), 16 requêtes à la fois</sub>
 

@@ -78,7 +78,7 @@ print(reply.choices[0].message.content)
 |---|---|---|
 | Apple M4 GPU | **721** | 496 |
 | CPU のみ | **222** | 100 |
-| NVIDIA T4、vLLM 上の Oragon | **2,059** | 748 |
+| NVIDIA T4 | **2,059** | 748 |
 
 <sub>1 秒あたりに書くテキスト量（トークン）、同時 16 リクエスト</sub>
 

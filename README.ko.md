@@ -78,7 +78,7 @@ print(reply.choices[0].message.content)
 |---|---|---|
 | Apple M4 GPU | **721** | 496 |
 | CPU 전용 | **222** | 100 |
-| NVIDIA T4, vLLM 위의 Oragon | **2,059** | 748 |
+| NVIDIA T4 | **2,059** | 748 |
 
 <sub>초당 작성하는 텍스트(토큰), 동시 요청 16개</sub>
 

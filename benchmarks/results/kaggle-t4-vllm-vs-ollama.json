@@ -9,7 +9,7 @@
   "chip": "Kaggle T4, 4 CPUs"
  },
  "models": {
-  "oragon": "Qwen2.5-0.5B 16-bit on vLLM",
+  "oragon": "Qwen2.5-0.5B 16-bit",
   "ollama": "qwen2.5:0.5b 4-bit"
  },
  "same_file": false,
