@@ -6,6 +6,32 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.13
+
+**Every start says where it runs.** One line, shown by default: "Oragon:
+running on the GPU (Apple M4, 11.8 GiB)", "running on the CPU (16 cores). No
+GPU found.", or "running on the CPU, as asked (cpu=True)". `oragon serve` opens
+with the same, and `/v1/status` reports it as `runs_on`. An NVIDIA card left
+unused is still named, with the reason.
+
+**`client.embeddings` on the built-in engine.** `client.embeddings.create(texts)`
+and `client.embeddings.rerank(query, documents)` now work with
+`Oragon(engine=Engine.EMBEDDED, ...)`, the same calls as with `base_url=`. The
+vectors come from the engine's embedding model (`embed_model=`); asking for a
+different model is refused by name.
+
+**`activate` honours `ORAGON_LICENSE_SERVER`.** Like everything else that uses
+a key: `--server`, then `$ORAGON_LICENSE_SERVER`, then Oragon's server.
+
+**`engine="shared"` on the free engine says what to do.** It raises
+`PaidPlanRequiredError` (the shared engine is part of the paid plans; use
+`engine="embedded"`, up to 16 at once, free) instead of failing as the engine
+exits.
+
+**`oragon serve` works beside an app on the shared engine.** When an app
+already runs the shared engine for a model, `oragon serve` for the same model
+serves over HTTP and says so, instead of failing to start.
+
 ## 0.1.12
 
 **`oragon serve --auth-keys FILE`.** One key per application, each with its

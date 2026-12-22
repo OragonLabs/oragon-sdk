@@ -648,6 +648,9 @@ class Oragon:
             self.chat = LocalChatClient(self._local_engine)
             self.audio = LocalAudioClient(self._speech_engine)
             self.voice = LocalVoiceClient(self._voice_engine)
+            from .local.embeddings import LocalEmbeddingsClient
+
+            self.embeddings = LocalEmbeddingsClient(self._local_engine)
             return
 
         self._local_engine = None
@@ -926,6 +929,9 @@ class AsyncOragon:
                 LocalAudioClient(self._speech_engine), executor=self._pool
             )
             self.voice = AsyncLocalVoiceClient(LocalVoiceClient(self._voice_engine), executor=self._pool)
+            from .local.embeddings import LocalEmbeddingsClient
+
+            self.embeddings = LocalEmbeddingsClient(self._local_engine)
             return
 
         self._local_engine = None
