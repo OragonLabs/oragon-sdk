@@ -102,7 +102,8 @@ Voice ran Oragon on the CPU against Ollama on the Apple GPU. Charts:
 
 | | |
 |---|---|
-| **Chat** | Streaming, tools, MCP and an OpenAI-compatible API |
+| **Chat** | Streaming, MCP and an OpenAI-compatible API |
+| **Agents that call your functions** | Pass plain Python functions; chat and voice agents call them when a request needs one |
 | **Voice agents** | Calls that listen, think and answer out loud; by phone or browser on paid plans |
 | **Speech to text** | Files or live audio, with timed words and clean transcripts |
 | **Text to speech** | Natural voices, streamed as they are made |
@@ -128,6 +129,29 @@ print(reply.choices[0].message.content)
 ```
 
 ![A Python script streams a chat answer word by word from a local model](docs/media/chat.gif)
+
+## Agents that call your functions
+
+Give the agent plain Python functions. It calls one when the request needs it,
+and answers with the result.
+
+```python
+def order_status(order_id: str) -> dict:
+    """Where an order is, by its number."""
+    return {"order_id": order_id, "status": "shipped", "arrives": "Thursday"}
+
+reply = client.chat.act(messages="Hi, where is my order 1042?", tools=[order_status])
+```
+
+What happened when we ran it (`qwen2.5-1.5b`; replies vary):
+
+| Message | The agent |
+|---|---|
+| "Hi, where is my order 1042?" | Called `order_status("1042")`, then: "Your order 1042 has been shipped and is expected to arrive on Thursday." |
+| "What are your opening hours?" | Called no tool, and answered directly |
+
+Voice agents take the same functions (`client.voice.open(tools=[...])`): see the
+restaurant line below. Also MCP tool servers: [docs/mcp.md](docs/mcp.md).
 
 ## Speech and voice
 
@@ -168,6 +192,11 @@ A restaurant's phone line that books tables:
 | Talks over it | Goes quiet, typically in about 0.1 s, and listens |
 | Says "mm-hm" | Usually keeps talking |
 | Pauses to think | Usually waits until they have finished |
+
+What happened when we ran it (`qwen2.5-1.5b`): the caller said "Hi, can I book a
+table for four people at 8 p.m. tonight?"; the agent called
+`find_table(4, "8 p.m.")` and said "I found a table for four people at 8 p.m. by
+the window. Would you like to proceed with this booking?"
 
 ![client.audio.speak turns a sentence into a WAV file](docs/media/speak.gif)
 ![A voice call as its event stream: the caller's words, then the spoken reply's text](docs/media/voice-call.gif)
