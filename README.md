@@ -58,7 +58,7 @@
 </p>
 
 <p align="center">
-  <a href="#oragon-against-ollama"><img src="docs/media/at-a-glance.svg" width="860" alt="Oragon and Ollama, same model file, same machine, both at 16 lanes, on an Apple M4 GPU, an NVIDIA T4 GPU and the Apple M4's CPU only: tokens per second, JSON that must match a schema, memory during 2,000 requests at once, start to the first word, the first request with a long prompt and the same question again"></a>
+  <a href="#oragon-against-ollama"><img src="docs/media/at-a-glance.svg" width="860" alt="Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 with Oragon on vLLM (2,059 and 748) and CPU only (222 and 100); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only"></a>
 </p>
 
 ---
@@ -78,6 +78,7 @@ Built on [llama.cpp and vLLM](docs/built-on.md).
 
 **Oragon is ahead**
 - 2.2× more text per second on CPU
+- NVIDIA GPU (vLLM engine): 2.8× more text per second at 16 at once
 - 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
 - Speech to text on a Mac: fewer errors (7.3% vs 8.1%), 2.4× faster
 - Text to speech: first word sooner (158 vs 187 ms)
@@ -87,12 +88,14 @@ Built on [llama.cpp and vLLM](docs/built-on.md).
 **Ollama is ahead**
 - Its voice speaks 4.7× faster once started (Apple GPU only)
 - Its own transcriber catches every word of its voice (Oragon's: 1.6% missed)
-- NVIDIA T4, 32 at once: 553 vs 503 tokens a second
+- NVIDIA GPU: one request alone (238 vs 173 tokens a second), and less memory (1.5 vs 5.1 GB; vLLM reserves memory up front)
 - Apple M4 GPU: 2,000 requests done sooner (5.6 vs 6.9 min), and mixed short and long prompts at 32 at once
 
+On NVIDIA GPUs Oragon uses vLLM (`pip install "oragon[gpu]"`); on the CPU and
+Apple GPU, llama.cpp.
 Voice ran Oragon on the CPU against Ollama on the Apple GPU. Charts:
 [Apple M4 GPU](docs/media/benchmark-vs-ollama.svg),
-[NVIDIA T4](docs/media/benchmark-vs-ollama-t4.svg),
+[NVIDIA T4 (vLLM)](docs/media/benchmark-vllm-vs-ollama-t4.svg),
 [CPU only](docs/media/benchmark-vs-ollama-cpu.svg). Every script:
 [benchmarks/](benchmarks/README.md).
 
@@ -269,14 +272,15 @@ flowchart LR
 A request that cannot start in time gets a `429` at once, and the SDK
 retries it. Up to 16 lanes free; more than 16 needs a paid plan. See [docs/many-requests.md](docs/many-requests.md).
 
-The same scenarios on three machines, both at 16 lanes:
+Both at 16 requests at once. NVIDIA: Oragon's vLLM engine (16-bit model) vs
+Ollama (4-bit file):
 
 | | Text per second (tokens), 1 / 16 / 32 at once | 2,000 requests at once | Orders read from messages, per second, 8 at once |
 |---|---|---|---|
 | Apple M4 GPU, Oragon | **259 / 721 / 723** | all answered in 6.9 min | **5.5 a second** |
 | Apple M4 GPU, Ollama | 155 / 496 / 569 | all answered in **5.6 min** | 2.2 a second |
-| NVIDIA T4 (Kaggle), Oragon | **388 / 553** / 503 | all answered in **3.4 min** | **5.0 a second** |
-| NVIDIA T4 (Kaggle), Ollama | 236 / 525 / **553** | all answered in 3.6 min | 1.9 a second |
+| NVIDIA T4 (Kaggle), Oragon on vLLM | 173 / **2,059 / 2,019** | not measured | not measured |
+| NVIDIA T4 (Kaggle), Ollama | **238** / 748 / 730 | not measured | not measured |
 | Apple M4, CPU only, Oragon | **118 / 222 / 206** | **all answered** in 19 min | **2.5 a second** |
 | Apple M4, CPU only, Ollama | 74 / 100 / 99 | 1,546 still waiting at 10 min | 1.3 a second |
 
@@ -284,11 +288,7 @@ The same scenarios on three machines, both at 16 lanes:
 
 ![Apple M4 GPU: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama.svg)
 
-**NVIDIA T4 GPU**
-
-![NVIDIA T4 GPU on Kaggle: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once, the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama-t4.svg)
-
-**NVIDIA T4 GPU, Oragon on vLLM**
+**NVIDIA T4 GPU (Oragon on vLLM)**
 
 ![NVIDIA T4 GPU, one at a time: Oragon on vLLM (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (173 and 238 at 1, 2,059 and 748 at 16, 2,019 and 730 at 32), time to first token, and peak memory (5.1 and 1.5 GB)](docs/media/benchmark-vllm-vs-ollama-t4.svg)
 
@@ -402,8 +402,8 @@ Guides: [any server](docs/any-server.md),
 | Linux arm64 (same systems) | ❌ | ✅ |
 | Windows | not yet | not yet |
 
-Python 3.9 to 3.13. No GPU needed; one is used when it is there. On NVIDIA,
-Oragon can run on vLLM: `pip install "oragon[gpu]"`, then
+Python 3.9 to 3.13. No GPU needed; one is used when it is there. On NVIDIA
+GPUs, use the vLLM engine: `pip install "oragon[gpu]"`, then
 `oragon serve MODEL --gpu auto`. Servers,
 Docker, Kubernetes and offline sites: [docs/deploy.md](docs/deploy.md) and
 [deploy/](deploy/).

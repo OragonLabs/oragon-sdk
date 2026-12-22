@@ -77,7 +77,6 @@ Même fichier de modèle, même machine, un moteur à la fois, 16 voies des deux
 | Machine | Oragon | Ollama |
 |---|---|---|
 | GPU Apple M4 | **721** | 496 |
-| NVIDIA T4 | **553** | 525 |
 | CPU seul | **222** | 100 |
 | NVIDIA T4, Oragon sur vLLM | **2,059** | 748 |
 

@@ -241,7 +241,31 @@ What Ollama adds, as measured here:
 For one request alone the two generate at about the same speed: 191 against
 175 tokens a second with the 0.5B model, 86 each with the 1.5B.
 
-### On an NVIDIA T4
+### On an NVIDIA T4, Oragon on vLLM
+
+On NVIDIA GPUs Oragon uses its vLLM engine (`pip install "oragon[gpu]"`,
+`oragon serve MODEL --gpu auto`). Kaggle T4, 20 December 2026, Oragon 0.1.11
+with `--gpu auto --lanes 16` (Qwen2.5-0.5B, 16-bit) against Ollama 0.40.25 with
+`OLLAMA_NUM_PARALLEL=16` (qwen2.5:0.5b, 4-bit), one at a time, 128 tokens per
+answer, 3 waves per level ([result](results/kaggle-t4-vllm-vs-ollama.json),
+[chart](../docs/media/benchmark-vllm-vs-ollama-t4.svg)). Not the same file.
+
+| At once | Text per second, Oragon | Text per second, Ollama | First word, Oragon / Ollama (median) |
+|---|---|---|---|
+| 1 | 173 | **238** | 24 / **16** ms |
+| 2 | **356** | 62 | 35 / **24** ms |
+| 4 | **644** | 503 | 52 / **39** ms |
+| 8 | **1,181** | 580 | 70 / **68** ms |
+| 16 | **2,059** | 748 | **83** / 135 ms |
+| 32 | **2,019** | 730 | **1,051** / 2,630 ms |
+
+Memory: Oragon 5.1 GB (vLLM reserves memory up front), Ollama 1.5 GB.
+
+### On an NVIDIA T4, llama.cpp engine
+
+For the record: the same T4 with Oragon's llama.cpp engine, the same model
+file on both. On NVIDIA GPUs, use the vLLM engine above.
+
 
 The same script on a Kaggle machine with an NVIDIA Tesla T4 and 4 CPUs, 20
 December 2026, Oragon 0.1.11 against Ollama 0.40.25, 16 lanes on
