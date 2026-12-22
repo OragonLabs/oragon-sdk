@@ -124,8 +124,8 @@ oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS, Apple 실리콘 | Apple GPU | 지원 |
-| Linux x86-64 (Ubuntu, Debian, Red Hat, Fedora) | CUDA, Vulkan | 지원 |
-| Linux arm64 | ❌ | 지원 |
+| Linux, Intel·AMD 프로세서 (x86-64: Ubuntu, Debian, Red Hat, Fedora) | NVIDIA(CUDA), Vulkan | 지원 |
+| Linux, ARM 프로세서 (arm64: AWS Graviton, Raspberry Pi) | 현재는 CPU만 | 지원 |
 | Windows | 아직 미지원 | 아직 미지원 |
 
 Python 3.9 ~ 3.13. GPU가 없어도 되며, 있으면 사용합니다.

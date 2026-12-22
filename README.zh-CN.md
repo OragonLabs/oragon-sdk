@@ -124,8 +124,8 @@ oragon serve qwen2.5-1.5b --expose --auth-keys keys.json
 |  | GPU | CPU |
 |---|:---:|:---:|
 | macOS，Apple 芯片 | Apple GPU | 支持 |
-| Linux x86-64（Ubuntu、Debian、Red Hat、Fedora） | CUDA、Vulkan | 支持 |
-| Linux arm64 | ❌ | 支持 |
+| Linux，Intel/AMD 处理器（x86-64：Ubuntu、Debian、Red Hat、Fedora） | NVIDIA（CUDA）、Vulkan | 支持 |
+| Linux，ARM 处理器（arm64：AWS Graviton、Raspberry Pi） | 目前仅 CPU | 支持 |
 | Windows | 暂不支持 | 暂不支持 |
 
 Python 3.9 至 3.13。无需 GPU；有 GPU 时会自动使用。

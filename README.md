@@ -473,8 +473,8 @@ Guides: [any server](docs/any-server.md),
 | | GPU | CPU |
 |---|:---:|:---:|
 | macOS 11+, Apple silicon (speech and voice: macOS 14+) | ✅ Apple GPU | ✅ |
-| Linux x86-64: Ubuntu 20.04+, Debian 11+, Red Hat 8+ (and Rocky, Alma, Fedora) | ✅ CUDA, Vulkan | ✅ |
-| Linux arm64 (same systems) | ❌ | ✅ |
+| Linux on Intel or AMD processors (x86-64): Ubuntu 20.04+, Debian 11+, Red Hat 8+ (and Rocky, Alma, Fedora) | ✅ NVIDIA (CUDA); other GPUs through Vulkan | ✅ |
+| Linux on ARM processors (arm64: AWS Graviton, Ampere, Raspberry Pi), same systems | CPU only for now | ✅ |
 | Windows | not yet | not yet |
 
 Python 3.9 to 3.13. No GPU needed; one is used when it is there. On NVIDIA
