@@ -6,7 +6,7 @@
   "python": "3.13.16",
   "measured_at": "2026-12-20T13:21:06+00:00",
   "memory_gb": 31.3,
-  "chip": "Kaggle T4, 4 CPUs"
+  "chip": "NVIDIA Tesla T4, 4 CPUs"
  },
  "models": {
   "oragon": "Qwen2.5-0.5B 16-bit",
