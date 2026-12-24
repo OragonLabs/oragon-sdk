@@ -243,10 +243,10 @@ For one request alone the two generate at about the same speed: 191 against
 
 ### On an NVIDIA T4
 
-On NVIDIA GPUs: `pip install "oragon[gpu]"`, then `oragon serve MODEL --gpu auto`. Kaggle T4, 20 December 2026, Oragon 0.1.11
+On NVIDIA GPUs: `pip install "oragon[gpu]"`, then `oragon serve MODEL --gpu auto`. NVIDIA Tesla T4 (4 CPUs, 31 GB), 20 December 2026, Oragon 0.1.11
 with `--gpu auto --lanes 16` (Qwen2.5-0.5B, 16-bit) against Ollama 0.40.25 with
 `OLLAMA_NUM_PARALLEL=16` (qwen2.5:0.5b, 4-bit), one at a time, 128 tokens per
-answer, 3 waves per level ([result](results/kaggle-t4-vllm-vs-ollama.json),
+answer, 3 waves per level ([result](results/nvidia-t4-vllm-vs-ollama.json),
 [chart](../docs/media/benchmark-vllm-vs-ollama-t4.svg)). Not the same file.
 
 | At once | Text per second, Oragon | Text per second, Ollama | First word, Oragon / Ollama (median) |

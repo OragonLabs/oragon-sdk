@@ -1,6 +1,6 @@
 {
  "title": "Oragon and Ollama, same machine, both at 16 requests at once",
- "machine": "Apple M4 MacBook (GPU, and CPU only) and NVIDIA Tesla T4 on Kaggle",
+ "machine": "Apple M4 MacBook (GPU, and CPU only) and an NVIDIA Tesla T4",
  "measured": "2026-12-20",
  "reading": "Each panel says whether lower or higher is better.",
  "method": "Method: benchmarks/ in this repository, one at a time, Oragon 0.1.11, Ollama 0.40. NVIDIA: Oragon 16-bit model, Ollama 4-bit file.",

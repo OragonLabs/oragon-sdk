@@ -160,8 +160,8 @@ its 4-bit file:
 |---|---|---|---|
 | Apple M4 GPU, Oragon | **259 / 721 / 723** | all answered in 6.9 min | **5.5 a second** |
 | Apple M4 GPU, Ollama | 155 / 496 / 569 | all answered in **5.6 min** | 2.2 a second |
-| NVIDIA T4 (Kaggle), Oragon | 173 / **2,059 / 2,019** | not measured | not measured |
-| NVIDIA T4 (Kaggle), Ollama | **238** / 748 / 730 | not measured | not measured |
+| NVIDIA T4, Oragon | 173 / **2,059 / 2,019** | not measured | not measured |
+| NVIDIA T4, Ollama | **238** / 748 / 730 | not measured | not measured |
 | Apple M4, CPU only, Oragon | **118 / 222 / 206** | **all answered** in 19 min | **2.5 a second** |
 | Apple M4, CPU only, Ollama | 74 / 100 / 99 | 1,546 still waiting at 10 min | 1.3 a second |
 
