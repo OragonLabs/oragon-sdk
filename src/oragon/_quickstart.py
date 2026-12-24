@@ -255,6 +255,15 @@ def _try_chat(args) -> int:
 
     threading.Thread(target=relay, daemon=True).start()
 
+    # The free tier's check-in, as every engine start does (`serve`,
+    # `LocalEngine`): a first start's chat needs its allowance from it, and
+    # it runs while the model loads.
+    from pathlib import Path
+
+    from . import _checkin
+
+    _checkin.on_engine_start(Path(binary), chat=True)
+
     tunnel_proc = None
     base_url = f"http://127.0.0.1:{port}"
     headers = {"Authorization": f"Bearer {auth_token}"} if auth_token else {}

@@ -51,6 +51,16 @@ _BACKOFF_MAX_S = 6 * 3600
 # failure at start never leaves a server refusing chat for the hour.
 _WAITING_S = 10
 _WAITING_MAX_S = 120
+# A start whose chat needs its first check-in keeps trying for this long
+# while the server cannot be reached or answers 5xx (one waking up, say),
+# pausing 2 s, doubling to 15 s, so the first message finds chat ready.
+_FIRST_WAIT_S = 60
+_FIRST_PAUSE_S = 2
+_FIRST_PAUSE_MAX_S = 15
+FIRST_CHECKIN = (
+    "first start on this computer: checking in with Oragon so free chat can start "
+    "(usually a few seconds, up to a minute)"
+)
 # While a process runs: how often it looks at the schedule and relays the
 # engine's warnings (free chat nearly used up, for example), so a server never
 # stops without notice.
@@ -248,17 +258,30 @@ def check_in(
     `key` is a key given in code: it connects this check-in, and its
     schedule is kept in the key's folder.
     """
+    return _checked(binary, reason, now_please, control, key) is True
+
+
+def _checked(
+    binary: Path,
+    reason: typing.Optional[str] = None,
+    now_please: bool = False,
+    control: typing.Optional[Control] = None,
+    key: typing.Optional[LicenseKey] = None,
+) -> typing.Any:
+    """`check_in`, answering True, False, or `_TRY_AGAIN` for a server
+    that could not be reached or failed (5xx) without saying when to come
+    back, so a caller waiting on it can try again soon."""
     with _one_at_a_time:
         answered = _check_in(binary, reason, now_please, control, key)
         if answered is _STALE:
             answered = _check_in(binary, reason, now_please=True, control=control, key=key)
-        return answered is True
+        return answered
 
 
 CHECKIN_FAILED = (
     "this machine could not check in with Oragon, so free chat cannot start yet: %s. "
-    "It answers as soon as a check-in goes through; the SDK tries again on its own. "
-    "This machine needs to reach %s."
+    "Check this machine's internet connection. Chat answers as soon as a check-in "
+    "goes through; the SDK tries again on its own."
 )
 
 
@@ -271,7 +294,8 @@ def _failed(loud: bool, why: str, *args: typing.Any) -> None:
     if loud and reason not in _said_failures:
         # Once per reason a process: the watcher retries every few seconds.
         _said_failures.add(reason)
-        warn(log, "checkin_failed", CHECKIN_FAILED, reason, _server())
+        # Never the server's address: people need what to do, not where it runs.
+        warn(log, "checkin_failed", CHECKIN_FAILED, reason)
     else:
         log.debug("check-in did not happen: %s", reason)
 
@@ -290,6 +314,8 @@ def _said(error: urllib.error.HTTPError) -> str:
 
 # What `_check_in` answers when the engine dropped a stale request.
 _STALE = object()
+# ... and when the server could not be reached or failed without a Retry-After.
+_TRY_AGAIN = object()
 
 
 def _engine_request(binary: Path, reason: typing.Optional[str], control: typing.Optional[Control],
@@ -354,14 +380,15 @@ def _check_in(
     except urllib.error.HTTPError as exc:
         retry_after = exc.headers.get("retry-after") if exc.headers else None
         _failed(now_please, "Oragon's server answered %s%s", exc.code, _said(exc))
-        _back_off(state, now, float(retry_after) if retry_after and retry_after.isdigit() else None)
+        waited = float(retry_after) if retry_after and retry_after.isdigit() else None
+        _back_off(state, now, waited)
         _write_state(state, key)
-        return False
+        return _TRY_AGAIN if exc.code >= 500 and waited is None else False
     except (OSError, ValueError) as exc:
         _failed(now_please, "Oragon's server could not be reached (%s)", exc)
         _back_off(state, now, None)
         _write_state(state, key)
-        return False
+        return _TRY_AGAIN
 
     try:
         held = _engine_accept(binary, reply, control, key)
@@ -402,7 +429,8 @@ def on_engine_start(binary: Path, chat: bool = True, key: typing.Optional[Licens
     chat) is connected now, before the first request, so chat works from it:
     one round trip, once per key per machine, and skipped inside a back-off.
     So is a machine whose chat needs a check-in first (a first start, or one
-    back from a long time offline): chat waits for it. Otherwise the weekly
+    back from a long time offline): chat waits for it, and a server slow to
+    answer is tried again for up to a minute. Otherwise the weekly
     check-in runs in the background and never delays the start. Either way, a
     watcher keeps the schedule while the process runs and warns as the free
     chat tokens run out. A speech-only engine (`chat=False`) never waits on a
@@ -410,12 +438,27 @@ def on_engine_start(binary: Path, chat: bool = True, key: typing.Optional[Licens
     on its own schedule.
     """
     account_key = _account_key(_server(), key)
-    if ((account_key and _read_state(key).get("connected_key") != _tag(account_key))
-            or (chat and _needs_lease(binary, key))):
+    if chat and _needs_lease(binary, key):
+        _first_check_in(binary, key)
+    elif account_key and _read_state(key).get("connected_key") != _tag(account_key):
         check_in(binary, now_please=True, key=key)
     else:
         check_in_if_due(binary, key)
     _watch(binary, chat, key)
+
+
+def _first_check_in(binary: Path, key: typing.Optional[LicenseKey] = None) -> None:
+    """The check-in chat waits on at start: said once, then tried again
+    for up to `_FIRST_WAIT_S` while the server is slow to come up (it may
+    be starting), so a slow server costs a short wait instead of a refused
+    first message. A refusal or a Retry-After ends it at once; the watcher
+    keeps trying after either way."""
+    log.info("%s", FIRST_CHECKIN)
+    deadline = time.monotonic() + _FIRST_WAIT_S
+    pause = _FIRST_PAUSE_S
+    while _checked(binary, now_please=True, key=key) is _TRY_AGAIN and time.monotonic() + pause <= deadline:
+        time.sleep(pause)
+        pause = min(pause * 2, _FIRST_PAUSE_MAX_S)
 
 
 def _waiting_delay(waiting_s: float, key: typing.Optional[LicenseKey] = None) -> float:

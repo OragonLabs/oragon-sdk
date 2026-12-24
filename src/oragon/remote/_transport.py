@@ -107,6 +107,16 @@ def error_for_reply(reply: httpx.Response, server: typing.Optional[Server], mode
     return error
 
 
+def _timed_out(where: str, exc: Exception) -> EngineTimeoutError:
+    """A server that did not answer in time. Retryable: nothing about the
+    request was wrong, and a chat request changes nothing on the server, so
+    the caller may ask again. Not retried here: a slow server asked again at
+    once is slower still."""
+    error = EngineTimeoutError(body=f"{where} did not answer in time: {exc}")
+    error.retryable = True  # type: ignore[misc]
+    return error
+
+
 def _retryable(error: LocalEngineError) -> bool:
     # A rate limit is not waited out silently: a limit nobody notices they
     # hit is one they cannot plan for (the same rule as the engine's).
@@ -179,7 +189,7 @@ class Transport:
                     body=f"could not connect to {self.server.base_url}: {exc}. Is the server running?"
                 ) from exc
             except httpx.TimeoutException as exc:
-                raise EngineTimeoutError(body=f"{self.server.name} did not answer in time: {exc}") from exc
+                raise _timed_out(self.server.name, exc) from exc
             if reply.status_code < 400:
                 return reply
             error = error_for_reply(reply, self._server, model)
@@ -244,7 +254,7 @@ class Transport:
                         body=f"could not connect to {self.server.base_url}: {exc}. Is the server running?"
                     ) from exc
                 except httpx.TimeoutException as exc:
-                    raise EngineTimeoutError(body=f"{self.server.name} did not answer in time: {exc}") from exc
+                    raise _timed_out(self.server.name, exc) from exc
             except LocalEngineError as error:
                 if sent or not _retryable(error) or attempt >= self._retries:
                     raise
@@ -281,7 +291,7 @@ class Transport:
                         body=f"could not connect to {self.server.base_url}: {exc}. Is the server running?"
                     ) from exc
                 except httpx.TimeoutException as exc:
-                    raise EngineTimeoutError(body=f"{self.server.name} did not answer in time: {exc}") from exc
+                    raise _timed_out(self.server.name, exc) from exc
             except LocalEngineError as error:
                 if sent or not _retryable(error) or attempt >= self._retries:
                     raise
