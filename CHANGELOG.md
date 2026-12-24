@@ -6,6 +6,30 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.14
+
+**`python -m oragon try` works on a new computer.** On a computer that had
+never run Oragon, its first message was refused with `checkin_required`:
+`try` skipped the check-in that gives a new computer its free chat allowance.
+It now checks in while the model loads, as `oragon serve` and the SDK do.
+
+**A first start waits for Oragon's server.** On a computer's first start, if
+Oragon's server is slow to answer, the SDK tries again for up to a minute and
+says so once ("first start on this computer: checking in with Oragon so free
+chat can start"), so the first message finds chat ready. Later starts never
+wait.
+
+**The check-in warning says what to do.** When a check-in fails, the warning
+asks you to check the internet connection, and no longer shows a server
+address.
+
+**A remote server's timeout can be retried.** With `base_url=`, an
+`EngineTimeoutError` now has `retryable` set: the request was fine, so asking
+again is safe. The SDK does not retry it by itself, since a slow server asked
+again at once is slower still.
+
+The engine is the same as 0.1.13's, apart from its version number.
+
 ## 0.1.13
 
 **Every start says where it runs.** One line, shown by default: "Oragon:

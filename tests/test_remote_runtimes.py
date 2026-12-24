@@ -13,6 +13,7 @@ import logging
 import sys
 from pathlib import Path
 
+import httpx
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -23,10 +24,16 @@ from oragon import Oragon, user  # noqa: E402
 from oragon.local.errors import (  # noqa: E402
     ContextOverflowError,
     EngineBusyError,
+    EngineTimeoutError,
+    EngineUnauthorizedError,
     FeatureUnsupportedError,
+    MalformedRequestError,
     ModelNotFoundError,
+    RateLimitedError,
+    ServerError,
     ServerNotRunningError,
 )
+from oragon.remote._transport import error_for_reply  # noqa: E402
 from oragon.runtimes import _profiles, identify, probe  # noqa: E402
 from oragon._decide import ExtractionError  # noqa: E402
 
@@ -339,3 +346,30 @@ def test_runtime_profiles_can_be_added_from_a_folder(tmp_path, monkeypatch):
     _profiles._reset_for_tests()
     mine = _profiles.profiles()["mine"]
     assert mine.ports == (4321,) and mine.supports("tool_choice") is False and "bogus" not in mine.features
+
+
+# Whether the same request may succeed if sent again, for every way another
+# server can say no: what a caller's retry loop, or an agent's, branches on.
+@pytest.mark.parametrize("status,message,cls,retryable", [
+    (503, "server busy", EngineBusyError, True),
+    (529, "overloaded", EngineBusyError, True),
+    (429, "slow down", RateLimitedError, True),
+    (500, "it broke", ServerError, True),
+    (502, "bad gateway", ServerError, True),
+    (401, "no key", EngineUnauthorizedError, False),
+    (400, "maximum context length is 2048 tokens", ContextOverflowError, False),
+    (404, "model 'x' not found", ModelNotFoundError, False),
+    (400, "this model does not support tools", FeatureUnsupportedError, False),
+    (400, "bad field", MalformedRequestError, False),
+])
+def test_each_failure_says_whether_a_retry_can_succeed(status, message, cls, retryable):
+    error = error_for_reply(httpx.Response(status, json={"error": {"message": message}}), None, "x")
+    assert type(error) is cls and error.retryable is retryable and error.status_code == status
+
+
+def test_a_server_that_does_not_answer_in_time_is_retryable(server):
+    server.delay = 1.0
+    with pytest.raises(EngineTimeoutError) as caught:
+        _client(server, timeout=0.2).chat.generate(messages=[user("x")])
+    assert caught.value.retryable
+    assert len(server.requests) == 1  # said to be retryable, not retried behind the caller's back
