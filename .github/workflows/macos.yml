@@ -1,14 +1,12 @@
 name: macos
 
 # The package is pure Python: macOS runs the oldest and newest supported
-# versions. GitHub's macOS machines are scarce, and a job left waiting for
-# one is cancelled unrun, so these are kept out of the required checks: a
-# missing machine never blocks a merge. They still run on every pull
-# request, on every push to main, and daily.
+# versions, once a day and on demand. GitHub's macOS machines are scarce,
+# and a job left waiting for one is cancelled unrun, so these are not run on
+# every push or pull request and are not required checks: a missing machine
+# never blocks a merge or marks a commit as failed. Run it by hand before a
+# release (Actions, macos, Run workflow).
 on:
-  push:
-    branches: [main]
-  pull_request:
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
