@@ -1,0 +1,41 @@
+name: macos
+
+# The package is pure Python: macOS runs the oldest and newest supported
+# versions. GitHub's macOS machines are scarce, and a job left waiting for
+# one is cancelled unrun, so these are kept out of the required checks: a
+# missing machine never blocks a merge. They still run on every pull
+# request, on every push to main, and daily.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: macos (Python ${{ matrix.python }})
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - name: The example app's offline tests
+        run: python -m pytest -q examples/12-any-server-invoice

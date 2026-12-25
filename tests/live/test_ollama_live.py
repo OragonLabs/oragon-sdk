@@ -57,7 +57,9 @@ def test_streaming(client):
     pieces = [item for item in items if isinstance(item, str)]
     final = items[-1]
     assert pieces, "no text arrived before the end"
-    assert final.choices[0].message.content == "".join(pieces)
+    # The final message is cleaned like a reply that was not streamed, which
+    # trims spaces at either end; the pieces arrive exactly as sent.
+    assert final.choices[0].message.content == "".join(pieces).strip()
 
 
 def test_checked_json(client):
