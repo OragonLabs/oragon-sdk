@@ -592,10 +592,13 @@ def checkpoint_files(repo: str, headers: typing.Dict[str, str]) -> typing.List[M
     except ValueError as exc:
         raise ApiError(body=f"the model index for {repo} was not readable") from exc
     siblings = body.get("siblings") if isinstance(body, dict) else None
+    # Each name becomes a path under the destination, so only plain file
+    # names are taken, as in the catalogue: never a folder or "..".
     names = {
-        str(entry.get("rfilename", ""))
+        entry["rfilename"]
         for entry in (siblings or [])
-        if isinstance(entry, dict)
+        if isinstance(entry, dict) and isinstance(entry.get("rfilename"), str)
+        and _PLAIN_FILE.fullmatch(entry["rfilename"])
     }
 
     weights = sorted(n for n in names if n.endswith(".safetensors"))
