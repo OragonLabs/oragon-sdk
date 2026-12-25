@@ -87,8 +87,9 @@ oragon proxy --upstream auto            # then point VS Code, opencode or Contin
 ```
 
 Every tool then gets one reasoning field, real tool calls, input too long
-refused before it is sent, and "busy" with a time to retry. Loopback only,
-unless you set `--auth-token`.
+refused before it is sent, and "busy" with a time to retry. Without
+`--auth-token` it listens on this machine only and refuses web pages and other
+host names (HTTP 403); set `--auth-token` to accept them.
 
 ## Notes per server
 

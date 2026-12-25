@@ -8,6 +8,16 @@ flags and endpoints, error codes, and defaults you can feel.
 
 ## 0.1.14
 
+**Security: `oragon proxy` without a token answers only this machine.**
+Without `--auth-token`, a web page you visited could send requests to the
+proxy on 127.0.0.1, through a cross-site form post or DNS rebinding, and have
+them forwarded to the upstream with your `--api-key`. The key was never
+shown, but it could be spent, and a rebinding page could read the replies.
+The proxy now refuses (HTTP 403, code `forbidden`) a request whose Host or
+Origin is not this machine, or that a browser marks as cross-site. Programs on
+this machine are served as before. With `--auth-token`, other host names are
+accepted as before. Reported by Erlend Røsvik, Intelliapp AS.
+
 **`python -m oragon try` works on a new computer.** On a computer that had
 never run Oragon, its first message was refused with `checkin_required`:
 `try` skipped the check-in that gives a new computer its free chat allowance.
