@@ -274,6 +274,37 @@ def test_another_address_needs_a_token():
     assert not _proxy.is_loopback("0.0.0.0") and not _proxy.is_loopback("192.168.1.4")
 
 
+@pytest.mark.parametrize("headers", [
+    {"Host": "rebind.attacker.test:11500"},  # a DNS-rebound page
+    {"Origin": "http://evil.example"},  # a cross-site form post
+    {"Origin": "null"},  # a sandboxed frame or a local file
+    {"Sec-Fetch-Site": "cross-site"},
+])
+def test_without_a_token_web_pages_and_other_names_are_refused(proxy, headers):
+    text = {"Content-Type": "text/plain;charset=UTF-8", **headers}
+    assert proxy.http.get(proxy.url + "/models", headers=headers).status_code == 403
+    for path, body in (("/chat/completions", b'{"messages":[{"role":"user","content":"hi"}]}'),
+                       ("/embeddings", b'{"model":"tiny-model","input":"hi"}')):
+        reply = proxy.http.post(proxy.url + path, content=body, headers=text)
+        assert reply.status_code == 403 and reply.json()["error"]["code"] == "forbidden"
+    assert not proxy.fake.requests, "nothing reaches the upstream"
+
+
+@pytest.mark.parametrize("headers", [
+    {"Host": "localhost:11500"}, {"Host": "[::1]:11500"}, {"Host": "127.0.0.1"},
+    {"Origin": "http://localhost:3000", "Sec-Fetch-Site": "same-site"},
+])
+def test_without_a_token_this_machine_is_served(proxy, headers):
+    assert proxy.http.get(proxy.url + "/models", headers=headers).status_code == 200
+
+
+@pytest.mark.parametrize("proxy", [{"proxy": {"auth_token": "s3cret"}}], indirect=True)
+def test_with_a_token_other_host_names_are_served(proxy):
+    reply = proxy.http.get(proxy.url + "/models", headers={"Host": "proxy.internal:11500",
+                                                           "Authorization": "Bearer s3cret"})
+    assert reply.status_code == 200
+
+
 @pytest.mark.parametrize("proxy", [{"proxy": {"auth_token": "s3cret"}}], indirect=True)
 def test_a_token_is_checked_on_every_route(proxy):
     assert proxy.http.get(proxy.url + "/models").status_code == 401

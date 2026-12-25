@@ -322,6 +322,16 @@ def is_loopback(host: str) -> bool:
         return False
 
 
+def _hostname(authority: str) -> str:
+    """The host part of a Host header or an origin's authority: `[::1]:8` is `::1`."""
+    authority = authority.strip()
+    if authority.startswith("["):
+        return authority[1:].split("]", 1)[0]
+    if authority.count(":") == 1:
+        return authority.split(":", 1)[0]
+    return authority
+
+
 class ProxyServer(ThreadingHTTPServer):
     """A threaded HTTP server with a cap on open connections.
 
@@ -410,6 +420,7 @@ class _Handler(BaseHTTPRequestHandler):
             path = path[3:]
         raw = b""
         try:
+            self._check_caller(state)
             self._authorise(state)
             if method == "POST":
                 raw = self._body()
@@ -454,6 +465,24 @@ class _Handler(BaseHTTPRequestHandler):
                 self.rfile.read(length)
             except OSError:
                 pass
+
+    def _check_caller(self, state: _State) -> None:
+        # Without a token, loopback is the only guard, and a browser can cross
+        # it: a page's form post reaches 127.0.0.1, and a DNS-rebound name
+        # reaches it as the page's own origin. Both carry headers a local tool
+        # never sends (a foreign Host, a foreign Origin, Sec-Fetch-Site:
+        # cross-site), so refuse those. With a token, a browser cannot send
+        # it without a CORS preflight the proxy never answers.
+        if state.auth_token:
+            return
+        host = self.headers.get("Host")
+        origin = self.headers.get("Origin")
+        if ((host is not None and not is_loopback(_hostname(host)))
+                or (origin is not None and not is_loopback(_hostname(origin.split("://", 1)[-1])))
+                or (self.headers.get("Sec-Fetch-Site") or "").lower() == "cross-site"):
+            raise _Reply(403, "the proxy without a token answers only programs on this machine, not web pages "
+                         "or other host names; start it with --auth-token to accept those",
+                         "invalid_request_error", "forbidden")
 
     def _authorise(self, state: _State) -> None:
         if not state.auth_token:
