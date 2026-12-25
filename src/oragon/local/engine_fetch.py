@@ -298,7 +298,10 @@ def _unpack(package: Path, into: Path) -> Path:
             if root not in target.parents and target != root:
                 raise ApiError(body=f"the engine package holds a path outside it: {member.name}")
             if member.issym() or member.islnk():
-                link = (target.parent / member.linkname).resolve()
+                # A symbolic link is relative to its own folder; a hard link
+                # names a member of the archive, relative to its root.
+                base = root if member.islnk() else target.parent
+                link = (base / member.linkname).resolve()
                 if root not in link.parents:
                     raise ApiError(body=f"the engine package links outside it: {member.name}")
             elif not (member.isfile() or member.isdir()):
