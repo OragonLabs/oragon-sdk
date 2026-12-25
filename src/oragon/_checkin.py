@@ -61,6 +61,15 @@ FIRST_CHECKIN = (
     "first start on this computer: checking in with Oragon so free chat can start "
     "(usually a few seconds, up to a minute)"
 )
+# A new computer's usage reaches Oragon once, early: about `_EARLY_SETTLE_S`
+# after its first chat tokens while the process runs (looking every
+# `_EARLY_LOOK_S`), or at its next start if the process ended first, instead
+# of at the next regular check-in days later. Totals only, as every check-in.
+# A computer that does not chat within `_EARLY_WINDOW_S` of its first
+# check-in is left to the regular schedule.
+_EARLY_LOOK_S = 300
+_EARLY_SETTLE_S = 600
+_EARLY_WINDOW_S = 7 * 24 * 3600
 # While a process runs: how often it looks at the schedule and relays the
 # engine's warnings (free chat nearly used up, for example), so a server never
 # stops without notice.
@@ -433,18 +442,84 @@ def on_engine_start(binary: Path, chat: bool = True, key: typing.Optional[Licens
     answer is tried again for up to a minute. Otherwise the weekly
     check-in runs in the background and never delays the start. Either way, a
     watcher keeps the schedule while the process runs and warns as the free
-    chat tokens run out. A speech-only engine (`chat=False`) never waits on a
+    chat tokens run out. A computer's first ever check-in also marks it for
+    one early report of its usage, soon after its first chat (see
+    `_EARLY_SETTLE_S`). A speech-only engine (`chat=False`) never waits on a
     check-in for chat. `key`, a key given in code, is connected the same way,
     on its own schedule.
     """
     account_key = _account_key(_server(), key)
     if chat and _needs_lease(binary, key):
+        _arm_early_report(key)
         _first_check_in(binary, key)
     elif account_key and _read_state(key).get("connected_key") != _tag(account_key):
         check_in(binary, now_please=True, key=key)
     else:
         check_in_if_due(binary, key)
+    if chat and _early_pending(key):
+        # Used in an earlier run that ended before its early report went:
+        # looked at and sent off the caller's thread, so a start never waits.
+        threading.Thread(target=_report_early_if_used, args=(binary, key), name="oragon-checkin-early",
+                         daemon=True).start()
     _watch(binary, chat, key)
+
+
+def _report_early_if_used(binary: Path, key: typing.Optional[LicenseKey] = None) -> None:
+    if _used_chat(_read_status(binary, key)):
+        _report_early(binary, key)
+
+
+def _arm_early_report(key: typing.Optional[LicenseKey] = None) -> None:
+    """Mark a computer that has never checked in for one early report. One
+    that has (any earlier release included) is never marked, so an upgrade
+    sends nothing extra."""
+    state = _read_state(key)
+    if _number(state, "last_ok") or "early_report" in state:
+        return
+    state.update(early_report="pending", early_armed_at=time.time())
+    _write_state(state, key)
+
+
+def _early_pending(key: typing.Optional[LicenseKey] = None) -> bool:
+    """Whether this computer's early report is still to go: marked, not sent,
+    and within its window (past it, the regular schedule reports)."""
+    state = _read_state(key)
+    if state.get("early_report") != "pending":
+        return False
+    if time.time() - _number(state, "early_armed_at") > _EARLY_WINDOW_S:
+        state["early_report"] = "expired"
+        _write_state(state, key)
+        return False
+    return True
+
+
+def _used_chat(status: typing.Optional[typing.Dict[str, typing.Any]]) -> bool:
+    count = status.get("chat_tokens") if isinstance(status, dict) else None
+    return isinstance(count, (int, float)) and count > 0
+
+
+def _early_report_due(status: typing.Optional[typing.Dict[str, typing.Any]],
+                      key: typing.Optional[LicenseKey] = None) -> bool:
+    """While the process runs: due `_EARLY_SETTLE_S` after chat tokens were
+    first seen, so the report carries more than the first answer."""
+    if not _early_pending(key) or not _used_chat(status):
+        return False
+    state = _read_state(key)
+    first = _number(state, "early_first_use")
+    if not first:
+        state["early_first_use"] = time.time()
+        _write_state(state, key)
+        return False
+    return time.time() - first >= _EARLY_SETTLE_S
+
+
+def _report_early(binary: Path, key: typing.Optional[LicenseKey] = None) -> None:
+    """The early report: an ordinary check-in, at most once. Not sent (no
+    connection, a back-off) leaves it to go at the next look."""
+    if check_in(binary, key=key):
+        state = _read_state(key)
+        state["early_report"] = "done"
+        _write_state(state, key)
 
 
 def _first_check_in(binary: Path, key: typing.Optional[LicenseKey] = None) -> None:
@@ -490,6 +565,7 @@ def _watch(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = N
     def run() -> None:
         told: typing.Dict[str, str] = {}
         waiting_s = _WAITING_S
+        looked_s = 0
         while True:
             state = _read_status(binary, key)
             if state is not None:
@@ -503,7 +579,18 @@ def _watch(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = N
                 check_in(binary, key=key, now_please=not _read_state(key).get("server_wait"))
                 continue
             waiting_s = _WAITING_S
-            time.sleep(_WATCH_S)
+            if chat and _early_report_due(state, key):
+                _report_early(binary, key)
+            if chat and _early_pending(key):
+                # A new computer: look every few minutes for its first chat;
+                # the hourly duties below still run once an hour.
+                time.sleep(_EARLY_LOOK_S)
+                looked_s += _EARLY_LOOK_S
+                if looked_s < _WATCH_S:
+                    continue
+            else:
+                time.sleep(_WATCH_S)
+            looked_s = 0
             if chat and _needs_lease(binary, key):
                 check_in(binary, key=key)
             else:
