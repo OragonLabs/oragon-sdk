@@ -33,9 +33,9 @@ jobs:
       matrix:
         os: [ubuntu-24.04]
         python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
-        # macOS runs in macos.yml: GitHub's macOS machines are scarce, and a
-        # job left waiting for one is cancelled unrun, which must not block
-        # a merge or turn main red.
+        # macOS runs in macos.yml, daily and on demand: GitHub's macOS
+        # machines are scarce, and a job left waiting for one is cancelled
+        # unrun, which must not block a merge or turn main red.
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
