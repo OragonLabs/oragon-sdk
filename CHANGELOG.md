@@ -6,6 +6,34 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.15
+
+**An Oragon Labs banner at start.** The engine, started from a terminal, and
+the SDK, when it starts an engine, show the Oragon Labs mark and the version
+once, before the model loads. `ORAGON_BANNER=0` turns it off; `NO_COLOR`
+turns off its colour. Narrow terminals get one line.
+
+**`try` says it is a quick test.** With its default small model, `python -m
+oragon try` adds one line: a quick test that Oragon works, so answers can be
+basic. Choose a bigger model with `--model`.
+
+**A new computer's usage is reported sooner.** A computer checking in for
+the first time sends its usage totals once more, about 10 minutes after its
+first chat (or at its next start, if the program ended first), instead of
+only at the next regular check-in. Totals only, never what was said.
+Computers that already checked in are unchanged, and starts never wait for it.
+
+**Safer files on disk.** The engine download refuses a hard link that points
+outside its folder on Python 3.9 to 3.11 too (3.12 and later already did).
+`oragon convert` takes only plain file names from a Hugging Face repository,
+so a listed name with a folder or `..` is never written outside the download
+folder.
+
+**Licence wording.** The engine's licence is titled "Oragon Engine:
+Proprietary Software License" (it said "Oragon SDK"; the SDK is Apache 2.0).
+The package's `NOTICE` links `LICENSING.md`, which the package does not
+include.
+
 ## 0.1.14
 
 **Security: `oragon proxy` without a token answers only this machine.**

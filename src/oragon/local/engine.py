@@ -42,6 +42,7 @@ try:
 except ImportError:
     fcntl = None  # type: ignore[assignment]
 
+from .. import _banner
 from .._core.api_error import ApiError
 from . import _trial, engine_fetch
 from .._logging import logger as _root_logger
@@ -1570,6 +1571,8 @@ class LocalEngine:
             self._note_exit()
             self._fall_back_to_cpu(self._gpu_fault(self.info.get("device")))
 
+        # Once per process, in the log, before the model starts loading.
+        _banner.show()
         if self._socket_path is not None or self._tcp is not None:
             self._connect()
         else:

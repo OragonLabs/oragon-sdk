@@ -10,7 +10,7 @@ See VERSIONING.md for what each number obliges us to.
 
 import typing
 
-__version__: str = "0.1.14"
+__version__: str = "0.1.15"
 """This package's version. See VERSIONING.md for what a change to it means."""
 
 PROTOCOL_VERSION: int = 1

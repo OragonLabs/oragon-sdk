@@ -128,6 +128,10 @@ if _HAS_PYDANTIC_SETTINGS:
         stderr. The same switch as `oragon.enable_debug()`, for programs
         you cannot edit."""
 
+        banner: typing.Optional[str] = None
+        """"0"/"false"/"no"/"off" hides the Oragon Labs banner the SDK logs
+        when it starts an engine. NO_COLOR keeps it, without colour."""
+
         memory_check: typing.Optional[str] = None
         """"0"/"false"/"no"/"off" disables the pre-load memory check that
         declines models the machine has no room for. The check errs
@@ -184,6 +188,7 @@ else:  # pragma: no cover - pydantic v1 environments
             self.threads = get_int("THREADS")
             self.threads_batch = get_int("THREADS_BATCH")
             self.debug = get("DEBUG")
+            self.banner = get("BANNER")
             self.memory_check = get("MEMORY_CHECK")
             self.auto_download = get("AUTO_DOWNLOAD")
             self.server_base_url = env.get("SERVER_BASE_URL")
