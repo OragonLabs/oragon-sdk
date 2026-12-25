@@ -283,6 +283,8 @@ def _try_chat(args) -> int:
         emit()
         emit(f"  model   {name}: running locally; nothing leaves this machine")
         emit(f"  api     {base_url}/v1 (OpenAI-compatible, live right now)")
+        if not args.model:
+            emit("  note    a quick test that Oragon works: a small model, so answers can be basic")
         if tunnel_proc is not None:
             emit(f"  public  {public_url}/v1: open it anywhere; the API key is:")
             emit(f"          {auth_token}")
