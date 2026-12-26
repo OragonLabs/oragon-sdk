@@ -1119,6 +1119,28 @@ def _runs_on_gpu(device: typing.Any) -> bool:
     return bool(name) and not name.startswith("cpu") and name != "gpu-server"
 
 
+def _end_process_group(group: int, wait: float = 10.0) -> None:
+    """End whatever is left of a private engine's process group once the engine
+    has gone: politely, then outright. A GPU model server's own processes can
+    outlive the engine that started them and hold the card's memory, so the
+    next start would find it full. Returns once the group is empty, or after
+    `wait` plus a few seconds more for the outright kill."""
+    if not hasattr(os, "killpg"):
+        return
+    for sig, limit in ((signal.SIGTERM, wait), (signal.SIGKILL, 5.0)):
+        try:
+            os.killpg(group, sig)
+        except (ProcessLookupError, PermissionError):
+            return  # nothing left, or no longer ours
+        deadline = time.monotonic() + limit
+        while time.monotonic() < deadline:
+            try:
+                os.killpg(group, 0)
+            except (ProcessLookupError, PermissionError):
+                return
+            time.sleep(0.1)
+
+
 class LocalEngine:
     """Owns one resident Rust server process and talks JSONL to it.
 
@@ -2264,6 +2286,10 @@ class LocalEngine:
             # Otherwise a console window flashes on every start when the parent
             # is a GUI app or pythonw.
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+            # Its own process group, so close() can end everything the engine
+            # started, including a GPU model server's own processes, which
+            # can outlive it and keep the card's memory (ignored on Windows).
+            start_new_session=True,
         )
         self._reader = self._proc.stdout
         self._writer = self._proc.stdin
@@ -2314,22 +2340,24 @@ class LocalEngine:
                 pass
             return
 
-        if proc is None or proc.poll() is not None:
+        if proc is None:
             return
-        try:
-            if proc.stdin and not proc.stdin.closed:
-                proc.stdin.close()
-            proc.wait(timeout=5)
-        except Exception:
-            # Politely first: SIGTERM reaches the engine's signal handler, which
-            # drains in-flight work and unlinks its socket. Only a process that
-            # ignores that gets killed outright.
+        if proc.poll() is None:
             try:
-                proc.terminate()
-                proc.wait(timeout=2)
+                if proc.stdin and not proc.stdin.closed:
+                    proc.stdin.close()
+                proc.wait(timeout=5)
             except Exception:
-                proc.kill()
-                proc.wait()
+                # Politely first: SIGTERM reaches the engine's signal handler, which
+                # drains in-flight work and unlinks its socket. Only a process that
+                # ignores that gets killed outright.
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=2)
+                except Exception:
+                    proc.kill()
+                    proc.wait()
+        _end_process_group(proc.pid)
 
     def __enter__(self) -> "LocalEngine":
         self.start()
@@ -2531,6 +2559,7 @@ class LocalEngine:
             proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
+        _end_process_group(proc.pid)
 
     def _send(self, payload: typing.Dict[str, typing.Any]) -> None:
         writer = self._writer
