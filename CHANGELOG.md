@@ -8,6 +8,10 @@ flags and endpoints, error codes, and defaults you can feel.
 
 ## Next release
 
+**A Starter or Pro computer is told why it checks in, not that it is free.**
+Its first check-in now says it counts the plan's shared speech hours, instead
+of showing the free tier's notice.
+
 **Closing an engine on an NVIDIA GPU gives the card's memory back.**
 After `close()`, a process the GPU model server started could keep running
 and hold most of the card, so the next start found it full. `close()` now

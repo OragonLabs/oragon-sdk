@@ -96,6 +96,15 @@ NOTICE = (
     "and speech need these check-ins, and work offline between them. A paid licence "
     "does not check in for this."
 )
+# The same notice for a machine whose plan's speech hours are shared by all
+# its computers (the engine reports `plan_speech_month_ms`): it checks in to
+# count them, and is not on the free tier.
+PLAN_NOTICE = (
+    "Your plan's speech hours are shared by all of its computers, so this computer "
+    "checks in with Oragon Labs to count them. It sends this device's ID (a one-way "
+    "hash of its machine ID), usage counts and what kind of machine it is. It never "
+    "sends prompts, replies, audio or transcripts."
+)
 
 # Per licence: the machine's (None) and each key given in code have their own
 # background check-in and watcher, so two clients with different keys in one
@@ -172,11 +181,23 @@ def _number(state: typing.Dict[str, typing.Any], key: str) -> float:
     return float(value) if isinstance(value, (int, float)) else 0.0
 
 
-def _announce_once(state: typing.Dict[str, typing.Any]) -> None:
-    """The first-run notice, logged once per machine before the first check-in."""
-    if not state.get("noticed"):
+def _announce_once(state: typing.Dict[str, typing.Any], binary: Path,
+                   key: typing.Optional[LicenseKey] = None) -> None:
+    """The first-run notice, logged once per machine before the first check-in:
+    the plan's, on a machine the engine says draws on a plan's speech hours,
+    otherwise the free tier's."""
+    if state.get("noticed"):
+        return
+    try:
+        on_plan = _number(status(binary, key), "plan_speech_month_ms") > 0
+    except Exception as exc:  # a status that cannot be read: the free wording
+        log.debug("could not read the check-in status: %s", exc)
+        on_plan = False
+    if on_plan:
+        warn(log, "plan_checkin_notice", PLAN_NOTICE)
+    else:
         warn(log, "first_run_notice", NOTICE)
-        state["noticed"] = True
+    state["noticed"] = True
 
 
 def _engine_json(binary: Path, args: typing.List[str], stdin: typing.Optional[str] = None,
@@ -374,7 +395,7 @@ def _check_in(
         _write_state(state, key)
         return False
 
-    _announce_once(state)
+    _announce_once(state, binary, key)
     server = _server()
     account_key = _account_key(server, key)
     post = urllib.request.Request(
