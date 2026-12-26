@@ -392,14 +392,38 @@ def our_servers() -> dict:
     return found
 
 
+def gpu_memory_used():
+    """MiB in use on the NVIDIA card this run uses (the first in CUDA_VISIBLE_DEVICES), or None."""
+    if not shutil.which("nvidia-smi"):
+        return None
+    card = os.environ.get("CUDA_VISIBLE_DEVICES", "0").split(",")[0].strip() or "0"
+    try:
+        out = subprocess.check_output(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits",
+                                       "-i", card], text=True, timeout=10)
+        return int(out.split()[0])
+    except (OSError, subprocess.SubprocessError, ValueError, IndexError):
+        return None
+
+
+GPU_IDLE_MIB = gpu_memory_used()   # before any server starts
+
+
 def all_stopped(wait: float = 120) -> dict:
-    """Wait until no server process this script started is left, so the next runtime has the machine."""
+    """Wait until no server process this script started is left, and the GPU memory it held is
+    given back, so the next runtime has the machine."""
     started = time.monotonic()
     while our_servers() and time.monotonic() - started < wait:
         time.sleep(0.5)
     left = our_servers()
     if left:
         raise RuntimeError(f"processes still running after the server stopped: {left}")
+    if GPU_IDLE_MIB is not None:
+        while (gpu_memory_used() or 0) > GPU_IDLE_MIB + 512 and time.monotonic() - started < wait:
+            time.sleep(0.5)
+        used = gpu_memory_used() or 0
+        if used > GPU_IDLE_MIB + 512:
+            raise RuntimeError(f"GPU memory still in use after the server stopped: {used} MiB "
+                               f"(it was {GPU_IDLE_MIB} MiB before the run)")
     return {"seconds_to_stop": round(time.monotonic() - started, 1), "processes_left": 0}
 
 
@@ -489,6 +513,7 @@ def first_request(runtime, numbers: Counter, starts: int = STARTS) -> dict:
     for start in range(starts):
         if start:
             runtime.stop()
+            all_stopped()
         began = time.perf_counter()
         runtime.start()
         cold = runtime.stream(messages("short", numbers.take()[0]), 16)
