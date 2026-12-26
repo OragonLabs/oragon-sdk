@@ -545,6 +545,10 @@ def _resolve_binary() -> Path:
         if not candidate.exists():
             continue
         if _is_engine(str(candidate)):
+            if candidate == engine_fetch.engine_dir("free") / engine_fetch.ENGINE_FILE:
+                # The free engine fetched earlier: a plan bought since then
+                # gets the paid one.
+                return engine_fetch.for_this_machine(candidate)
             return candidate
         # `serve` is a filename other programs use. Starting one of those and
         # speaking our protocol at it produces a usage message and no clue
@@ -800,8 +804,12 @@ def _refresh_licence(key: typing.Optional["LicenseKey"] = None, waits_in_full: b
         path = _licensing.license_path(key)
         if _licensing.load_credentials(key=key) is None and not path.exists():
             return None
-        if _licensing.license_status(path).get("valid"):
-            _licensing.renew_in_background(key=key)
+        status = _licensing.license_status(path)
+        if status.get("valid"):
+            if key is None and not status.get("paid") and _plan_check_due(path):
+                _follow_plan_change()
+            else:
+                _licensing.renew_in_background(key=key)
             return _licensing.licence_refusal(path)
         if not waits_in_full:
             done = _licensing.renew_in_background(key=key)
@@ -818,6 +826,63 @@ def _refresh_licence(key: typing.Optional["LicenseKey"] = None, waits_in_full: b
     except Exception as problem:  # noqa: BLE001 - metering must never stop a plain model
         log.debug("licence not renewed: %s", problem)
     return None
+
+
+#: How often a machine whose licence is not a paid plan's asks the server
+#: whether its account has bought one since: a plan bought on the website
+#: then reaches machines already set up within the hour, not at the end of
+#: the licence's window.
+_PLAN_CHECK_EVERY_S = 3600
+
+
+def _plan_check_due(licence: Path) -> bool:
+    """Whether the hourly plan check is due; marks it taken when it is."""
+    mark = licence.with_name(".plan-checked")
+    try:
+        if time.time() - mark.stat().st_mtime < _PLAN_CHECK_EVERY_S:
+            return False
+    except OSError:
+        pass
+    try:
+        mark.touch()
+    except OSError:  # a folder that cannot be written: checked at every start
+        pass
+    return True
+
+
+def _follow_plan_change() -> None:
+    """Renew the licence now, off the caller's thread. When it comes back a
+    paid plan's, fetch the paid engine for the next start and say so once;
+    with downloads switched off, say the command instead."""
+
+    def run() -> None:
+        from .. import _licensing
+        from .download import auto_download_enabled
+
+        try:
+            done = _licensing.renew_in_background(force=True)
+            if done is None:
+                return
+            done.wait()
+            if engine_fetch.installed("pro") is not None:
+                return
+            # Judged by the free engine itself: asking through the usual
+            # route would fetch the paid engine on the way, unannounced.
+            judge = engine_fetch.installed("free") or engine_fetch.bundled()
+            if judge is None or not _licensing.license_status(_licensing.license_path(),
+                                                               binary=judge).get("paid"):
+                return
+            if not auto_download_enabled():
+                warn(log, "plan_now_paid_offline", "this machine's plan is now a paid one; get its "
+                     "engine with: python -m oragon download engine")
+                return
+            engine_fetch.fetch(which="pro")
+            warn(log, "plan_now_paid", "this machine's plan is now a paid one: its engine is ready "
+                 "and runs from the next start")
+        except Exception as problem:  # noqa: BLE001 - tried again at the next hourly check
+            log.debug("plan change not followed: %s", problem)
+
+    threading.Thread(target=run, name="oragon-plan-check", daemon=True).start()
 
 
 def _is_sealed_artifact(model: str) -> bool:

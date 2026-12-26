@@ -126,6 +126,7 @@ def for_this_machine(
     """`free`, unless this machine's licence is a paid plan's: then the paid
     engine, fetched when it is not installed yet (and downloads are allowed).
     The free engine runs when the paid one cannot be had."""
+    _licence_first()
     if not _buys_pro(free):
         return free
     from .download import auto_download_enabled
@@ -141,6 +142,26 @@ def for_this_machine(
         # The free engine runs meanwhile, at the free tier's limits.
         warn(log, "paid_engine_unavailable", "the paid engine could not be fetched, so the free one runs: %s", exc.body)
         return free
+
+
+def _licence_first() -> None:
+    """On a machine with a key and no licence yet (a new server, container or
+    notebook), fetch the licence before the engine is chosen, waiting no
+    longer than an engine start waits for one. The licence decides which
+    engine runs: without it, a paid key on a new machine started the free
+    engine, which applies the free tier's rules to a paid account."""
+    from .._licensing import in_check_in, license_path, load_credentials, renew_in_background
+
+    try:
+        if in_check_in() or load_credentials() is None or license_path().exists():
+            return
+        done = renew_in_background()
+        if done is not None:
+            from .engine import _LICENCE_WAIT_S
+
+            done.wait(_LICENCE_WAIT_S)
+    except Exception as problem:  # noqa: BLE001 - without a licence the free engine runs
+        log.debug("no licence fetched before the engine was chosen: %s", problem)
 
 
 def engine_dir(which: typing.Optional[str] = None) -> Path:
