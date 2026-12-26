@@ -17,6 +17,15 @@ gone, before the next one starts.
     python benchmarks/scenarios.py --gguf ./qwen2.5-0.5b-instruct-q4_k_m.gguf --tune
     python benchmarks/scenarios.py --gguf ./small.gguf --gguf-large ./large.gguf --rounds 2
 
+On an NVIDIA GPU, Oragon serves a Hugging Face model through its GPU engine
+(`pip install "oragon[gpu]"`) while Ollama keeps the GGUF file:
+
+    python benchmarks/scenarios.py --gguf ./qwen2.5-0.5b-instruct-q4_k_m.gguf \
+        --oragon-gpu-model Qwen/Qwen2.5-0.5B-Instruct
+
+Options the GPU engine does not offer (the answer cache, a draft model) are
+reported as not measured.
+
 Oragon is driven through its Python SDK, which is where all of its
 documented options live; Ollama through its own HTTP API, with its own
 documented options. Up to 16 lanes are free on Oragon; more than 16 needs a paid plan, and this script uses
@@ -383,7 +392,7 @@ def our_servers() -> dict:
     return found
 
 
-def all_stopped(wait: float = 60) -> dict:
+def all_stopped(wait: float = 120) -> dict:
     """Wait until no server process this script started is left, so the next runtime has the machine."""
     started = time.monotonic()
     while our_servers() and time.monotonic() - started < wait:
@@ -740,6 +749,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Oragon and Ollama, scenario by scenario, one at a time.")
     parser.add_argument("--gguf", required=True, help="the model file both runtimes load")
     parser.add_argument("--gguf-large", help="a larger model file for the one-request test (and a draft test)")
+    parser.add_argument("--oragon-gpu-model",
+                        help='on an NVIDIA GPU: the Hugging Face model Oragon serves with gpu_server="auto" '
+                             "(Ollama keeps --gguf)")
     parser.add_argument("--rounds", type=int, default=2, help="times every scenario runs (default 2)")
     parser.add_argument("--tune", action="store_true", help="first find each runtime's best settings by measuring")
     parser.add_argument("--settings-from", help="use the settings an earlier --tune result chose, instead of tuning")
@@ -765,6 +777,10 @@ def main() -> int:
     args = parser.parse_args()
 
     gguf = pathlib.Path(args.gguf).expanduser().resolve()
+    gpu_model = args.oragon_gpu_model
+    if gpu_model and args.cpu:
+        print("--oragon-gpu-model runs on the GPU; leave out --cpu", file=sys.stderr)
+        return 2
     large = pathlib.Path(args.gguf_large).expanduser().resolve() if args.gguf_large else None
     levels = [int(x) for x in args.levels.split(",") if x.strip()]
     floods = [int(x) for x in args.flood.split(",") if x.strip()]
@@ -815,11 +831,17 @@ def main() -> int:
             all_stopped()
 
     oragon_best = {"lanes": FREE_LANES, "context_size": args.context}
+    if gpu_model:
+        oragon_best["gpu_server"] = "auto"
+    # On the GPU engine there is no answer cache and no draft model: those runs are
+    # reported as not measured, never filled in from another engine.
+    not_measured = ({"answer_cache": "not available on the GPU engine",
+                     "draft_model": "not available on the GPU engine"} if gpu_model else {})
     ollama_best = {"env": {"OLLAMA_NUM_PARALLEL": str(FREE_LANES), "OLLAMA_KV_CACHE_TYPE": "f16"},
                    "options": {"num_ctx": args.context}}
 
-    def oragon(model=gguf, **extra):
-        return lambda: OragonRuntime(str(model), {**oragon_best, **extra}, args.timeout)
+    def oragon(model=None, **extra):
+        return lambda: OragonRuntime(str(model or gpu_model or gguf), {**oragon_best, **extra}, args.timeout)
 
     def ollama(model=gguf, env=None, options=None):
         return lambda: OllamaRuntime(args.ollama, args.ollama_port,
@@ -831,7 +853,8 @@ def main() -> int:
                            "ollama": vs_llama_cpp.version_of([args.ollama, "--version"]).split()[-1]},
               # An engine other than the SDK's own, named without its path.
               "oragon_engine": "ORAGON_SERVE_BIN" if os.environ.get("ORAGON_SERVE_BIN") else "the SDK's",
-              "model": gguf.name, "model_large": large.name if large else None, "same_file": True,
+              "model": gguf.name, "model_large": large.name if large else None, "same_file": not gpu_model,
+              "oragon_model": gpu_model or gguf.name, "not_measured": not_measured,
               "model_files": [concurrency.model_file(path) for path in (gguf, large) if path],
               "context": args.context, "levels": levels, "waves": args.waves,
               "free_lanes": FREE_LANES, "tuning": [], "runs": []}
@@ -869,7 +892,10 @@ def main() -> int:
             def score(entry):
                 return entry["shared_prompt"][-1]["total_tokens_per_second"] or 0
 
-            if "oragon" in names:
+            if "oragon" in names and gpu_model:
+                # The model server sizes and types its own cache, so there is nothing to tune.
+                report["tuning_oragon"] = "not tuned: the GPU engine sizes its own cache"
+            elif "oragon" in names:
                 tried = []
                 for precision, pool in itertools.product(["full", "half"], [None, "auto"]):
                     extra = {"cache_precision": precision, **({"shared_cache": pool} if pool else {})}
@@ -981,11 +1007,12 @@ def main() -> int:
                         run_config(oragon(), "best settings", main_steps, rows, round_no)
                         run_config(oragon(warm_prompt=SYSTEM), "best settings + warm_prompt", warm_steps, rows,
                                    round_no)
-                        run_config(oragon(answer_cache="auto"), "best settings + answer_cache", cache_steps, rows,
-                                   round_no)
+                        if "answer_cache" not in not_measured:
+                            run_config(oragon(answer_cache="auto"), "best settings + answer_cache", cache_steps,
+                                       rows, round_no)
                     run_config(oragon(max_queue_wait=10), "best settings + max_queue_wait=10",
                                overload_steps, rows, round_no)
-                    if large and everything:
+                    if large and everything and not gpu_model:
                         run_config(oragon(model=large), "larger model", alone_steps, rows, round_no)
                         run_config(oragon(model=large, draft_model=str(gguf)), "larger model + draft_model",
                                    alone_steps, rows, round_no)
@@ -1000,7 +1027,7 @@ def main() -> int:
                     if ollama_best["env"]["OLLAMA_NUM_PARALLEL"] != str(FREE_LANES):
                         run_config(ollama(env={"OLLAMA_NUM_PARALLEL": str(FREE_LANES)}),
                                    f"OLLAMA_NUM_PARALLEL={FREE_LANES}, overload", overload_steps, rows, round_no)
-                    if large and everything:
+                    if large and everything and not gpu_model:
                         run_config(ollama(model=large), "larger model", alone_steps, rows, round_no)
     finally:
         if "ollama" in names:
