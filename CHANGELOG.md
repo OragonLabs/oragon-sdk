@@ -8,6 +8,11 @@ flags and endpoints, error codes, and defaults you can feel.
 
 ## Next release
 
+**Closing an engine on an NVIDIA GPU gives the card's memory back.**
+After `close()`, a process the GPU model server started could keep running
+and hold most of the card, so the next start found it full. `close()` now
+ends everything the engine started before it returns.
+
 **A paid key on a new machine runs the paid engine from its first start.**
 On a new server, container or notebook, a paid key could start the free
 engine, which keeps the free tier's rules. The licence is now fetched first,
