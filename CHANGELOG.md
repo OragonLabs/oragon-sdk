@@ -6,6 +6,20 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## Next release
+
+**A paid key on a new machine runs the paid engine from its first start.**
+On a new server, container or notebook, a paid key could start the free
+engine, which keeps the free tier's rules. The licence is now fetched first,
+waiting no more than 10 seconds, so the engine that starts is the one the
+plan pays for.
+
+**A plan bought later reaches machines already set up.** A machine on a free
+licence now finds out when its account buys a paid plan, without waiting for
+its licence to run out. The paid engine is fetched in the background and used from the next
+start, with one message to say so. With `ORAGON_AUTO_DOWNLOAD=0`, the message
+gives the command instead: `python -m oragon download engine`.
+
 ## 0.1.15
 
 **An Oragon Labs banner at start.** The engine, started from a terminal, and

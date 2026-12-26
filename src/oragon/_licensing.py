@@ -746,13 +746,25 @@ def upload_in_background(key: typing.Optional[LicenseKey] = None) -> None:
 _renewals: typing.Dict[typing.Optional[LicenseKey], threading.Event] = {}
 _renewals_lock = threading.Lock()
 
+# Set on a thread while it checks in. A check-in asks the engine for this
+# machine's identity, and finding the engine may wait for a licence
+# (`engine_fetch.for_this_machine`): this keeps that wait from waiting on
+# the check-in it is part of.
+_checking_in = threading.local()
 
-def renew_in_background(key: typing.Optional[LicenseKey] = None) -> typing.Optional[threading.Event]:
-    """Renew the licence if it is due, then send waiting records, on a thread
-    of its own, so a slow or silent licence server never holds up the caller.
-    Returns an event set when the renewal has finished (the one already
-    running, if there is one), or None when this machine has no key to renew
-    with."""
+
+def in_check_in() -> bool:
+    """Whether this thread is checking in now."""
+    return getattr(_checking_in, "depth", 0) > 0
+
+
+def renew_in_background(key: typing.Optional[LicenseKey] = None,
+                        force: bool = False) -> typing.Optional[threading.Event]:
+    """Renew the licence if it is due (or now, with `force`), then send
+    waiting records, on a thread of its own, so a slow or silent licence
+    server never holds up the caller. Returns an event set when the renewal
+    has finished (the one already running, if there is one), or None when
+    this machine has no key to renew with."""
     if load_credentials(key=key) is None:
         return None
     with _renewals_lock:
@@ -763,7 +775,7 @@ def renew_in_background(key: typing.Optional[LicenseKey] = None) -> typing.Optio
 
     def run() -> None:
         try:
-            check_in(key=key)
+            check_in(force=force, key=key)
         except Exception as problem:  # noqa: BLE001 - a missed renewal is retried at the next start
             log.debug("licence not renewed: %s", problem)
         finally:
@@ -906,6 +918,14 @@ def check_in(force: bool = False, activating: bool = False,
 
     `key` is a key given in code: its own licence and records, in its folder.
     """
+    _checking_in.depth = getattr(_checking_in, "depth", 0) + 1
+    try:
+        return _check_in(force, activating, key)
+    finally:
+        _checking_in.depth -= 1
+
+
+def _check_in(force: bool, activating: bool, key: typing.Optional[LicenseKey]) -> typing.Optional[Path]:
     path = license_path(key)
     now = int(time.time())
     # The engine judges the licence and says when to renew it: a licence for
