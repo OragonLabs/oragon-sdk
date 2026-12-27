@@ -1,10 +1,10 @@
 {
  "machine": {
-  "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "os": "Linux-6.18.67+-x86_64-with-glibc2.39",
   "processor": "x86_64",
   "cpu_count": 4,
   "python": "3.13.16",
-  "measured_at": "2026-12-20T13:21:06+00:00",
+  "measured_at": "2026-12-26T23:43:55+00:00",
   "memory_gb": 31.3,
   "chip": "NVIDIA Tesla T4, 4 CPUs"
  },
@@ -13,11 +13,12 @@
   "ollama": "qwen2.5:0.5b 4-bit"
  },
  "same_file": false,
+ "model_file": null,
  "max_tokens": 128,
  "waves": 3,
  "versions": {
-  "oragon": "0.1.11",
-  "ollama": "0.40.25"
+  "oragon": "0.1.15",
+  "ollama": "0.40.26"
  },
  "settings": {
   "oragon": "--gpu auto --lanes 16",
@@ -34,11 +35,11 @@
    "answered": 3,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 2.23,
-   "total_tokens_per_second": 172.6,
+   "wall_seconds": 2.25,
+   "total_tokens_per_second": 171.0,
    "ttft_median_ms": 24,
-   "ttft_p95_ms": 25,
-   "peak_memory_mb": 5142,
+   "ttft_p95_ms": 24,
+   "peak_memory_mb": 4895,
    "tokens_counted_by": [
     "usage"
    ],
@@ -50,11 +51,11 @@
    "answered": 6,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 2.16,
-   "total_tokens_per_second": 355.9,
+   "wall_seconds": 2.17,
+   "total_tokens_per_second": 350.0,
    "ttft_median_ms": 35,
-   "ttft_p95_ms": 39,
-   "peak_memory_mb": 5142,
+   "ttft_p95_ms": 37,
+   "peak_memory_mb": 4896,
    "tokens_counted_by": [
     "usage"
    ],
@@ -66,11 +67,11 @@
    "answered": 12,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 2.3,
-   "total_tokens_per_second": 644.3,
-   "ttft_median_ms": 52,
-   "ttft_p95_ms": 57,
-   "peak_memory_mb": 5144,
+   "wall_seconds": 2.32,
+   "total_tokens_per_second": 639.1,
+   "ttft_median_ms": 48,
+   "ttft_p95_ms": 51,
+   "peak_memory_mb": 4897,
    "tokens_counted_by": [
     "usage"
    ],
@@ -82,11 +83,11 @@
    "answered": 24,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 2.55,
-   "total_tokens_per_second": 1180.5,
-   "ttft_median_ms": 70,
-   "ttft_p95_ms": 85,
-   "peak_memory_mb": 5144,
+   "wall_seconds": 2.52,
+   "total_tokens_per_second": 1196.9,
+   "ttft_median_ms": 55,
+   "ttft_p95_ms": 61,
+   "peak_memory_mb": 4898,
    "tokens_counted_by": [
     "usage"
    ],
@@ -98,11 +99,11 @@
    "answered": 48,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 2.96,
-   "total_tokens_per_second": 2058.6,
-   "ttft_median_ms": 83,
-   "ttft_p95_ms": 101,
-   "peak_memory_mb": 5146,
+   "wall_seconds": 2.93,
+   "total_tokens_per_second": 2080.3,
+   "ttft_median_ms": 62,
+   "ttft_p95_ms": 75,
+   "peak_memory_mb": 4899,
    "tokens_counted_by": [
     "usage"
    ],
@@ -114,11 +115,11 @@
    "answered": 96,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 6.0,
-   "total_tokens_per_second": 2019.0,
-   "ttft_median_ms": 1051,
-   "ttft_p95_ms": 1091,
-   "peak_memory_mb": 5147,
+   "wall_seconds": 5.99,
+   "total_tokens_per_second": 2021.2,
+   "ttft_median_ms": 1035,
+   "ttft_p95_ms": 1089,
+   "peak_memory_mb": 4900,
    "tokens_counted_by": [
     "usage"
    ],
@@ -130,11 +131,11 @@
    "answered": 3,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 1.56,
-   "total_tokens_per_second": 238.3,
+   "wall_seconds": 1.55,
+   "total_tokens_per_second": 238.7,
    "ttft_median_ms": 16,
-   "ttft_p95_ms": 25,
-   "peak_memory_mb": 1523,
+   "ttft_p95_ms": 23,
+   "peak_memory_mb": 1485,
    "tokens_counted_by": [
     "usage"
    ],
@@ -146,11 +147,11 @@
    "answered": 6,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 11.64,
-   "total_tokens_per_second": 61.9,
-   "ttft_median_ms": 24,
-   "ttft_p95_ms": 9660,
-   "peak_memory_mb": 1525,
+   "wall_seconds": 11.39,
+   "total_tokens_per_second": 63.7,
+   "ttft_median_ms": 23,
+   "ttft_p95_ms": 9405,
+   "peak_memory_mb": 1488,
    "tokens_counted_by": [
     "usage"
    ],
@@ -162,11 +163,11 @@
    "answered": 12,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 2.99,
-   "total_tokens_per_second": 502.7,
-   "ttft_median_ms": 39,
-   "ttft_p95_ms": 49,
-   "peak_memory_mb": 1526,
+   "wall_seconds": 2.88,
+   "total_tokens_per_second": 525.8,
+   "ttft_median_ms": 31,
+   "ttft_p95_ms": 53,
+   "peak_memory_mb": 1489,
    "tokens_counted_by": [
     "usage"
    ],
@@ -178,11 +179,11 @@
    "answered": 24,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 4.89,
-   "total_tokens_per_second": 580.1,
-   "ttft_median_ms": 68,
-   "ttft_p95_ms": 75,
-   "peak_memory_mb": 1527,
+   "wall_seconds": 4.49,
+   "total_tokens_per_second": 649.9,
+   "ttft_median_ms": 49,
+   "ttft_p95_ms": 66,
+   "peak_memory_mb": 1492,
    "tokens_counted_by": [
     "usage"
    ],
@@ -194,11 +195,11 @@
    "answered": 48,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 7.91,
-   "total_tokens_per_second": 747.5,
-   "ttft_median_ms": 135,
-   "ttft_p95_ms": 153,
-   "peak_memory_mb": 1530,
+   "wall_seconds": 7.88,
+   "total_tokens_per_second": 742.9,
+   "ttft_median_ms": 79,
+   "ttft_p95_ms": 140,
+   "peak_memory_mb": 1493,
    "tokens_counted_by": [
     "usage"
    ],
@@ -210,11 +211,11 @@
    "answered": 96,
    "failed": 0,
    "failures": [],
-   "wall_seconds": 16.01,
-   "total_tokens_per_second": 729.8,
-   "ttft_median_ms": 2630,
-   "ttft_p95_ms": 2870,
-   "peak_memory_mb": 1533,
+   "wall_seconds": 15.24,
+   "total_tokens_per_second": 770.6,
+   "ttft_median_ms": 2532,
+   "ttft_p95_ms": 2689,
+   "peak_memory_mb": 1497,
    "tokens_counted_by": [
     "usage"
    ],

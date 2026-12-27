@@ -243,22 +243,52 @@ For one request alone the two generate at about the same speed: 191 against
 
 ### On an NVIDIA T4
 
-On NVIDIA GPUs: `pip install "oragon[gpu]"`, then `oragon serve MODEL --gpu auto`. NVIDIA Tesla T4 (4 CPUs, 31 GB), 20 December 2026, Oragon 0.1.11
-with `--gpu auto --lanes 16` (Qwen2.5-0.5B, 16-bit) against Ollama 0.40.25 with
-`OLLAMA_NUM_PARALLEL=16` (qwen2.5:0.5b, 4-bit), one at a time, 128 tokens per
-answer, 3 waves per level ([result](results/nvidia-t4-vllm-vs-ollama.json),
-[chart](../docs/media/benchmark-vllm-vs-ollama-t4.svg)). Not the same file.
+On NVIDIA GPUs: `pip install "oragon[gpu]"`, then `oragon serve MODEL --gpu auto`.
+NVIDIA Tesla T4 (4 CPUs, 31 GB), 26 December 2026, Oragon 0.1.15 with
+`--gpu auto --lanes 16` (Qwen2.5-0.5B, 16-bit) against Ollama 0.40.26 with
+`OLLAMA_NUM_PARALLEL=16` (qwen2.5:0.5b, 4-bit), one at a time. Not the same
+file: Oragon runs the 16-bit model, Ollama the 4-bit one. A 4-bit file is
+smaller and quicker to read, and usually less accurate, most of all on small
+models; the speeds below are Oragon at full precision.
+
+**Text per second**, 128 tokens per answer, 3 waves per level
+([result](results/nvidia-t4-vs-ollama.json),
+[chart](../docs/media/benchmark-vs-ollama-t4.svg)):
 
 | At once | Text per second, Oragon | Text per second, Ollama | First word, Oragon / Ollama (median) |
 |---|---|---|---|
-| 1 | 173 | **238** | 24 / **16** ms |
-| 2 | **356** | 62 | 35 / **24** ms |
-| 4 | **644** | 503 | 52 / **39** ms |
-| 8 | **1,181** | 580 | 70 / **68** ms |
-| 16 | **2,059** | 748 | **83** / 135 ms |
-| 32 | **2,019** | 730 | **1,051** / 2,630 ms |
+| 1 | 171 | **239** | 24 / **16** ms |
+| 2 | **350** | 64¹ | 35 / **23** ms |
+| 4 | **639** | 526 | 48 / **31** ms |
+| 8 | **1,197** | 650 | 55 / **49** ms |
+| 16 | **2,080** | 743 | **62** / 79 ms |
+| 32 | **2,021** | 771 | **1,035** / 2,532 ms |
 
-Memory: Oragon 5.1 GB (it reserves GPU memory up front), Ollama 1.5 GB.
+¹ One of Ollama's requests waited 9.4 s for its first word in this row, which
+pulls its average down.
+
+**Scenarios**, two rounds, median of the two
+([result](results/nvidia-t4-scenarios.json)):
+
+| Test | Oragon | Ollama |
+|---|---|---|
+| Text per second, 32 at once, one 1,577-token shared system prompt | **861** | 523 |
+| Orders read from messages (JSON), 8 at once | **10.4 a second** | 1.9 a second |
+| Memory on the computer (RAM), 2,000 requests at once | **4.7 GB** | 9.4 GB |
+| 2,000 requests at once, all answered in | 217 s | 215 s |
+| One request alone | 152 tok/s | **255 tok/s** |
+| Start to the first word | 61 s | **7.3 s** |
+| New long document, time to first word | 1,123 ms | **396 ms** |
+| The same question asked again, whole answer | 172 ms | **72 ms** |
+
+Memory here is the computer's RAM. Oragon also reserves most of the GPU's
+memory up front, so its card memory is higher than Ollama's. The answer cache
+and draft model are not available on the GPU engine yet, so they were not
+measured. In the 2,000 flood Oragon turned work away as busy with a
+10-second queue limit and the client resent it; Ollama queued every request.
+The rate tests (1.5 and 3 times capacity) are left out: each runtime was run
+at its own capacity figure, and Oragon's was measured too low, so the two did
+not run at the same rates.
 
 ### CPU only
 
