@@ -211,8 +211,14 @@ class OragonRuntime:
         self.client = Oragon(engine=Engine.EMBEDDED, model=self.model, timeout=self.timeout, **self.options)
 
     def ready(self) -> None:
-        """The engine is up and its model loaded (and any warm prompt read)."""
+        """The engine is up and its model loaded (and any warm prompt read).
+
+        On an NVIDIA GPU the engine answers pings while its model is still loading, so one
+        one-token request waits for the load to finish. Its prompt shares nothing with the
+        timed prompts, so it warms no cache they use."""
         self.client.ping(timeout=600)
+        self.client.chat.generate(messages=[{"role": "user", "content": "Say ok."}],
+                                  settings=self._settings(1))
 
     def lanes(self):
         try:
@@ -747,8 +753,20 @@ def overload(runtime, numbers: Counter, arrivals: list, max_tokens: int, give_up
 
 
 def capacity(runtime, numbers: Counter, level: int, max_tokens: int) -> float:
-    """Requests per second this runtime sustains on the overload mix, measured at `level` at once."""
-    jobs = [(lambda n=n: runtime.stream(messages(mixed_kind(n), n), max_tokens)) for n in numbers.take(level * 2)]
+    """Requests per second this runtime sustains on the overload mix, measured at `level` at once.
+
+    A request turned away as busy is sent again after its pause, as a production client does, so a
+    runtime that declines rather than queues is not counted as answering less."""
+
+    def until_answered(n: int, give_up: float = 120.0) -> dict:
+        started = time.monotonic()
+        while True:
+            reply = runtime.stream(messages(mixed_kind(n), n), max_tokens)
+            if reply["status"] not in RESEND or time.monotonic() - started > give_up:
+                return reply
+            time.sleep(reply.get("retry_after") or 0.25)
+
+    jobs = [(lambda n=n: until_answered(n)) for n in numbers.take(level * 2)]
     results, wall = burst(runtime, jobs, level)
     return sum(1 for r in results if r["status"] == "ok") / wall
 
