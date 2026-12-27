@@ -18,14 +18,14 @@ downloads once, checked against its hash.
 
 ## Oragon against Ollama
 
-![Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 (2,059 and 748) and CPU only (222 and 100); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/at-a-glance.png)
+![Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 (2,080 and 743) and CPU only (222 and 100); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/at-a-glance.png)
 
 Same model file, same machine, one at a time, both at 16 requests at once.
 Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main/docs/built-on.md).
 
 **Oragon is ahead**
 - 2.2× more text per second on CPU
-- NVIDIA T4: 2.8× more text per second at 16 at once
+- NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
 - 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
 - Speech to text on a Mac: fewer errors (7.3% vs 8.1%), 2.4× faster
 - Text to speech: first word sooner (158 vs 187 ms)
@@ -35,13 +35,13 @@ Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main
 **Ollama is ahead**
 - Its voice speaks 4.7× faster once started (Apple GPU only)
 - Its own transcriber catches every word of its voice (Oragon's: 1.6% missed)
-- NVIDIA T4: one request alone (238 vs 173 tokens a second), and less memory (1.5 vs 5.1 GB; Oragon reserves GPU memory up front)
+- NVIDIA T4: one request alone (255 vs 152 tokens a second), start-up (7 vs 61 s), new long documents and repeated questions; Oragon also reserves most of the GPU's memory up front
 - Apple M4 GPU: 2,000 requests done sooner (5.6 vs 6.9 min), and mixed short and long prompts at 32 at once
 
 On NVIDIA GPUs, install `pip install "oragon[gpu]"`.
 Voice ran Oragon on the CPU against Ollama on the Apple GPU. Charts:
 [Apple M4 GPU](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama.png),
-[NVIDIA T4](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vllm-vs-ollama-t4.png),
+[NVIDIA T4](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-t4.png),
 [CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png). Every script:
 [benchmarks](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/README.md).
 
@@ -160,8 +160,8 @@ its 4-bit file:
 |---|---|---|---|
 | Apple M4 GPU, Oragon | **259 / 721 / 723** | all answered in 6.9 min | **5.5 a second** |
 | Apple M4 GPU, Ollama | 155 / 496 / 569 | all answered in **5.6 min** | 2.2 a second |
-| NVIDIA T4, Oragon | 173 / **2,059 / 2,019** | not measured | not measured |
-| NVIDIA T4, Ollama | **238** / 748 / 730 | not measured | not measured |
+| NVIDIA T4, Oragon | 171 / **2,080 / 2,021** | all answered in 3.6 min | **10.4 a second** |
+| NVIDIA T4, Ollama | **239** / 743 / 771 | all answered in 3.6 min | 1.9 a second |
 | Apple M4, CPU only, Oragon | **118 / 222 / 206** | **all answered** in 19 min | **2.5 a second** |
 | Apple M4, CPU only, Ollama | 74 / 100 / 99 | 1,546 still waiting at 10 min | 1.3 a second |
 
@@ -171,11 +171,11 @@ its 4-bit file:
 
 **NVIDIA T4 GPU**
 
-![NVIDIA T4 GPU, one at a time: Oragon (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (173 and 238 at 1, 2,059 and 748 at 16, 2,019 and 730 at 32), time to first token, and peak memory (5.1 and 1.5 GB)](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vllm-vs-ollama-t4.png)
+![NVIDIA T4 GPU, one at a time: Oragon (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (171 and 239 at 1, 2,080 and 743 at 16, 2,021 and 771 at 32), time to first token, and peak memory (4.9 and 1.5 GB)](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-t4.png)
 
 Different files: Oragon runs the full 16-bit model, Ollama its 4-bit file. At
 16 at once, Oragon writes 2.8× more text per second; for one request alone,
-Ollama is faster.
+and for start-up, Ollama is faster.
 
 **Apple M4, CPU only**
 
