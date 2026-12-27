@@ -46,7 +46,7 @@ oragon serve qwen3-4b --context 32768 --lanes 2 --shared-cache 32768
 opencode sends two requests at a time, so it gets two lanes; `--shared-cache`
 lets both use the memory of one.
 
-From the next release, add `--remember-prompt`. opencode's instructions are
+From Oragon 0.1.16, add `--remember-prompt`. opencode's instructions are
 then saved to your disk the second time they are sent, and the first reply
 after a restart does not wait for them again. What you type is not saved with
 them.

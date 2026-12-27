@@ -176,7 +176,7 @@ client.chat.act(
 | You are | Use |
 |---|---|
 | Building an agent with the SDK | `warm_prompt=` |
-| Connecting an agent or a coding tool through `oragon serve` | `--remember-prompt` (next release): it saves the instructions the app sends and loads them at the next start |
+| Connecting an agent or a coding tool through `oragon serve` | `--remember-prompt` (0.1.16 and later): it saves the instructions the app sends and loads them at the next start |
 
 Put what changes, such as the date or a name, last: reuse stops at the first
 difference. Using a coding agent? [Set up opencode](docs/integrations.md#use-it-in-opencode).
