@@ -48,7 +48,8 @@ dependencies = [
 langchain = ["langchain-core>=0.2,<2", "requests>=2.31,<3.0"]
 # The GPU backend for NVIDIA servers: Linux, Python 3.10 and newer only.
 gpu = [
-    "vllm>=0.8; sys_platform == 'linux' and python_version >= '3.10'",
+    # Up to the newest vLLM tested with Oragon.
+    "vllm>=0.8,<0.37; sys_platform == 'linux' and python_version >= '3.10'",
     "pynacl>=1.5",
 ]
 # Reads PDFs for oragon.rag.
