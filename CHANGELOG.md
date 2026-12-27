@@ -8,6 +8,22 @@ flags and endpoints, error codes, and defaults you can feel.
 
 ## Next release
 
+**`oragon doctor` says an NVIDIA card serves when the GPU server is installed.**
+With `oragon[gpu]` installed, doctor said the card was "not used" and chat ran
+on the CPU, while models from Hugging Face were served on it. It now says those
+models run on the card and only `.gguf` files run on the CPU.
+
+**The engine frees the NVIDIA card when it stops, even when it is killed.**
+Stopping the engine now stops every process its GPU model server started,
+and a model server whose engine was killed or crashed stops itself, so the
+card's memory is given back for the next start. A model server that dies and
+is replaced no longer leaves the replacement a full card.
+
+**Starter and Pro minutes run one month from the payment date.**
+Text to speech and voice agent minutes on a paid plan now start again on the
+day the plan is paid, not on the 1st. What a month leaves unused does not
+carry over. Free keeps the calendar month.
+
 **A Starter or Pro computer is told why it checks in, not that it is free.**
 Its first check-in now says it counts the plan's shared speech hours, instead
 of showing the free tier's notice.
