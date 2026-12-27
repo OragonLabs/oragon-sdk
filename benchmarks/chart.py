@@ -360,6 +360,13 @@ def bar_panel(x0: float, top: float, width: float, title: str, note: str, rows: 
 SCENARIO_WIDTH, SCENARIO_HEIGHT = 1040, 600
 
 
+def _unanswered(flood: dict) -> float:
+    """How many requests were never answered: the median over rounds, like
+    every other figure; the highest round when the median hides one."""
+    left = flood["never_answered"]
+    return left["value"] or left["high"] or 0
+
+
 def _fmt(value, unit: str) -> str:
     if not isinstance(value, (int, float)):
         return "n/a"
@@ -421,7 +428,7 @@ def render_scenarios(report: dict, title: str = "") -> str:
     count = flood["oragon"]["requests"]["value"] or flood["ollama"]["requests"]["value"] or 0
     for name in in_flood:
         f = flood[name]
-        unanswered = f["never_answered"]["high"] or 0
+        unanswered = _unanswered(f)
         if unanswered:
             # It never answered every one, so it has no "time until every one
             # was answered": no bar, and the label says how many it left.
@@ -434,9 +441,9 @@ def render_scenarios(report: dict, title: str = "") -> str:
     parts += bar_panel(columns[2], row_one, width, f"{number(count)} requests at once",
                        "time until every one was answered", flood_rows)
     notes_at = row_one + 8 + 42 * len(in_flood) + 14
-    never = sum((flood[name]["never_answered"]["high"] or 0) for name in in_flood)
+    never = sum(_unanswered(flood[name]) for name in in_flood)
     parts.append(text(columns[2], notes_at, "never answered: 0 in every run" if never == 0 else
-                      "never answered: " + ", ".join(f"{NAMES[DASHED.get(n, n)]} {number(flood[n]['never_answered']['high'] or 0)}"
+                      "never answered: " + ", ".join(f"{NAMES[DASHED.get(n, n)]} {number(_unanswered(flood[n]))}"
                                                      for n in in_flood), "ink-2", 11))
     parts.append(text(columns[2], notes_at + 16, "declined requests kept and resent by the client", "ink-2", 11))
     if never:
@@ -495,7 +502,7 @@ def describe_scenarios(fig: dict, names: dict) -> str:
         flood = fig["flood"][name]
         sentences.append(f"{names[name]}, shared system prompt: {points}. "
                          f"{number(flood['requests']['value'] or 0)} requests at once: every one answered in "
-                         f"{value(flood['makespan_seconds'], 's')}, {number(flood['never_answered']['high'] or 0)} "
+                         f"{value(flood['makespan_seconds'], 's')}, {number(_unanswered(flood))} "
                          f"never answered.")
     first, repeat = fig["first"], fig["repeat"]
     sentences.append(f"First request with the system prompt: Oragon with warm_prompt "
