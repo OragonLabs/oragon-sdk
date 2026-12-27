@@ -28,8 +28,8 @@ Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main
 - NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
 - NVIDIA T4: the full 16-bit model, where Ollama runs a 4-bit file that usually loses some accuracy on small models
 - 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
-- Speech to text on a Mac: fewer errors (7.3% vs 8.1%), 2.4× faster
-- Text to speech: first word sooner (158 vs 187 ms)
+- Speech to text, Oragon on the CPU against Ollama on the Apple GPU: fewer errors (7.3% vs 8.1%), 2.4× faster
+- Text to speech, also CPU against Apple GPU: first word sooner (158 vs 187 ms)
 - More tool calls right on 5 of 6 small models
 - Voice agents, live speech and phone calls, which Ollama doesn't have
 
@@ -40,7 +40,7 @@ Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main
 - Apple M4 GPU: 2,000 requests done sooner (5.6 vs 6.9 min), and mixed short and long prompts at 32 at once
 
 On NVIDIA GPUs, install `pip install "oragon[gpu]"`.
-Voice ran Oragon on the CPU against Ollama on the Apple GPU. Charts:
+Oragon's speech and voice run on the CPU, no GPU needed. Charts:
 [Apple M4 GPU](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama.png),
 [NVIDIA T4](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-t4.png),
 [CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png). Every script:
@@ -99,6 +99,33 @@ with client.voice.open(instructions="You book tables at Mama's Kitchen.") as cal
 English speech to text, live or from a recording, text to speech and voice
 calls, on the same engine. Phone and browser calls need a paid plan.
 
+**Speech and voice run on the CPU. No GPU needed.** Every Oragon speech
+figure here was measured on the CPU:
+
+| Voice on the CPU | Apple M4 laptop | Linux, 4 CPUs (x86-64)¹ |
+|---|---|---|
+| Speech to text: time to transcribe one minute of audio | 1.8 s | 8.1 s |
+| Speech to text: words wrong, out of 100 | 7.3 | 7.8 |
+| Text to speech: audio made each second | 9.3 s | 1.9 s |
+| Text to speech: wait before you hear it | 0.16 s | 1.9 s |
+
+¹ Measured on an older version, 0.1.10 (the M4: 0.1.11), and not rerun since.
+[Details](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/README.md#speech-and-voice-on-the-cpu).
+
+![Voice on the CPU, Apple M4: Oragon on the CPU only, Ollama on the Apple GPU: speech to text word errors 7.3% and 8.1%, speed 33.6 and 14.0 times real time; text to speech first word heard 158 and 187 ms, speed 9.3 and 44.0 times real time; each side's speech transcribed back with no word errors by Oragon, 1.6% and 0% by Ollama](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/voice-vs-ollama.png)
+
+Apple M4: Oragon on the CPU, Ollama on the Apple GPU (its voice runs only
+there). Oragon transcribes with fewer errors, 2.4× faster, and speaks its
+first word sooner. Once speaking, Ollama is faster. Method: [benchmarks/voice.py](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/voice.py).
+
+| Voice agent, full duplex, Apple M4 (speech on the CPU, chat model on the GPU) | p50 | p95 |
+|---|---|---|
+| You stop talking, then the agent's first word | 746 ms | 808 ms |
+| You talk over the agent, then it goes quiet | 97 ms | 100 ms |
+| You stop, then it answers the new question | 656 ms | 757 ms |
+
+Ollama has no voice agent. Method: [benchmarks/voice_agent.py](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/voice_agent.py).
+
 ## Chat: answers your code can trust
 
 | You ask for | You get |
@@ -109,20 +136,6 @@ calls, on the same engine. Phone and browser calls need a paid plan.
 | `client.chat.act(tools=[...])` | The tool loop run for you, with your Python functions |
 
 Every error is a typed exception that says whether a retry is safe.
-
-![Voice on an Apple M4, Oragon on the CPU and Ollama on the Apple GPU: speech to text word errors 7.3% and 8.1%, speed 33.6 and 14.0 times real time; text to speech first word heard 158 and 187 ms, speed 9.3 and 44.0 times real time; each side's speech transcribed back with no word errors by Oragon, 1.6% and 0% by Ollama](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/voice-vs-ollama.png)
-
-Apple M4: Oragon on the CPU, Ollama on the Apple GPU (its voice runs only
-there). Oragon transcribes with fewer errors, 2.4× faster, and speaks its
-first word sooner. Once speaking, Ollama is faster. Method: [benchmarks/voice.py](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/voice.py).
-
-| Voice agent, full duplex, Apple M4 | p50 | p95 |
-|---|---|---|
-| You stop talking, then the agent's first word | 746 ms | 808 ms |
-| You talk over the agent, then it goes quiet | 97 ms | 100 ms |
-| You stop, then it answers the new question | 656 ms | 757 ms |
-
-Ollama has no voice agent. Method: [benchmarks/voice_agent.py](https://github.com/OragonLabs/oragon-sdk/blob/main/benchmarks/voice_agent.py).
 
 ## Any model, including your own
 
@@ -181,6 +194,9 @@ all on small models. At
 and for start-up, Ollama is faster.
 
 **Apple M4, CPU only**
+
+This chart is chat. Speech to text and text to speech on the CPU are under
+Speech and voice, above.
 
 ![Apple M4, CPU only: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once (Ollama left 1,546 unanswered after 10 minutes), the first request with a long prompt, a repeated question and JSON to a schema](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png)
 

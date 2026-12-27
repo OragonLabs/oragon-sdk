@@ -362,6 +362,55 @@ so every request was answered.
 | 1.5B, generation | 66 tok/s (66 to 67) | 61 tok/s |
 | 1.5B with `draft_model=` | 66 tok/s (66 to 67) | |
 
+## Speech and voice, on the CPU
+
+Oragon's speech to text and text to speech run on the CPU, on every machine;
+a GPU is not needed and, when there is one, speech does not use it.
+[voice.py](voice.py) transcribes 73 recorded clips (481 seconds of read
+English, LibriSpeech) and speaks 12 sentences.
+
+```sh
+pip install oragon                   # and install Ollama
+python benchmarks/voice.py
+```
+
+| Oragon, CPU only | Apple M4, 10 cores, 16 GB, Oragon 0.1.11 | Linux x86-64, 4 CPUs, 31 GB, Oragon 0.1.10 |
+|---|---|---|
+| All 481 seconds of audio transcribed in | 14.3 s (33.6 times real time) | 65.2 s (7.4 times real time) |
+| Words wrong, out of 100 | 7.3 | 7.8 |
+| Text to speech, seconds of audio made per second | 9.3 | 1.9 |
+| Text to speech, median wait for the first sound | 156 ms | 1,889 ms |
+| Spoken sentences transcribed back, words wrong out of 100: by Oragon / by Ollama | 0.0 / 1.6 | 7.0 / 5.5 |
+
+20 December 2026 ([M4 result](results/m4-macbook-16gb-voice-vs-ollama.json),
+[Linux result](results/nvidia-t4-voice-vs-ollama.json)). The Linux machine
+also has an NVIDIA T4, which Oragon's speech did not use. It ran the older
+version and has not been rerun, so the two columns differ in version as well
+as in processor. On four CPUs, text to speech keeps ahead of playback but
+starts slowly.
+
+**Against Ollama.** On the M4, Ollama's speech models run only on the Apple
+GPU, so this is Oragon on the CPU against Ollama on the GPU
+([chart](../docs/media/voice-vs-ollama.svg)):
+
+| Apple M4 | Oragon, CPU | Ollama, Apple GPU |
+|---|---|---|
+| Words wrong, out of 100 | **7.3** | 8.1 |
+| Transcribing, times real time | **33.6** | 14.0 |
+| First word heard, median | **158 ms** | 187 ms |
+| Speaking, times real time | 9.3 | **44.0** |
+
+On the Linux machine, with the NVIDIA card available to it, Ollama
+transcribed faster (23.3 times real time against 7.4) with more words wrong
+(8.6 against 7.8); its text to speech model could not be installed there. We
+have not measured Ollama's speech on a CPU.
+
+**Voice agent**, [voice_agent.py](voice_agent.py), Apple M4: speech on the
+CPU and the chat model on the GPU. The agent's first word comes 746 ms after
+the caller stops, and it goes quiet 97 ms after being talked over (medians of
+20, [result](results/m4-macbook-16gb-voice-agent.json)). We have not measured
+a whole call with the chat model on the CPU too.
+
 ## Answer quality
 
 [quality.py](quality.py) measures how often each server gets the answer

@@ -94,12 +94,13 @@ def height(spec):
     return per_row * len(spec["rows"])
 
 
-def legend(names, y):
+def legend(names, y, labels):
     out, x = [], LEFT_LABELS
     for name in names:
         out.append(f'<rect x="{x}" y="{y - 9}" width="12" height="10" rx="2" class="{CLASS[name]}"/>')
-        out.append(text(x + 18, y, NAMES[name], size=12))
-        x += 30 + 7.2 * len(NAMES[name])
+        label = labels.get(name, NAMES[name])
+        out.append(text(x + 18, y, label, size=12))
+        x += 30 + 7.2 * len(label)
     return out
 
 
@@ -127,7 +128,7 @@ def draw(report: dict) -> str:
     total = top + 4
     head = [f'<rect width="{WIDTH}" height="{total}" class="surface"/>',
             text(16, 28, report.get("title", "Answer quality: Oragon and Ollama on the same model files"),
-                 size=16, weight="600")] + legend(names, 52)
+                 size=16, weight="600")] + legend(names, 52, report.get("legend", {}))
     foot = [text(16, total - 30, f'{report["machine"]}, measured {report["measured"]}. '
                  + report.get("reading", "Higher is better in every panel."), cls="ink-2", size=11),
             text(16, total - 14, report.get("method", "Method and every case: benchmarks/quality.py in this repository."),
