@@ -769,7 +769,14 @@ def run(
     capacity = report.get("capacity") or {}
     nvidia = report.get("nvidia") or {}
     unused = capacity.get("unused_gpu")
-    if unused:
+    backend = report.get("gpu_backend") or {}
+    if unused and backend.get("usable"):
+        # The card does serve, through the GPU server: only model files run
+        # on the CPU. Saying "not used" here sent people chasing a fault.
+        emit(f"gpu        {unused['card']}: models from Hugging Face run on it "
+             "(oragon serve MODEL --gpu auto)")
+        emit(f"           .gguf files run on {capacity.get('device') or 'the CPU'}: {unused['reason']}")
+    elif unused:
         emit(f"gpu        {unused['card']} found but not used: {unused['reason']}")
         emit(f"           chat runs on {capacity.get('device') or 'the CPU'} instead")
         fix = _NVIDIA_FIX.get(unused.get("kind", ""))
@@ -778,7 +785,6 @@ def run(
             emit(f"           fix: {fix}")
     elif nvidia.get("card") and nvidia.get("kernels"):
         emit(f"gpu        NVIDIA support installed at {nvidia['kernels']}")
-    backend = report.get("gpu_backend") or {}
     if backend.get("usable"):
         emit('gpu        server available: pass gpu_server="host:port" to serve from it')
     elif backend.get("accelerator_visible") and not backend.get("installed"):
