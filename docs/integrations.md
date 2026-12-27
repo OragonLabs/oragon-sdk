@@ -32,31 +32,6 @@ get the same typed errors, checked JSON and tool-call cleanup, and appear in
 With the `llm` tool installed, `llm models` lists the models of every server
 Oragon finds; `ORAGON_LLM_DISCOVER=0` turns that off.
 
-## Agents and assistants: keep the instructions ready
-
-An agent sends the same long instructions and tools with every request. Reading
-them is the slow part, so let Oragon keep them:
-
-| You are | Use | What it does |
-|---|---|---|
-| Building an agent with the SDK | `warm_prompt=` | Reads your instructions while the engine starts, so the first request does not wait for them |
-| Connecting an app through `oragon serve` | `--remember-prompt` (next release) | Saves the instructions the app sends, and loads them at the next start |
-
-```python
-from oragon import Oragon
-
-INSTRUCTIONS = "You are a support agent for Acme. ..."   # your long system prompt
-
-client = Oragon(model="qwen3-4b", context_size=32768, warm_prompt=INSTRUCTIONS)
-reply = client.chat.generate(messages=[
-    {"role": "system", "content": INSTRUCTIONS},         # the same text, unchanged
-    {"role": "user", "content": "Where is my order?"},
-])
-```
-
-Keep what changes, such as the date or the user's name, at the end of the
-instructions or in the user's message: reuse stops at the first difference.
-
 ## Use it in opencode
 
 [opencode](https://opencode.ai) is a coding agent for the terminal. Tried with
@@ -127,6 +102,9 @@ command, `opencode.json` and `AGENTS.md`.
 
 Another tool that speaks the OpenAI API connects the same way: give it the base
 URL `http://127.0.0.1:8080/v1` and the model's name.
+
+Building your own agent instead? See
+[make your agent answer sooner](../README.md#make-your-agent-answer-sooner).
 
 ## More from the SDK
 
