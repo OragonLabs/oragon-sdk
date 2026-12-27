@@ -455,6 +455,9 @@ Coming from Ollama with an OpenAI client? Change the address and the model name:
 + client = OpenAI(base_url="http://127.0.0.1:8080/v1", api_key="local")
 ```
 
+Using a coding agent? [Set up opencode with Oragon](docs/integrations.md#use-it-in-opencode).
+Building an agent? [Keep its instructions ready](docs/integrations.md#agents-and-assistants-keep-the-instructions-ready).
+
 Guides: [any server](docs/any-server.md),
 [switch from Ollama](docs/switch-from-ollama.md), [MCP](docs/mcp.md),
 [integrations](docs/integrations.md), [bench and eval](docs/bench-and-eval.md).
