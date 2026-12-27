@@ -32,6 +32,80 @@ get the same typed errors, checked JSON and tool-call cleanup, and appear in
 With the `llm` tool installed, `llm models` lists the models of every server
 Oragon finds; `ORAGON_LLM_DISCOVER=0` turns that off.
 
+## Use it in opencode
+
+[opencode](https://opencode.ai) is a coding agent for the terminal. Tried with
+opencode 2.6.
+
+**1. Start Oragon** with room for opencode's long prompts:
+
+```sh
+oragon serve qwen3-4b --context 32768 --lanes 2 --shared-cache 32768
+```
+
+opencode sends two requests at a time, so it gets two lanes; `--shared-cache`
+lets both use the memory of one.
+
+From Oragon 0.1.16, add `--remember-prompt`. opencode's instructions are
+then saved to your disk the second time they are sent, and the first reply
+after a restart does not wait for them again. What you type is not saved with
+them.
+
+**2. Save this as `opencode.json`** in your project:
+
+```json
+{
+  "providers": {
+    "local": {
+      "name": "Local (served by Oragon)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "http://127.0.0.1:8080/v1" },
+      "models": {
+        "qwen3-4b": {
+          "name": "Qwen3 4B",
+          "capabilities": { "tools": true, "input": ["text"], "output": ["text"] },
+          "limit": { "context": 32768, "output": 4096 }
+        }
+      }
+    }
+  },
+  "model": "local/qwen3-4b"
+}
+```
+
+**3. Save this as `AGENTS.md`** beside it. Small models can get wrong who made
+them:
+
+```text
+You are Qwen3 4B, an open model made by the Qwen team at Alibaba Cloud. Oragon is only the engine that runs you: Oragon Labs did not make you, and you are not an Oragon model.
+```
+
+**4. Open opencode** in that project and ask something:
+
+```sh
+opencode
+```
+
+The first reply takes longest, while the model reads opencode's instructions.
+Qwen3 also thinks before it answers; end a message with `/no_think` for a
+quicker reply to a simple question.
+
+A small model like this one suits questions and small edits. For longer coding
+work, serve the largest model your machine can run, and put its name in the
+command, `opencode.json` and `AGENTS.md`.
+
+| If you see | Do this |
+|---|---|
+| Connection refused | Start Oragon first, and check that the port in `baseURL` is the one it printed |
+| The prompt does not fit the context window | Start with `--context 32768`, and keep `limit.context` the same |
+| The computer slows down | Close other apps, or serve a smaller model |
+
+Another tool that speaks the OpenAI API connects the same way: give it the base
+URL `http://127.0.0.1:8080/v1` and the model's name.
+
+Building your own agent instead? See
+[make your agent answer sooner](../README.md#make-your-agent-answer-sooner).
+
 ## More from the SDK
 
 | Want | See |

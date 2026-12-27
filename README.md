@@ -156,6 +156,32 @@ What happened when we ran it (`qwen2.5-1.5b`; replies vary):
 The voice call is the restaurant line below. MCP tool servers work too:
 [docs/mcp.md](docs/mcp.md).
 
+### Make your agent answer sooner
+
+An agent sends the same long instructions with every request, and reading them
+is the slow part. Give them to Oragon once, and the first request does not wait:
+
+```python
+INSTRUCTIONS = "You are a support agent for Acme. ..."   # your long instructions
+
+client = Oragon(model="qwen2.5-1.5b", context_size=16384, warm_prompt=INSTRUCTIONS)
+client.chat.act(
+    messages=[
+        {"role": "system", "content": INSTRUCTIONS},     # the same text, unchanged
+        {"role": "user", "content": "Where is my order 1042?"},
+    ],
+    tools=[order_status],
+)
+```
+
+| You are | Use |
+|---|---|
+| Building an agent with the SDK | `warm_prompt=` |
+| Connecting an agent or a coding tool through `oragon serve` | `--remember-prompt` (0.1.16 and later): it saves the instructions the app sends and loads them at the next start |
+
+Put what changes, such as the date or a name, last: reuse stops at the first
+difference. Using a coding agent? [Set up opencode](docs/integrations.md#use-it-in-opencode).
+
 ## Speech and voice
 
 Private voice agents on your own hardware: speech to text, text to speech
