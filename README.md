@@ -79,6 +79,7 @@ Built on [llama.cpp and vLLM](docs/built-on.md).
 **Oragon is ahead**
 - 2.2× more text per second on CPU
 - NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
+- NVIDIA T4: the full 16-bit model, where Ollama runs a 4-bit file that usually loses some accuracy on small models
 - 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
 - Speech to text on a Mac: fewer errors (7.3% vs 8.1%), 2.4× faster
 - Text to speech: first word sooner (158 vs 187 ms)
@@ -369,7 +370,9 @@ its 4-bit file:
 
 ![NVIDIA T4 GPU, one at a time: Oragon (Qwen2.5-0.5B, 16-bit) and Ollama (qwen2.5:0.5b, 4-bit), both at 16: total tokens per second at 1 to 32 requests at once (171 and 239 at 1, 2,080 and 743 at 16, 2,021 and 771 at 32), time to first token, and peak memory (4.9 and 1.5 GB)](docs/media/benchmark-vs-ollama-t4.svg)
 
-Different files: Oragon runs the full 16-bit model, Ollama its 4-bit file. At
+Different files: Oragon runs the full 16-bit model, Ollama its 4-bit file. A
+4-bit file is smaller and quicker to read, and usually less accurate, most of
+all on small models. At
 16 at once, Oragon writes 2.8× more text per second; for one request alone,
 and for start-up, Ollama is faster.
 

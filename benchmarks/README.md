@@ -247,7 +247,9 @@ On NVIDIA GPUs: `pip install "oragon[gpu]"`, then `oragon serve MODEL --gpu auto
 NVIDIA Tesla T4 (4 CPUs, 31 GB), 26 December 2026, Oragon 0.1.15 with
 `--gpu auto --lanes 16` (Qwen2.5-0.5B, 16-bit) against Ollama 0.40.26 with
 `OLLAMA_NUM_PARALLEL=16` (qwen2.5:0.5b, 4-bit), one at a time. Not the same
-file: Oragon runs the 16-bit model, Ollama the 4-bit one.
+file: Oragon runs the 16-bit model, Ollama the 4-bit one. A 4-bit file is
+smaller and quicker to read, and usually less accurate, most of all on small
+models; the speeds below are Oragon at full precision.
 
 **Text per second**, 128 tokens per answer, 3 waves per level
 ([result](results/nvidia-t4-vs-ollama.json),
