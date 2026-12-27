@@ -1,7 +1,8 @@
 # Speech to text
 
 English speech to text, from recordings or a live microphone, on the same
-engine. The audio never leaves the machine.
+engine. The audio never leaves the machine. It runs on the CPU, no GPU needed:
+[measured speeds](../benchmarks/README.md#speech-and-voice-on-the-cpu).
 
 **Before you build on it:** speech is free to try, 50 hours on each computer
 with no account, then 10 hours a month with a free account. The first use

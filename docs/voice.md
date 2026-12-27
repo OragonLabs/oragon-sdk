@@ -1,7 +1,8 @@
 # Text to speech and voice calls
 
 Both run on the engine, on your machine, through the same client as chat and
-speech to text.
+speech to text. Speech runs on the CPU, no GPU needed:
+[measured speeds](../benchmarks/README.md#speech-and-voice-on-the-cpu).
 
 ## Text to speech
 
