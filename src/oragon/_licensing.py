@@ -946,8 +946,12 @@ def _check_in(force: bool, activating: bool, key: typing.Optional[LicenseKey]) -
 
     _require_transport_security(creds["server"])
 
+    from . import _consent
+
     with _sending_records(key) as mine:
-        return _renew(path, creds, now, expiry, activating, mine, key=key)
+        # The licence itself renews either way; the records wait on the
+        # machine until someone has agreed to them.
+        return _renew(path, creds, now, expiry, activating, mine and _consent.records_agreed(key), key=key)
 
 
 def _post_checkin(creds: typing.Dict[str, str], payload: typing.Dict[str, typing.Any]

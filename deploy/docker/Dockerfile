@@ -6,6 +6,8 @@
 #
 # A container has no stable machine identity, so it needs your account key
 # (a free account works) from the start: create one with `oragon signup`.
+# The engine also needs an agreement to its usage counts (docs/your-data.md):
+# the key of an account that agreed is enough, or add `-e ORAGON_CHECKIN=1`.
 # Mount /models so a model is downloaded once, not on every start.
 
 # The Linux packages need a recent system library (Debian 13 or newer).

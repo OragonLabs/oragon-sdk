@@ -276,7 +276,7 @@ public bodies and non-profits, budget, with no limit on users or servers.
 | Up to 16 lanes, plus the queue | ✅ | ✅ |
 | Document answers checked against their sources: 5,000 a month with a free account, every answer on a paid plan | ✅ | ✅ |
 | Chat: 10 million tokens per computer with no account, then unlimited with a free account | ✅ | ✅ |
-| Speech: a 50-hour trial per computer, then 10 hours a month per free account | ✅ | ✅ |
+| Speech: a 5-hour trial per computer, then 10 hours a month per free account | ✅ | ✅ |
 | More than 16 lanes, more speech, phone and browser calls | ❌ | ✅ |
 | Oragon's own sealed models | ❌ | ✅ |
 | Production above US$1M a year | ❌ | ✅ |
@@ -288,8 +288,11 @@ then `python -m oragon activate`. On servers and fleets, set
 ## Your data
 
 With Oragon's engine, prompts, answers and audio never leave the machine and
-are never used to train anyone's model. No crash reports. The free tier sends
-usage counts, never content, about once a week. With your own server
+are never used to train anyone's model. No crash reports. The engine sends usage
+counts, never content, and asks before it starts. Agree once with your account,
+at sign-up or sign-in, and its key works on every computer without a question.
+Without an account, agree at the terminal, or with `ORAGON_CHECKIN=1` on a server. With `ORAGON_CHECKIN=0` nothing is sent and the engine does
+not run, on any plan. With your own server
 (`base_url=`), nothing is sent to Oragon. Everything that crosses the network
 is listed in [your data](https://github.com/OragonLabs/oragon-sdk/blob/main/docs/your-data.md).
 

@@ -4,7 +4,7 @@ English speech to text, from recordings or a live microphone, on the same
 engine. The audio never leaves the machine. It runs on the CPU, no GPU needed:
 [measured speeds](../benchmarks/README.md#speech-and-voice-on-the-cpu).
 
-**Before you build on it:** speech is free to try, 50 hours on each computer
+**Before you build on it:** speech is free to try, 5 hours on each computer
 with no account, then 10 hours a month with a free account. The first use
 needs the internet; after that, speech works offline for about 10 days
 between check-ins. See
@@ -65,8 +65,10 @@ Live sessions run over a WebSocket at `/v1/audio/live`.
 
 ## Free speech
 
-- **Every computer gets a 50-hour free trial**, with no account.
-- After that, a free account gives your connected computers 10 hours a month.
+- **Every computer gets a 5-hour free trial**, with no account (50 hours on
+  0.1.15 and earlier).
+- After that, a free account gives your connected computers 10 hours a month,
+  shared between them.
 - Up to 4 speech lanes free; more than 4 needs a paid plan. Paid plans add
   more hours.
 - The first use needs the internet; after that, speech works offline for

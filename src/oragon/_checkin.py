@@ -19,7 +19,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from . import _licensing
+from . import _consent, _licensing
 from ._licensing import (
     ORAGON_SERVER,
     SERVER_TIMEOUT_S,
@@ -70,6 +70,10 @@ FIRST_CHECKIN = (
 _EARLY_LOOK_S = 300
 _EARLY_SETTLE_S = 600
 _EARLY_WINDOW_S = 7 * 24 * 3600
+# On a plan whose hours or minutes are shared: how often the watcher looks for
+# a share running low, so a server answering HTTP or phone calls, whose callers
+# cannot check in, has its next share before this one is spent.
+_SHARE_LOOK_S = 30
 # While a process runs: how often it looks at the schedule and relays the
 # engine's warnings (free chat nearly used up, for example), so a server never
 # stops without notice.
@@ -86,24 +90,15 @@ UNKNOWN_KEY_IN_CODE = (
     "your dashboard."
 )
 
-NOTICE = (
-    "Oragon's free tier checks in with Oragon Labs about once a week. It sends "
-    "this device's ID (a one-way hash of its machine ID), usage counts (chat requests "
-    "and tokens, which Oragon catalogue models were used, minutes of speech and words "
-    "transcribed) and what kind of machine it "
-    "is (container, cloud or virtual machine, battery or not, processor cores, and how "
-    "busy chat was). It never sends prompts, replies, audio or transcripts. Free chat "
-    "and speech need these check-ins, and work offline between them. A paid licence "
-    "does not check in for this."
-)
-# The same notice for a machine whose plan's speech hours are shared by all
-# its computers (the engine reports `plan_speech_month_ms`): it checks in to
-# count them, and is not on the free tier.
+#: Said once per machine before its first check-in, also when the agreement
+#: came from a setting or an account key and nobody was at a terminal.
+NOTICE = _consent.said()
+#: The same for a machine whose plan's hours and minutes are shared by all its
+#: computers: it checks in to count them, and is not on the free tier.
 PLAN_NOTICE = (
-    "Your plan's speech hours are shared by all of its computers, so this computer "
-    "checks in with Oragon Labs to count them. It sends this device's ID (a one-way "
-    "hash of its machine ID), usage counts and what kind of machine it is. It never "
-    "sends prompts, replies, audio or transcripts."
+    "Your plan's hours and minutes are shared by all of its computers, so this computer "
+    "checks in with Oragon Labs to count them. It sends usage counts and a one-way hash of "
+    "its machine ID, never prompts, replies, audio or transcripts."
 )
 
 # Per licence: the machine's (None) and each key given in code have their own
@@ -149,7 +144,7 @@ def _write_state(state: typing.Dict[str, typing.Any], key: typing.Optional[Licen
 #: surprise. The figures are the free terms the server sets.
 TRIAL_NOTICES = {
     "speech": (
-        "speech is free to try: 50 hours on this computer before a free Oragon account is needed. "
+        "speech is free to try: 5 hours on this computer before a free Oragon account is needed. "
         "A free account then gives 10 hours a month, shared by your computers. Speech needs the "
         "internet to start; once started it keeps working offline."
     ),
@@ -181,22 +176,27 @@ def _number(state: typing.Dict[str, typing.Any], key: str) -> float:
     return float(value) if isinstance(value, (int, float)) else 0.0
 
 
+def _on_shared_plan(status: typing.Dict[str, typing.Any]) -> bool:
+    """Whether this machine draws on hours or minutes its plan's computers share."""
+    return any(_number(status, f"plan_{kind}_month_ms") > 0 for kind in ("speech", "tts", "voice"))
+
+
 def _announce_once(state: typing.Dict[str, typing.Any], binary: Path,
                    key: typing.Optional[LicenseKey] = None) -> None:
     """The first-run notice, logged once per machine before the first check-in:
-    the plan's, on a machine the engine says draws on a plan's speech hours,
-    otherwise the free tier's."""
+    the plan's, on a machine the engine says draws on a plan's shared hours or
+    minutes, otherwise the free tier's."""
     if state.get("noticed"):
         return
     try:
-        on_plan = _number(status(binary, key), "plan_speech_month_ms") > 0
+        on_plan = _on_shared_plan(status(binary, key))
     except Exception as exc:  # a status that cannot be read: the free wording
         log.debug("could not read the check-in status: %s", exc)
         on_plan = False
     if on_plan:
-        warn(log, "plan_checkin_notice", PLAN_NOTICE)
+        warn(log, "plan_checkin_notice", "%s", PLAN_NOTICE)
     else:
-        warn(log, "first_run_notice", NOTICE)
+        warn(log, "first_run_notice", "%s", NOTICE)
     state["noticed"] = True
 
 
@@ -376,6 +376,10 @@ def _check_in(
     control: typing.Optional[Control] = None,
     key: typing.Optional[LicenseKey] = None,
 ) -> typing.Any:
+    if not _consent.agreed(key):
+        # Every check-in passes here, so none is sent that nobody agreed to.
+        log.debug("not checking in: nobody has agreed to it on this machine")
+        return False
     state = _read_state(key)
     now = time.time()
     if reason != "speech" and not now_please and now < _number(state, "retry_at"):
@@ -602,15 +606,21 @@ def _watch(binary: Path, chat: bool = True, key: typing.Optional[LicenseKey] = N
             waiting_s = _WAITING_S
             if chat and _early_report_due(state, key):
                 _report_early(binary, key)
-            if chat and _early_pending(key):
-                # A new computer: look every few minutes for its first chat;
-                # the hourly duties below still run once an hour.
-                time.sleep(_EARLY_LOOK_S)
-                looked_s += _EARLY_LOOK_S
-                if looked_s < _WATCH_S:
-                    continue
+            if state is not None and state.get("plan_top_up") is True:
+                check_in(binary, key=key)
+            # Looked at more often on a shared plan (a share running low) and
+            # on a new computer (its first chat); the hourly duties below
+            # still run once an hour.
+            if state is not None and _on_shared_plan(state):
+                look_s = _SHARE_LOOK_S
+            elif chat and _early_pending(key):
+                look_s = _EARLY_LOOK_S
             else:
-                time.sleep(_WATCH_S)
+                look_s = _WATCH_S
+            time.sleep(look_s)
+            looked_s += look_s
+            if looked_s < _WATCH_S:
+                continue
             looked_s = 0
             if chat and _needs_lease(binary, key):
                 check_in(binary, key=key)

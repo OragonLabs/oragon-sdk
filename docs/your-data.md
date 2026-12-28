@@ -27,11 +27,29 @@ used to train anyone's model. The exceptions are ones you choose: `--tunnel`
 publishes your API through a relay, and a phone call travels over the phone
 network (see the table). No crash reports, and no record of what you ask.
 
+**From 0.1.16 the engine asks first,** on the free tier and on every paid plan,
+and does not start until someone has agreed:
+
+| Where | How to agree |
+|---|---|
+| For your whole account | Sign in at [sdk-app.oragonlabs.com/login](https://sdk-app.oragonlabs.com/login) and agree once. Its key then works on every computer. New accounts agree at sign-up |
+| At a terminal | Answer the question. A yes is remembered, and saved to your account when its key is in use |
+| On a server, container or notebook | Use the key of an account that agreed, or set `ORAGON_CHECKIN=1` |
+
+`ORAGON_CHECKIN=0` sends no usage, and the engine does not run, on any plan:
+your code gets `CheckinConsentError`. The full list, with what each part is for:
+[sdk-app.oragonlabs.com/docs/data](https://sdk-app.oragonlabs.com/docs/data).
+
+A paid plan's machines send more than free ones. An account that agreed only to
+the free list keeps running when it buys a plan, and the plan's records stay on
+the machine until the account agrees to them.
+
 This is everything else the SDK sends or fetches:
 
 | What | When | What it carries |
 |---|---|---|
-| **Free tier check-in** | At a computer's first start; from 0.1.15, once more about 10 minutes after a new computer's first chat (or at its next start); then about once a week. In the background, never in the way of a request | A device ID (a one-way hash, not the machine's own identifier), usage counts (chat requests and tokens, minutes of speech and the number of words transcribed, never the words), and what kind of machine it is (for example whether it is a server or a laptop). Never a hostname, an address or a serial number |
+| **Free tier check-in** | Once someone has agreed: at a computer's first start, once more soon after its first chat, then about once a week, and when free speech needs it | A one-way hash of the machine's ID, never the ID itself; usage counts (chat requests and tokens, minutes of speech and the number of words transcribed, never the words); requests and tokens for each Oragon catalogue model (a model file of your own is counted as "own-model", never by its name); the operating system and engine version; and your account key, if you set one. Oragon keeps a one-way hash of the network it came from, never the address. Never a hostname or a serial number |
+| **Agreement check** | When an engine starts with an account key whose agreement this computer has not heard of yet | The key alone. The answer is whether the account agreed; a yes is remembered. A yes given at the terminal is saved to the account the same way |
 | **Engine download** | Once, the first time an engine is needed, and only where the package does not carry it (the macOS and Linux packages carry the free engine; a paid plan's engine is always downloaded) | Asks Oragon's server for the engine of the SDK's own version for this platform, then downloads it, checked against its hash |
 | **NVIDIA support** | Once, only on a machine with an NVIDIA card | Downloads the engine's NVIDIA module, checked against its hash |
 | **Model downloads** | The first time you use a model | Incoming only. An open model comes from its publisher (for example Hugging Face), at the exact file Oragon signed; Oragon's own models come from Oragon |
@@ -56,7 +74,8 @@ goes out.
   import`, `oragon models`, `--tunnel`. The check-ins that free use and a
   licence run on are not downloads, and continue.
 - **A paid licence** works offline for its whole validity, so an air-gapped
-  site is fully supported with one. [air-gapped.md](air-gapped.md) covers the
+  site is fully supported with one. Set `ORAGON_CHECKIN=1` there: the engine
+  needs an agreement on every plan, and cannot ask your account offline. [air-gapped.md](air-gapped.md) covers the
   install.
 - **The free tier is not air-gapped.** Free chat and speech work offline for
   about 10 days between check-ins (37 once connected to a free account); the

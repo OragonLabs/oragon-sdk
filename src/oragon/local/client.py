@@ -1072,7 +1072,7 @@ class LocalChatClient:
         loaded = self._engine.info.get("model")
         if not loaded:
             return
-        if _public_name(Path(loaded)).startswith(str(model)):
+        if _public_name(Path(loaded)).lower().startswith(str(model).lower()):
             return
         raise ApiError(
             body=(

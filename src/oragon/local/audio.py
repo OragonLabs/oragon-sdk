@@ -334,6 +334,7 @@ def _checking_in(engine: LocalEngine, call: typing.Callable[[], typing.Any]) -> 
 
     Through the running engine (`engine.control`): a free sealed model's key
     comes with the check-in, and only the engine that asked can open it."""
+    from .. import _consent
     from .._checkin import check_in, tell_speech_trial_once
 
     for _ in range(_MAX_CHECKINS):
@@ -342,6 +343,7 @@ def _checking_in(engine: LocalEngine, call: typing.Callable[[], typing.Any]) -> 
         except CheckinRequiredError:
             if engine._tcp is not None:
                 raise
+            _consent.require_for_speech(engine._license_key)
             if not check_in(_resolve_binary(), reason="speech", control=engine.control,
                             key=engine._license_key):
                 # The server could not be reached. The engine asks again about
@@ -509,8 +511,10 @@ class LocalAudioClient:
                 # the refusal comes before any audio.
                 if pieces or engine._tcp is not None or attempt == _MAX_CHECKINS:
                     raise
+                from .. import _consent
                 from .._checkin import check_in, tell_speech_trial_once
 
+                _consent.require_for_speech(engine._license_key)
                 if check_in(_resolve_binary(), reason="speech", control=engine.control, key=engine._license_key):
                     tell_speech_trial_once(engine._license_key, kind="tts")
             except TtsUnavailableError:

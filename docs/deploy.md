@@ -3,6 +3,19 @@
 The same engine runs on a laptop, a server or a datacenter, on CPU or GPU.
 Moving between them is a setting, not a rewrite.
 
+## Before the first start
+
+From 0.1.16 the engine needs an agreement to its usage counts before it runs,
+and a server has nobody to ask. Do one of these, once:
+
+- sign in at [sdk-app.oragonlabs.com/login](https://sdk-app.oragonlabs.com/login),
+  agree, and deploy with that account's key (`ORAGON_LICENSE_KEY`);
+- or set `ORAGON_CHECKIN=1` in the image, Helm values or service file.
+
+Without either, the engine does not start, also on a server where an earlier
+version ran, and the error says what to do. What is sent:
+[your-data.md](your-data.md).
+
 ## Sizing
 
 `oragon doctor` on the target machine reports its measured memory speed, the
@@ -76,7 +89,8 @@ file.
 
 1. On a connected machine: `oragon download <model>` for each model.
 2. Copy the model folder across and set `ORAGON_MODEL_DIR` to it.
-3. Set `ORAGON_AUTO_DOWNLOAD=0` so nothing tries to go online.
+3. Set `ORAGON_AUTO_DOWNLOAD=0` so nothing tries to go online, and
+   `ORAGON_CHECKIN=1` to agree for the site.
 
 Paid licences work offline for their whole validity, so air-gapped
 deployments are fully supported. Air-gapped install bundles come with paid

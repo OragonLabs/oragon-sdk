@@ -6,32 +6,74 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
-## Next release
+## 0.1.16
 
-**`oragon doctor` says an NVIDIA card serves when the GPU server is installed.**
-With `oragon[gpu]` installed, doctor said the card was "not used" and chat ran
-on the CPU, while models from Hugging Face were served on it. It now says those
-models run on the card and only `.gguf` files run on the CPU.
+**Before you upgrade: agree once for your account.** Oragon's engine now needs
+your agreement before it starts. Sign in at
+https://sdk-app.oragonlabs.com/login and agree there, and your key works on
+every computer and backend without a question. The question is a few lines:
+what is sent, and that prompts, answers, documents and audio never are. The
+full list: https://sdk-app.oragonlabs.com/docs/data.
 
-**The engine frees the NVIDIA card when it stops, even when it is killed.**
-Stopping the engine now stops every process its GPU model server started,
-and a model server whose engine was killed or crashed stops itself, so the
-card's memory is given back for the next start. A model server that dies and
-is replaced no longer leaves the replacement a full card.
+- An account made from now on agrees at sign-up, for the free plan and the paid
+  ones, so buying a plan asks nothing more.
+- At a terminal where nobody has agreed yet, it asks once and remembers a yes.
+  With your account's key in use, the yes is saved to your account, and your
+  other computers do not ask. Press `l` for the full list.
+- A paid plan's machines send more: request records, the hostname and load
+  figures. An account that agreed to the free list only keeps running when it
+  buys a plan, and those records stay on the machine until it agrees to them.
+- On a server or container without an account that agreed, set
+  `ORAGON_CHECKIN=1` once. Without either, the engine does not start, also
+  where an earlier version ran, and the error says what to do.
+- `ORAGON_CHECKIN=0` sends nothing, and every use of the engine raises the new
+  `CheckinConsentError`, on every plan. Your own server (`base_url=`) still works.
 
-**Starter and Pro minutes run one month from the payment date.**
-Text to speech and voice agent minutes on a paid plan now start again on the
-day the plan is paid, not on the 1st. What a month leaves unused does not
-carry over. Free keeps the calendar month.
+**The free check-in sends less.** It no longer says what kind of machine it
+runs on: container, cloud or virtual machine, battery, processor cores, how
+busy chat was, and whether it served other machines. The first-run notice now
+also names the operating system, engine version and account key it sends, and
+the one-way hash of your network that Oragon keeps.
 
-**A Starter or Pro computer is told why it checks in, not that it is free.**
-Its first check-in now says it counts the plan's shared speech hours, instead
-of showing the free tier's notice.
+**Speech without an account: 5 hours to try, instead of 50.** After that a free
+account gives 10 hours a month, shared by your computers. Hours already used
+count, so a computer past 5 needs a free account once you upgrade. Version
+0.1.15 and earlier keep their 50 hours.
 
-**Closing an engine on an NVIDIA GPU gives the card's memory back.**
-After `close()`, a process the GPU model server started could keep running
-and hold most of the card, so the next start found it full. `close()` now
-ends everything the engine started before it returns.
+**Text to speech and voice call minutes are shared by all of a plan's
+computers.** On Starter and Pro, each computer used to count its own month.
+Now they draw from the plan's one month, as speech hours already do.
+
+- That month starts on the day the plan is paid, not on the 1st. What it
+  leaves unused does not carry over. Free keeps the calendar month.
+- A computer that uses them connects now and then to draw its next minutes. It
+  asks before it runs out, so requests over HTTP and phone calls carry on.
+- When the month is used, new requests get `tts_allowance_used` or
+  `voice_allowance_used` until the plan's next payment.
+- A computer that is offline can use the minutes it already holds. Enterprise
+  is unlimited and needs no connection for this, as before.
+- `python -m oragon status` shows what is ready to use on the computer.
+
+**A long prompt is no longer lost to a short request.** Coding agents such as
+opencode send a short request beside each long one. The short one used to push
+the long prompt out, so every new chat read all of it again. The engine now
+keeps it, and only the new part is read.
+
+**`oragon serve --remember-prompt` keeps a coding agent's instructions across
+restarts.** They are saved the second time they are sent, and the first answer
+after a restart no longer waits for them to be read. Off by default, because it
+writes to disk; what users write is never saved this way.
+
+**A model file is found whatever its capitals.** `oragon serve qwen3-4b` with
+`Qwen3-4B-Q4_K_M.gguf` in the models folder said the model was already there,
+then stopped because it could not find it. The SDK and the engine now ignore
+capitals when no file matches the name as typed.
+
+**A server says which size of model it runs.** `Qwen3-4B-Q4_K_M.gguf` was
+served as `Qwen3`, without its size, so a request for `qwen3-1.7b` was accepted
+and answered by the 4B model. It is now `Qwen3-4B`, and `qwen3-1.7b` gets a
+`404`. Programs using `engine="shared"` also find a server started with
+`oragon serve qwen3-4b`.
 
 **A paid key on a new machine runs the paid engine from its first start.**
 On a new server, container or notebook, a paid key could start the free
@@ -41,9 +83,50 @@ plan pays for.
 
 **A plan bought later reaches machines already set up.** A machine on a free
 licence now finds out when its account buys a paid plan, without waiting for
-its licence to run out. The paid engine is fetched in the background and used from the next
-start, with one message to say so. With `ORAGON_AUTO_DOWNLOAD=0`, the message
-gives the command instead: `python -m oragon download engine`.
+its licence to run out. The paid engine is fetched in the background and used
+from the next start, with one message to say so. A computer whose free speech or
+minutes had run out is no longer refused once the plan covers it. With
+`ORAGON_AUTO_DOWNLOAD=0`, the message gives the command instead:
+`python -m oragon download engine`.
+
+**A Starter or Pro computer is told why it checks in, not that it is free.**
+Its first check-in now says it counts the plan's shared hours and minutes,
+instead of showing the free tier's notice.
+
+**A burst of chat requests waits its turn instead of being turned away.**
+A request used to be declined after about a minute in the queue. It now waits
+as long as its own `timeout=` allows, or ten minutes from a client that sends
+none. If you set `max_queue_wait=` or `--max-queue-wait`, nothing changes.
+
+**A declined request says when to send it again.**
+`EngineBusyError.retry_after` holds the seconds, and over HTTP the answer has
+`Retry-After` and `retry-after-ms` headers. The SDK's own retries use it.
+
+**Short prompts are not stuck behind long ones.**
+When requests are waiting, a long document gives way to short prompts that
+arrive within a few seconds of it, however busy the machine is.
+
+**An NVIDIA T4 answers many requests at once faster.**
+The gain is largest when they share a long prompt, such as the same
+instructions or document. Nothing to install or switch on.
+
+**`oragon[gpu]` installs a vLLM version tested with Oragon.**
+That is now anything below 0.37. A newer vLLM is allowed once it is tested.
+
+**A full NVIDIA card makes new requests wait, not fail.**
+They start as soon as running answers free the memory. Set
+`gpu_memory_refuse=` to decline them instead, as before.
+
+**The engine gives the NVIDIA card's memory back when it stops, even when it
+is killed.** Stopping the engine or calling `close()` now ends every process
+its GPU model server started, before it returns. A model server whose engine
+was killed or crashed stops itself, and one that dies and is replaced no longer
+leaves the replacement a full card.
+
+**`oragon doctor` says an NVIDIA card serves when the GPU server is installed.**
+With `oragon[gpu]` installed, doctor said the card was "not used" and chat ran
+on the CPU, while models from Hugging Face were served on it. It now says those
+models run on the card and only `.gguf` files run on the CPU.
 
 ## 0.1.15
 

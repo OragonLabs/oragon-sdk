@@ -115,7 +115,8 @@ class EngineBusyError(LocalEngineError):
     costs the engine nothing it has already spent. Handle it the way you would
     any busy resource: retry with a little backoff, or hold the work in your
     own queue and feed it back as capacity frees. `retryable` is True to say
-    exactly that.
+    exactly that, and `retry_after` is how many seconds the engine expects to
+    need first (None from an engine that does not say).
 
     An exception rather than a warning, on purpose: there is no answer to
     hand back, so control flow has to change, and a warning can be filtered
@@ -391,6 +392,23 @@ class CheckinRequiredError(LocalEngineError):
     retryable = True
 
 
+class CheckinConsentError(LocalEngineError):
+    """Nobody has agreed to the usage counts Oragon's engine runs on.
+
+    The engine needs agreement on the free tier and on every paid plan:
+    counts, never prompts, answers, audio or transcripts. The message lists
+    what is gathered and what for. Raised before the engine starts: when
+    `ORAGON_CHECKIN=0` is set, when the question at the terminal was answered
+    no, or when nothing is set and nobody is there to ask.
+
+    To agree, set `ORAGON_CHECKIN=1`; on the free tier a free account's key
+    agrees too. Your own server (`base_url=`) does not need it. Not
+    retryable: the same call fails the same way until someone agrees.
+    """
+
+    code = "checkin_consent_required"
+
+
 class SignupRequiredError(LocalEngineError):
     """This computer has used the chat it gets without an account.
 
@@ -596,6 +614,7 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
         VoiceCallLimitError,
         VoiceDialError,
         CheckinRequiredError,
+        CheckinConsentError,
         SignupRequiredError,
         AudioError,
         SpeechError,
@@ -621,15 +640,23 @@ _BY_CODE: typing.Dict[str, typing.Type[LocalEngineError]] = {
 _BY_CODE["voice_door_unavailable"] = PaidPlanRequiredError
 
 
-def error_for(code: typing.Optional[str], message: str) -> LocalEngineError:
+def error_for(
+    code: typing.Optional[str],
+    message: str,
+    retry_after_ms: typing.Any = None,
+) -> LocalEngineError:
     """Build the exception for a wire code.
 
     An unrecognised code is not an error in itself (a newer engine may know
     codes this SDK does not), so it falls back to the base class with the code
-    preserved on the instance.
+    preserved on the instance. `retry_after_ms` is when the engine says to send
+    the request again; it becomes the error's `retry_after`, in seconds.
     """
     cls = _BY_CODE.get(code or "", LocalEngineError)
-    return cls(body=message, code=code)
+    error = cls(body=message, code=code)
+    if isinstance(retry_after_ms, (int, float)) and retry_after_ms >= 0:
+        error.retry_after = retry_after_ms / 1000
+    return error
 
 
 __all__ = [
@@ -669,6 +696,7 @@ __all__ = [
     "VoiceCallLimitError",
     "VoiceDialError",
     "CheckinRequiredError",
+    "CheckinConsentError",
     "SignupRequiredError",
     "AudioError",
     "SpeechError",

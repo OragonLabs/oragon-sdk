@@ -18,6 +18,8 @@ def _isolated(monkeypatch, tmp_path_factory):
     for name in ("ORAGON_LICENSE", "ORAGON_LICENSE_KEY", "ORAGON_LICENSE_SERVER"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ORAGON_CHECKIN_SERVER", "http://127.0.0.1:9")
+    # As a machine that agreed to the usage counts, so no test asks for it.
+    monkeypatch.setenv("ORAGON_CHECKIN", "1")
     for name in ("src.oragon.local.download", "oragon.local.download"):
         try:
             download = importlib.import_module(name)

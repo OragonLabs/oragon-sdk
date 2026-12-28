@@ -91,7 +91,11 @@ every file in it) and the models folder. On the offline machine:
 export ORAGON_SERVE_BIN=/opt/oragon/engine/oragon-serve   # the engine you copied
 export ORAGON_MODEL_DIR=/opt/oragon/models                # the models you copied
 export ORAGON_AUTO_DOWNLOAD=0                             # never try the network
+export ORAGON_CHECKIN=1                                   # agree for this machine
 ```
+
+From 0.1.16 the engine needs an agreement to its usage counts before it starts
+([your-data.md](your-data.md)), and an offline machine cannot ask your account.
 
 On macOS (Apple silicon) and Linux, the wheel you copy in already carries the
 free engine, so `ORAGON_SERVE_BIN` is only needed for the paid engine or

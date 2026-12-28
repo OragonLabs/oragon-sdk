@@ -75,6 +75,69 @@ def test_a_name_matching_nothing_still_returns_none(models):
     assert engine_mod._find_model("absent") is None
 
 
+def test_capitals_in_the_filename_do_not_hide_a_model(models):
+    """`oragon serve qwen3-4b` beside `Qwen3-4B-Q4_K_M.gguf`: the download
+    said it was already there and the engine said it did not exist."""
+    _touch(models, "Qwen3-4B-Q4_K_M.gguf")
+    for name in ("qwen3-4b", "Qwen3-4B", "QWEN3-4B-q4_k_m"):
+        assert Path(engine_mod._find_model(name)).name == "Qwen3-4B-Q4_K_M.gguf"
+
+
+def test_the_name_as_typed_wins_even_from_a_later_directory(tmp_path, monkeypatch):
+    """Ignoring capitals is a fallback: it never changes a name that works."""
+    first, second = tmp_path / "first", tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    monkeypatch.setattr(engine_mod, "_model_dirs", lambda: [first, second])
+    _touch(first, "Qwen3-4B-Q4_K_M.gguf")
+    wanted = _touch(second, "qwen3-4b-q8_0.gguf")
+    assert engine_mod._find_model("qwen3-4b") == str(wanted)
+
+
+def test_two_models_that_differ_past_the_capitals_are_still_ambiguous(models):
+    _touch(models, "Phi-4-mini-instruct-q4_k_m.gguf")
+    _touch(models, "PHI-4-mini-reasoning-q4_k_m.gguf")
+    with pytest.raises(AmbiguousModelError):
+        engine_mod._find_model("phi-4-mini")
+
+
+@pytest.mark.parametrize("file, name", [
+    ("qwen3-4b-q4_k_m.gguf", "qwen3-4b"),
+    ("Qwen3-4B-Q4_K_M.gguf", "Qwen3-4B"),
+    ("Qwen3-1.7B-Q4_K_M.gguf", "Qwen3-1.7B"),
+    ("smollm3-3b-q8_0.gguf", "smollm3-3b"),
+    ("phi-4-Q4_K_M.gguf", "phi-4"),
+    ("phi-4-14b-q4_k_m.gguf", "phi-4-14b"),
+    ("qwen3-30b-a3b-q4_k_m.gguf", "qwen3-30b-a3b"),
+    ("qwen2.5-1.5b-instruct-q4_k_m.gguf", "qwen2.5-1.5b"),
+    ("gemma-3-4b-it-bf16.gguf", "gemma-3-4b"),
+])
+def test_a_public_name_keeps_the_size_and_drops_the_packaging(file, name):
+    """The same table is in the engine's tests: the two must agree, or a
+    shared engine listens where its clients do not look."""
+    assert engine_mod._public_name(Path(file)) == name
+
+
+def test_a_shared_engine_is_looked_for_whatever_the_capitals():
+    assert engine_mod.default_socket_path("Qwen3-4B") == engine_mod.default_socket_path("qwen3-4b")
+
+
+@pytest.mark.parametrize("asked, held", [("qwen3-4b", True), ("Qwen3-4B", True), ("qwen3-1.7b", False)])
+def test_a_shared_engine_is_asked_for_the_model_it_holds(asked, held):
+    import types
+
+    from oragon._core.api_error import ApiError
+    from oragon.local.client import LocalChatClient
+
+    shared = types.SimpleNamespace(_engine=types.SimpleNamespace(
+        socket_path="s", start=lambda: None, info={"model": "/m/Qwen3-4B-Q4_K_M.gguf"}))
+    if held:
+        LocalChatClient._check_model(shared, asked)
+    else:
+        with pytest.raises(ApiError):
+            LocalChatClient._check_model(shared, asked)
+
+
 # --- what the file says about itself ----------------------------------------
 
 def test_a_renamed_reasoning_model_is_still_recognised(models, monkeypatch):

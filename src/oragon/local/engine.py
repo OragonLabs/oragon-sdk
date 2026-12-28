@@ -42,7 +42,7 @@ try:
 except ImportError:
     fcntl = None  # type: ignore[assignment]
 
-from .. import _banner
+from .. import _banner, _consent
 from .._core.api_error import ApiError
 from . import _trial, engine_fetch
 from .._logging import logger as _root_logger
@@ -161,6 +161,15 @@ def shared_engine_running(model: typing.Optional[str] = None) -> bool:
         return False
     finally:
         sock.close()
+
+
+def _failure(event: typing.Dict[str, typing.Any]) -> LocalEngineError:
+    """The typed exception an engine's error event stands for."""
+    return error_for(
+        event.get("code"),
+        event.get("message", "unknown local engine error"),
+        event.get("retry_after_ms"),
+    )
 
 
 def _startup_refusal(event: typing.Any) -> typing.Optional[LocalEngineError]:
@@ -379,7 +388,8 @@ def default_socket_path(model: typing.Optional[str] = None) -> Path:
     several models resident at once. A single well-known path would make them
     fight over it, and whichever lost would answer with the wrong weights.
     Per-user, because the socket grants full use of the model, and short,
-    because `AF_UNIX` paths are capped near 104 bytes.
+    because `AF_UNIX` paths are capped near 104 bytes. In lower case, so
+    `qwen3-4b` finds the engine that loaded `Qwen3-4B-Q4_K_M.gguf`.
     """
     if config.socket:
         return Path(config.socket).expanduser()
@@ -390,7 +400,7 @@ def default_socket_path(model: typing.Optional[str] = None) -> Path:
     if os.sep in str(name):
         name = _public_name(Path(str(name)))
 
-    return _default_socket_dir() / f"oragon-{name}.sock"
+    return _default_socket_dir() / f"oragon-{str(name).lower()}.sock"
 
 
 def _default_socket_dir() -> Path:
@@ -617,6 +627,47 @@ def _public_name(path: Path) -> str:
     return _PACKAGING_SUFFIX.sub("", path.stem)
 
 
+def _model_in(directory: Path, model: str, ignore_case: bool) -> typing.Optional[str]:
+    """The file in `directory` that `model` names, or None.
+
+    `ignore_case` finds `Qwen3-4B-Q4_K_M.gguf` for `qwen3-4b`: publishers
+    capitalise their files, and a disk that ignores capitals (the default on
+    macOS and Windows) already treats the two spellings as one file.
+    """
+    fold = str.lower if ignore_case else str
+    wanted = fold(model)
+    # Sealed and plain models are both models; a sealed one just needs a
+    # license at load time. Plain wins a tie so development trees keep
+    # loading instantly.
+    matches = [
+        path
+        for pattern in ("*.gguf", "*.agm")
+        for path in sorted(directory.glob(pattern))
+        if fold(path.name).startswith(wanted)
+    ]
+    # An exact stem wins outright: a file named for the model asked for
+    # is not ambiguous just because longer siblings share its prefix.
+    matches = [path for path in matches if fold(path.stem) == wanted] or matches
+    # A name is a prefix, so several files can answer to it, and picking
+    # one of them quietly is the worst available option: the symptom is
+    # "the model got worse", which sends the reader to the prompt or the
+    # quantization, anywhere but file resolution.
+    #
+    # Two files are not a conflict when they are the same model twice:
+    # `x.gguf` beside `x.agm` is the plain and sealed copy, and the rule
+    # above already decides that. Distinct stems are a real ambiguity.
+    if len({path.stem for path in matches}) > 1:
+        names = "\n  ".join(sorted(path.name for path in matches))
+        raise AmbiguousModelError(
+            body=f"the name {model!r} matches more than one model in "
+            f"{directory}:\n  {names}\n"
+            "Names are matched as a filename prefix, so this one cannot "
+            "say which you meant. Pass the fuller name (or a full path), "
+            "or move the ones you did not mean out of that directory."
+        )
+    return str(matches[0]) if matches else None
+
+
 def _find_model(model: str) -> typing.Optional[str]:
     """The on-disk path for a model name or path, or None if nowhere.
 
@@ -644,37 +695,14 @@ def _find_model(model: str) -> typing.Optional[str]:
                         return str(candidate)
             return None
 
-    for directory in _model_dirs():
-        # Sealed and plain models are both models; a sealed one just needs a
-        # license at load time. Plain wins a tie so development trees keep
-        # loading instantly.
-        matches = sorted(directory.glob(f"{model}*.gguf")) + sorted(
-            directory.glob(f"{model}*.agm")
-        )
-        if not matches:
-            continue
-        # A name is a prefix, so several files can answer to it, and picking
-        # one of them quietly is the worst available option: the symptom is
-        # "the model got worse", which sends the reader to the prompt or the
-        # quantization, anywhere but file resolution.
-        #
-        # Two files are not a conflict when they are the same model twice:
-        # `x.gguf` beside `x.agm` is the plain and sealed copy, and the rule
-        # above already decides that. Distinct stems are a real ambiguity.
-        stems = {path.stem for path in matches}
-        exact = [path for path in matches if path.stem == str(model)]
-        if len(stems) > 1 and not exact:
-            names = "\n  ".join(sorted(path.name for path in matches))
-            raise AmbiguousModelError(
-                body=f"the name {model!r} matches more than one model in "
-                f"{directory}:\n  {names}\n"
-                "Names are matched as a filename prefix, so this one cannot "
-                "say which you meant. Pass the fuller name (or a full path), "
-                "or move the ones you did not mean out of that directory."
-            )
-        # An exact stem wins outright: a file named for the model asked for
-        # is not ambiguous just because longer siblings share its prefix.
-        return str(exact[0] if exact else matches[0])
+    # The name as typed first, in every directory; only then with capitals
+    # ignored, so a name that matches exactly never changes its answer.
+    directories = _model_dirs()
+    for ignore_case in (False, True):
+        for directory in directories:
+            found = _model_in(directory, str(model), ignore_case)
+            if found is not None:
+                return found
     return None
 
 
@@ -1283,6 +1311,9 @@ class LocalEngine:
         # no model and no binary.
         if self._tcp:
             autostart = False
+        if self._private():
+            # Before a model or an engine is fetched for it.
+            _consent.require(self._license_key)
         # Model selection belongs to whoever started the daemon, so resolving a
         # local GGUF path here would be meaningless, and misleading if it
         # disagreed with what the daemon actually loaded.
@@ -2133,8 +2164,15 @@ class LocalEngine:
             "Remove them, or drop gpu_server= to run the model here instead."
         )
 
+    def _private(self) -> bool:
+        """Whether this client runs an engine of its own, rather than
+        connecting to one somebody else started."""
+        return self._socket_path is None and self._tcp is None
+
     def _spawn(self) -> None:
         """Start a private engine as a child process."""
+        # Again at every start: the answer can change while a program runs.
+        _consent.require(self._license_key)
         # Unset means the engine sizes the lane count itself, and that only
         # works if we say nothing: a fixed default here would hold a paid plan
         # on a large machine to the free count. With no licence the engine still
@@ -2202,6 +2240,9 @@ class LocalEngine:
             # the engine will not accept it.
             self._licence_refused = _refresh_licence(
                 key, waits_in_full=self._slots is not None and self._slots > _FREE_LANES)
+        # And once more: a new key's licence, fetched just now, may be a paid
+        # plan's, which its key alone does not agree for.
+        _consent.require(key)
         if key is not None:
             # Named even before the file exists (offline at the first start):
             # the engine then runs as the free tier and reads the licence
@@ -2607,9 +2648,7 @@ class LocalEngine:
             self._send(payload)
             event = self._next_event(inbox, self._deadline())
         if event.get("type") == "error":
-            raise error_for(
-                event.get("code"), event.get("message", "unknown local engine error")
-            )
+            raise _failure(event)
         return event
 
     def features(self) -> typing.FrozenSet[str]:
@@ -2751,8 +2790,31 @@ class LocalEngine:
     # was enough.
     _BUSY_RETRIES = 3
 
-    def _busy_delay(self, attempt: int) -> float:
-        return min(2.0, 0.1 * (4**attempt)) * (0.5 + random.random())
+    # The longest one pause may be, whatever the engine asks for.
+    _BUSY_PAUSE_MAX_S = 10.0
+
+    def _busy_delay(
+        self, attempt: int, retry_after: typing.Optional[float] = None
+    ) -> float:
+        if retry_after is None:
+            return min(2.0, 0.1 * (4**attempt)) * (0.5 + random.random())
+        # When the engine said to come back, never sooner, and spread out so
+        # everyone it turned away does not return at once.
+        pause = retry_after * (1 + random.random() / 2)
+        longest = self._BUSY_PAUSE_MAX_S
+        return min(pause, longest if self._timeout is None else min(longest, self._timeout))
+
+    def _with_patience(
+        self, payload: typing.Dict[str, typing.Any]
+    ) -> typing.Dict[str, typing.Any]:
+        """The payload, saying how long this caller will wait for a lane: its
+        own timeout. Only to an engine that declares it takes that."""
+        if "max_wait_ms" in payload or "caller_wait" not in (
+            self.info.get("features") or ()
+        ):
+            return payload
+        patience = 0 if self._timeout is None else max(1, int(self._timeout * 1000))
+        return {**payload, "max_wait_ms": patience}
 
     def generate(self, payload: typing.Dict[str, typing.Any]) -> typing.Dict[str, typing.Any]:
         """Run one non-streaming request and return its `done` event.
@@ -2771,10 +2833,10 @@ class LocalEngine:
         for attempt in range(self._BUSY_RETRIES + 1):
             try:
                 return self._generate_licensed(payload)
-            except EngineBusyError:
+            except EngineBusyError as busy:
                 if attempt == self._BUSY_RETRIES:
                     raise
-                delay = self._busy_delay(attempt)
+                delay = self._busy_delay(attempt, busy.retry_after)
                 log.debug(
                     "request %s: engine busy, retrying in %.2fs",
                     payload.get("id"),
@@ -2820,7 +2882,7 @@ class LocalEngine:
         self, payload: typing.Dict[str, typing.Any]
     ) -> typing.Dict[str, typing.Any]:
         self.start()
-        payload = {**payload, "stream": False}
+        payload = self._with_patience({**payload, "stream": False})
         request_id = payload.get("id")
         deadline = self._deadline()
         started = time.monotonic()
@@ -2859,10 +2921,7 @@ class LocalEngine:
                         log.debug(
                             "request %s: engine error %s", request_id, event.get("code")
                         )
-                        raise error_for(
-                            event.get("code"),
-                            event.get("message", "unknown local engine error"),
-                        )
+                        raise _failure(event)
             except EngineTimeoutError:
                 # The request is still running inside the engine. Leaving it
                 # there would burn the machine on an answer nobody will read.
@@ -2904,17 +2963,17 @@ class LocalEngine:
                 if yielded or checked_in or not self._try_free_checkin():
                     raise
                 checked_in = True
-            except EngineBusyError:
+            except EngineBusyError as busy:
                 if yielded or busy_retries >= self._BUSY_RETRIES:
                     raise
                 busy_retries += 1
-                time.sleep(self._busy_delay(busy_retries - 1))
+                time.sleep(self._busy_delay(busy_retries - 1, busy.retry_after))
 
     def _stream_once(
         self, payload: typing.Dict[str, typing.Any]
     ) -> typing.Iterator[typing.Dict[str, typing.Any]]:
         self.start()
-        payload = {**payload, "stream": True}
+        payload = self._with_patience({**payload, "stream": True})
         request_id = payload.get("id")
         deadline = self._deadline()
         with self._waiting_on(request_id) as inbox:
@@ -2938,10 +2997,7 @@ class LocalEngine:
                         return
                     elif kind == "error":
                         finished = True
-                        raise error_for(
-                            event.get("code"),
-                            event.get("message", "unknown local engine error"),
-                        )
+                        raise _failure(event)
             finally:
                 if not finished:
                     self._abandon(request_id, inbox)

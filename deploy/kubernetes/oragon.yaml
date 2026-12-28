@@ -8,6 +8,9 @@
 #    free account works: https://sdk-app.oragonlabs.com/):
 #      kubectl create secret generic oragon \
 #        --from-literal=auth-token=change-me --from-literal=license-key=your-account-key
+#    The engine also needs an agreement to its usage counts (docs/your-data.md):
+#    the key of an account that agreed is enough, or add ORAGON_CHECKIN with the
+#    value "1" to `env:` below.
 # 3. kubectl apply -f deploy/kubernetes/oragon.yaml
 #
 # Other pods reach it at http://oragon:8080/v1, sending the token as a bearer
