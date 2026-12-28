@@ -11,8 +11,14 @@ year in revenue, money raised or budget, with no limit on users or servers.
 
 **Do I need an account?**
 Not to start. Chat needs a free account only after a computer's first 10
-million tokens. Speech gives every computer a 50-hour free trial, then needs a
+million tokens. Speech gives every computer a 5-hour free trial, then needs a
 free account (10 hours a month free).
+
+**Why does it ask me to agree to something?**
+The engine is free in exchange for usage counts, so it asks before it starts
+(from 0.1.16). Counts are sent, never your prompts, answers, documents or
+audio. Agree once for your account, at the terminal, or with
+`ORAGON_CHECKIN=1` on a server. See [your-data.md](your-data.md).
 
 **How is it different from Ollama?**
 Ollama is great for one person chatting with a model. Oragon is built for many

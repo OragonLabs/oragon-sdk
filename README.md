@@ -115,6 +115,10 @@ Oragon's speech and voice [run on the CPU](#speech-and-voice), no GPU needed. Ch
 
 ## Try it
 
+The first time, the engine asks you to agree to usage counts (never your
+prompts, answers, documents or audio). On a server, set `ORAGON_CHECKIN=1` or
+use the key of an account that agreed. [What is sent](docs/your-data.md).
+
 ```sh
 oragon try        # a smallest model, a chat
 oragon serve      # an OpenAI-compatible API and a browser playground

@@ -11,7 +11,9 @@
        (`whoami` prints it). The log stays in your own Library, where other
        users cannot read it.
     3. cp com.oragonlabs.oragon.plist ~/Library/LaunchAgents/
-    4. launchctl load ~/Library/LaunchAgents/com.oragonlabs.oragon.plist
+    4. Run `oragon try` once in a terminal and answer its question: the engine
+       needs your agreement to its usage counts before it starts.
+    5. launchctl load ~/Library/LaunchAgents/com.oragonlabs.oragon.plist
 
   Change the model on the last ProgramArguments line. It serves this Mac only
   (127.0.0.1:8080); to serve other machines, add the expose option and a token.

@@ -488,6 +488,8 @@ def _serve_command(binary, model, args) -> list:
         command += ["--kv-pool", str(args.kv_pool)]
     if getattr(args, "ubatch", None) is not None and not getattr(args, "gpu", None):
         command += ["--ubatch", str(args.ubatch)]
+    if getattr(args, "remember_prompt", False):
+        command.append("--remember-prompt")
     if getattr(args, "cache", "off") != "off":
         # Above the model, so it works the same whether the answer would have
         # come from this process or from a GPU model server behind it.
@@ -577,6 +579,14 @@ def _serve(args) -> int:
         if not tunnels_allowed():
             log.error("%s", SWITCHED_OFF)
             return 1
+
+    from . import _consent
+
+    try:
+        _consent.require()
+    except ApiError as exc:
+        log.error("%s", exc.body)
+        return 1
 
     try:
         binary = _resolve_binary()
@@ -680,9 +690,8 @@ def _serve(args) -> int:
             else:
                 _refresh_licence()
         else:
-            if _find_model(name) is None:
-                maybe_download(name)
-            resolved = _find_model(name)
+            found = _find_model(name) or maybe_download(name)
+            resolved = str(found) if found else None
             _preflight_memory(
                 resolved,
                 args.ctx,
@@ -700,6 +709,8 @@ def _serve(args) -> int:
                 from .local.engine import _refresh_licence
 
                 _refresh_licence()
+        # Again: a new key's licence, fetched just now, may be a paid plan's.
+        _consent.require()
     except ApiError as exc:
         log.error("%s", exc.body)
         return 1
@@ -936,6 +947,14 @@ def main() -> int:
         metavar="TOKENS",
         help="prompt micro-batch size (default: tuned to this machine for speed). Smaller "
         "uses less memory for work buffers at some prefill speed; changes no answers",
+    )
+    serve.add_argument(
+        "--remember-prompt",
+        action="store_true",
+        help="save the long instructions and tools a program such as a coding agent sends "
+        "every time, and load them at the next start, so the first answer after a restart "
+        "does not wait for them to be read again. Writes to disk (up to 4 GB with other saved "
+        "state); what users write is never saved this way",
     )
     serve.add_argument(
         "--shared-cache",
@@ -1252,6 +1271,11 @@ def main() -> int:
 
         from .local.errors import ModelLicenseError
 
+        # An account that agreed to the usage counts agrees for this computer
+        # too, so say what they are before its key is given.
+        from . import _consent
+
+        log.info("%s", _consent.said())
         key = _key_to_activate(args.license_key)
         if not key:
             log.error("not activated: no licence key given")
@@ -1275,6 +1299,14 @@ def main() -> int:
         log.info("activated: this computer is connected to your account. "
                  "Its license is valid until %s and renews itself; it is "
                  "kept at %s", until, path)
+        if not _consent.account_agrees():
+            from .local.errors import CheckinConsentError
+
+            # Asked here, once for the account, rather than at the first start.
+            try:
+                _consent.require()
+            except CheckinConsentError as exc:
+                log.warning("one step left: %s", exc.body)
         # Tell the free tier too, now: a computer that had used its chat
         # without an account learns it is connected, and chats at once.
         from . import _checkin

@@ -60,6 +60,8 @@ PUBLIC = {
     "VoiceCallLimitError",
     "VoiceDialError",
     "CheckinRequiredError",
+    # The free engine before anyone agreed to its usage counts.
+    "CheckinConsentError",
     # Chat on a computer that has used its tokens without an account.
     "SignupRequiredError",
     "TrialError",

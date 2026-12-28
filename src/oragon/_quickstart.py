@@ -174,6 +174,14 @@ def _try_chat(args) -> int:
             log.error("%s", SWITCHED_OFF)
             return 1
 
+    from . import _consent
+
+    try:
+        _consent.require()
+    except ApiError as exc:
+        log.error("%s", exc.body)
+        return 1
+
     try:
         binary = _resolve_binary()
     except FileNotFoundError as exc:
@@ -192,9 +200,8 @@ def _try_chat(args) -> int:
 
     name = args.model or CHAT_MODEL
     try:
-        if _find_model(name) is None:
-            maybe_download(name)
-        resolved = _find_model(name)
+        found = _find_model(name) or maybe_download(name)
+        resolved = str(found) if found else None
         _preflight_memory(resolved, args.ctx, slots=4)
         if resolved and resolved.endswith(".agm"):
             from ._licensing import ensure_licensed

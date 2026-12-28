@@ -9,6 +9,23 @@ pip install oragon
 On macOS (Apple silicon) and Linux (x86-64, arm64) the free engine comes inside the
 package, so the first run downloads nothing but the model. Python 3.9 to 3.13. See [Platforms](../README.md#platforms).
 
+## Agree once
+
+Oragon's engine is free to use in exchange for usage counts, and it asks before
+it starts. Your prompts, answers, documents and audio are never sent.
+
+- **With an account:** sign in at
+  [sdk-app.oragonlabs.com/login](https://sdk-app.oragonlabs.com/login) and agree
+  there. Its key then works on every computer without a question. An account
+  made from now on agrees at sign-up.
+- **At a terminal:** it asks once and remembers a yes. Press `l` to read the
+  full list.
+- **On a server or container, in CI or a notebook:** use the key of an account
+  that agreed, or set `ORAGON_CHECKIN=1`.
+
+What is sent is in [your-data.md](your-data.md). Your own server
+(`base_url=`) needs none of this. This starts with version 0.1.16.
+
 ## Try it
 
 ```sh
