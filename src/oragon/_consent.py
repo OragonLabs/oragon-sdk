@@ -332,7 +332,8 @@ def _has_account(key: typing.Optional["LicenseKey"]) -> bool:
 
 def _on_paid_plan(key: typing.Optional["LicenseKey"]) -> bool:
     """Whether the licence on this machine is a paid plan's. A key whose
-    licence is not here yet reads as an account's until it is."""
+    licence is not here yet reads as an account's until it is. Sends nothing
+    and fetches nothing: it is asked before anyone has agreed."""
     try:
         path = _licensing.license_path(key)
     except ValueError:  # a device token's source gives none yet, so no folder
@@ -354,7 +355,11 @@ def account_agrees(key: typing.Optional["LicenseKey"] = None) -> bool:
     if setting is not None:
         return setting
     paid = _on_paid_plan(key)
-    return _remembered(paid) or _ask_account(key).covers(paid)
+    if _remembered(paid):
+        return True
+    account = _ask_account(key)
+    # With no engine here yet, only the server knows the plan.
+    return account.covers(paid or account.paid)
 
 
 def records_agreed(key: typing.Optional["LicenseKey"] = None) -> bool:
