@@ -116,7 +116,7 @@ Oragon's speech and voice [run on the CPU](#speech-and-voice), no GPU needed. Ch
 ## Try it
 
 ```sh
-oragon try        # a small model, a chat
+oragon try        # a smallest model, a chat
 oragon serve      # an OpenAI-compatible API and a browser playground
 oragon doctor     # what this machine can run
 ```
