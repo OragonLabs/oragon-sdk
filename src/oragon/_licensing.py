@@ -569,9 +569,14 @@ def licence_refusal(path: Path) -> typing.Optional[str]:
 
 
 def buys_paid_plan(path: Path) -> bool:
-    """Whether the licence is a valid one for a paid plan, as the engine
-    judges it; used only to know what to expect from the engine."""
-    return bool(license_status(path).get("paid"))
+    """Whether the licence is a valid one for a paid plan, as an engine already
+    on this machine judges it; used only to know what to expect from the
+    engine. Asked before anyone has agreed to anything, so it never fetches an
+    engine: with none here yet, the answer is no."""
+    from .local.engine import _found_binary
+
+    engine = _found_binary()
+    return engine is not None and bool(license_status(path, binary=engine).get("paid"))
 
 
 def license_expiry(path: Path) -> typing.Optional[int]:

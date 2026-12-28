@@ -6,6 +6,13 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.17
+
+- `ORAGON_CHECKIN=0` now sends nothing on a paid plan either. In 0.1.16 the
+  start was refused as it should be, but a machine with a paid plan's licence
+  first asked Oragon's server for the paid engine. The same went for a paid
+  machine where nobody had agreed yet. No usage, prompts or answers were sent.
+
 ## 0.1.16
 
 **Before you upgrade: agree once for your account.** Oragon's engine now needs
