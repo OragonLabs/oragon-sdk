@@ -27,6 +27,8 @@ Users meet a silent "no tool call" or a 400 instead of a clear hint.
    naming the flag a missing tool call needs.
 4. Add a fixture under `tests/fixtures/runtimes/sglang/<version>/` for the
    case without the parser.
+5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
+   changes, so the JavaScript SDK gets the profile too.
 
 **Done when** the profile states `tool_choice`, the hint names the flag, and
 the fixture passes.
@@ -48,6 +50,8 @@ and marks every feature unknown, so the SDK checks each at run time and
 4. If Jan has a route that identifies it, add it to `fingerprint` and drop
    `port_only`.
 5. Note anything surprising in the Jan row of `docs/any-server.md`.
+6. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
+   changes, so the JavaScript SDK gets the profile too.
 
 **Done when** no feature Jan clearly has or lacks is left `null`, and a
 fixture under `tests/fixtures/runtimes/jan/<version>/` passes.
@@ -69,6 +73,8 @@ get "no server found" without knowing why.
 3. Fill `features` from the report.
 4. Add a hint telling Desktop users how to turn TCP access on, and a line
    in the Docker Model Runner row of `docs/any-server.md`.
+5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
+   changes, so the JavaScript SDK gets the profile too.
 
 **Done when** the profile states its features, the hint is there, and a
 fixture passes.
@@ -90,6 +96,8 @@ advance.
    default port if it has one, a `fingerprint` route that only it answers,
    `features`, `reasoning_fields`, and a `get_model` hint.
 4. Add a row to the table in `docs/any-server.md`.
+5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
+   changes, so the JavaScript SDK gets the profile too.
 
 **Done when** `oragon doctor` names it "mistral.rs" and a fixture passes.
 
@@ -109,6 +117,8 @@ profile it shows up as a generic server, or is mistaken for another.
    tells it apart from the llama.cpp server on the same port, and its
    `features`.
 4. Add a row to `docs/any-server.md`.
+5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
+   changes, so the JavaScript SDK gets the profile too.
 
 **Done when** the SDK names it correctly with the llama.cpp server off and
 on, and a fixture passes.
@@ -131,5 +141,7 @@ before sending.
 4. Say in the issue which field of the info route holds the input limit, so
    the context size can be read before sending (that part needs a small
    code change, which we will do).
+5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
+   changes, so the JavaScript SDK gets the profile too.
 
 **Done when** `oragon doctor` names it "TGI" and a fixture passes.
