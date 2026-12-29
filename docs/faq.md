@@ -23,8 +23,9 @@ audio. Agree once for your account, at the terminal, or with
 **How is it different from Ollama?**
 Ollama is great for one person chatting with a model. Oragon is built for many
 users at once, in production: batching, shared prompts, a bounded queue,
-validated output, cited answers and typed errors. For a single request on a
-Mac GPU, Ollama is faster today. See [the benchmarks](../benchmarks/).
+validated output, cited answers and typed errors. For a single request with
+no shared prompt, the two are about even on a Mac GPU, and Ollama is faster on
+an NVIDIA T4. See [the benchmarks](../benchmarks/).
 
 **Is this just llama.cpp?**
 No, but it is built on it, and on vLLM for NVIDIA GPU servers. They run the

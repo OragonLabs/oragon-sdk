@@ -7,7 +7,7 @@
 <p align="center">
   <b>面向生产环境的大模型（LLM）与语音推理引擎。</b><br>
   为大量并发用户提供对话、工具、JSON 和语音智能体，运行在你自己的 CPU 或 GPU 上。<br>
-  <b>CPU 上达 Ollama 吞吐量的 2.2 倍</b>（16 个并发请求，同一模型文件）。
+  <b>CPU 上达 Ollama 吞吐量的 2.2 倍</b>（16 个并发请求共用一个长系统提示词，同一模型文件）。
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="LICENSE"><img alt="SDK license: Apache 2.0" src="https://img.shields.io/badge/SDK%20license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
   <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
@@ -72,7 +72,7 @@ print(reply.choices[0].message.content)
 
 ## Oragon 与 Ollama 对比
 
-同一模型文件，同一台机器，一次只运行一个，双方都是 16 条通道：
+同一台机器，一次只运行一个，双方都是 16 条通道。Apple M4 上使用同一模型文件；NVIDIA T4 上 Oragon 运行 16 位模型，Ollama 运行 4 位模型。Apple M4（GPU 和 CPU）上所有请求共用一个 1,577 token 的系统提示词，T4 上不共用：
 
 | 机器 | Oragon | Ollama |
 |---|---|---|

@@ -7,7 +7,7 @@
 <p align="center">
   <b>本番運用向けの LLM・音声推論エンジン。</b><br>
   チャット、ツール、JSON、音声エージェントを多数の同時ユーザーへ、あなたの CPU や GPU で。<br>
-  <b>CPU で Ollama の 2.2 倍のスループット</b>（同時 16 リクエスト、同じモデルファイル）。
+  <b>CPU で Ollama の 2.2 倍のスループット</b>（長いシステムプロンプトを共有する同時 16 リクエスト、同じモデルファイル）。
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="LICENSE"><img alt="SDK license: Apache 2.0" src="https://img.shields.io/badge/SDK%20license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
   <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
@@ -72,7 +72,7 @@ print(reply.choices[0].message.content)
 
 ## Oragon と Ollama の比較
 
-同じモデルファイル、同じマシン、一度に一つずつ、どちらも 16 レーン：
+同じマシン、一度に一つずつ、どちらも 16 レーン。Apple M4 では同じモデルファイル、NVIDIA T4 では Oragon が 16 ビット、Ollama が 4 ビットのモデル。Apple M4（GPU と CPU）では全リクエストが 1,577 トークンのシステムプロンプトを共有し、T4 では共有しません：
 
 | マシン | Oragon | Ollama |
 |---|---|---|

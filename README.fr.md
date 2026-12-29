@@ -7,7 +7,7 @@
 <p align="center">
   <b>Moteur d'inférence de niveau production pour les LLM et la voix.</b><br>
   Conversation, outils, JSON et agents vocaux pour de nombreux utilisateurs à la fois, sur votre CPU ou GPU.<br>
-  <b>2,2 × le débit d'Ollama sur CPU</b> avec 16 requêtes à la fois, même fichier de modèle.
+  <b>2,2 × le débit d'Ollama sur CPU</b> avec 16 requêtes à la fois partageant un long prompt système, même fichier de modèle.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="LICENSE"><img alt="SDK license: Apache 2.0" src="https://img.shields.io/badge/SDK%20license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
   <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
@@ -72,7 +72,7 @@ print(reply.choices[0].message.content)
 
 ## Oragon face à Ollama
 
-Même fichier de modèle, même machine, un moteur à la fois, 16 voies des deux côtés :
+Même machine, un moteur à la fois, 16 voies des deux côtés. Même fichier de modèle sur l'Apple M4 ; sur la NVIDIA T4, Oragon utilise un modèle 16 bits et Ollama un modèle 4 bits. Sur l'Apple M4 (GPU et CPU), les requêtes partagent un même prompt système de 1 577 tokens ; pas sur la T4 :
 
 | Machine | Oragon | Ollama |
 |---|---|---|

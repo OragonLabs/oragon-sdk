@@ -7,7 +7,7 @@
 <p align="center">
   <b>프로덕션급 LLM·음성 추론 엔진.</b><br>
   채팅, 도구, JSON, 음성 에이전트를 많은 동시 사용자에게, 여러분의 CPU 또는 GPU에서.<br>
-  <b>CPU에서 Ollama 처리량의 2.2배</b>(동시 요청 16개, 같은 모델 파일).
+  <b>CPU에서 Ollama 처리량의 2.2배</b>(긴 시스템 프롬프트를 공유하는 동시 요청 16개, 같은 모델 파일).
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="LICENSE"><img alt="SDK license: Apache 2.0" src="https://img.shields.io/badge/SDK%20license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
   <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
@@ -72,7 +72,7 @@ print(reply.choices[0].message.content)
 
 ## Oragon 대 Ollama
 
-같은 모델 파일, 같은 기기, 한 번에 하나씩, 양쪽 모두 16레인:
+같은 기기, 한 번에 하나씩, 양쪽 모두 16레인. Apple M4에서는 같은 모델 파일, NVIDIA T4에서는 Oragon이 16비트, Ollama가 4비트 모델. Apple M4(GPU와 CPU)에서는 모든 요청이 1,577토큰 시스템 프롬프트를 공유하고, T4에서는 공유하지 않습니다:
 
 | 기기 | Oragon | Ollama |
 |---|---|---|

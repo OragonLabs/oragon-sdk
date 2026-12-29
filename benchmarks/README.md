@@ -6,7 +6,9 @@ without its machine is not a measurement.
 
 ## Model files
 
-Every published result used these exact files, the same file on both servers.
+Published chat results used these exact files, the same file on both servers.
+The exception is the NVIDIA T4, where Oragon runs a 16-bit model and Ollama a
+4-bit one.
 To rerun on the very same model, fetch the file and check its SHA-256:
 
 | Name | Quantization | File (pinned download) | Size | SHA-256 | Used for |
@@ -276,10 +278,14 @@ pulls its average down.
 | Orders read from messages (JSON), 8 at once | **10.4 a second** | 1.9 a second |
 | Memory on the computer (RAM), 2,000 requests at once | **4.7 GB** | 9.4 GB |
 | 2,000 requests at once, all answered in | 217 s | 215 s |
-| One request alone | 152 tok/s | **255 tok/s** |
+| One request alone, 256-token answers² | 152 tok/s | **255 tok/s** |
 | Start to the first word | 61 s | **7.3 s** |
 | New long document, time to first word | 1,123 ms | **396 ms** |
 | The same question asked again, whole answer | 172 ms | **72 ms** |
+
+² A different test from the first row of the table above, which uses 128-token
+answers and counts the whole request. This one measures the speed once the
+answer has started.
 
 Memory here is the computer's RAM. Oragon also reserves most of the GPU's
 memory up front, so its card memory is higher than Ollama's. The answer cache
@@ -476,7 +482,8 @@ a result.
 
 ## Rules we follow when quoting numbers
 
-- **Same model file, same machine, one runtime loaded at a time.**
+- **Same machine, one runtime loaded at a time, and the same model file.**
+  Where the files differ, as on the NVIDIA T4, the result says so.
 - **Match the parallelism, and show each runtime's best.** Oragon answers up
   to 16 requests at once on the free plan, so Ollama is measured at the same
   number (`OLLAMA_NUM_PARALLEL`), and at its own best setting, which can be

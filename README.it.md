@@ -7,7 +7,7 @@
 <p align="center">
   <b>Motore di inferenza di livello produzione per LLM e voce.</b><br>
   Chat, strumenti, JSON e agenti vocali per molti utenti insieme, sulla tua CPU o GPU.<br>
-  <b>2,2 volte il throughput di Ollama su CPU</b> con 16 richieste alla volta, stesso file del modello.
+  <b>2,2 volte il throughput di Ollama su CPU</b> con 16 richieste alla volta che condividono un lungo prompt di sistema, stesso file del modello.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="LICENSE"><img alt="SDK license: Apache 2.0" src="https://img.shields.io/badge/SDK%20license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
   <img alt="platforms: macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-black">
@@ -72,7 +72,7 @@ print(reply.choices[0].message.content)
 
 ## Oragon contro Ollama
 
-Stesso file del modello, stessa macchina, un motore alla volta, 16 corsie per entrambi:
+Stessa macchina, un motore alla volta, 16 corsie per entrambi. Stesso file del modello su Apple M4; su NVIDIA T4 Oragon usa un modello a 16 bit e Ollama uno a 4 bit. Su Apple M4 (GPU e CPU) le richieste condividono un prompt di sistema di 1.577 token; sulla T4 no:
 
 | Macchina | Oragon | Ollama |
 |---|---|---|
