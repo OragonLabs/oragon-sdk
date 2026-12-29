@@ -13,6 +13,7 @@ for reviewers who approve the package and the engine as two separate things.
 |---|---|
 | What is it? | `oragon-serve`, a native program for this operating system and processor, of the same version as the `oragon` package |
 | When is it downloaded? | Never, for the free engine on macOS (Apple silicon) and Linux: it is inside the package. Otherwise the first time code on this machine starts Oragon's engine (for example `Oragon(engine="embedded")`, `oragon serve`, `oragon try`), and only if none is installed |
+| Is it updated later? | Yes, from 0.1.18: a newer engine that works with your SDK is downloaded in the background and runs from your program's next start. A running engine is never changed. See [Engine updates](#engine-updates) |
 | When is it never downloaded? | With `Oragon(base_url=...)`, on importing `oragon`, on `pip install`, and with `ORAGON_AUTO_DOWNLOAD=0` |
 | From where? | The SDK asks Oragon's server (`https://sdk-licensing.oragonlabs.com`) for this version's engine; the answer names an HTTPS download link, the file's SHA-256 and its size |
 | What is sent? | The package name (for example `oragon-engine-free-linux-x86_64`) and the version. Nothing about you, your code or your data. Only the paid engine's request carries the account key (and, for a key tied to one device, that device's ID) |
@@ -32,7 +33,25 @@ summarises the engine's terms.
 
 Covered in [your-data.md](your-data.md): the free tier's weekly check-in
 (usage counts, never content), the models you ask for, and a daily check
-for Oragon's messages. Prompts, answers and audio never leave the machine.
+for Oragon's messages and for a newer engine. Prompts, answers and audio never leave the machine.
+
+## Engine updates
+
+From 0.1.18, engine fixes reach macOS and Linux without a new `oragon` release.
+At most once a day the SDK reads a list signed by Oragon, downloads a newer
+engine that works with your SDK version, and runs it from your program's next
+start. The first time it runs, it answers one short test question; if it fails
+where the engine before it is right, the one before it is used.
+
+| To | Do this |
+|---|---|
+| Only be told, and install it yourself | `ORAGON_ENGINE_UPDATES=tell`, then `python -m oragon update` |
+| Turn updates off | `ORAGON_ENGINE_UPDATES=0` |
+| Keep exactly one engine | `ORAGON_ENGINE_VERSION=0.1.18` |
+| Update a container image | `RUN python -m oragon update` in the image; containers check nothing on their own |
+
+An engine you installed yourself (`ORAGON_SERVE_BIN`, `/opt/oragon`, a package
+manager) is never replaced.
 
 ## Fetch it ahead of time
 

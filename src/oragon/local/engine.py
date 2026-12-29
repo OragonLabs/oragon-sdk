@@ -44,7 +44,7 @@ except ImportError:
 
 from .. import _banner, _consent
 from .._core.api_error import ApiError
-from . import _trial, engine_fetch
+from . import _trial, engine_fetch, engine_updates
 from .._logging import logger as _root_logger
 from .._messages import warn, worded
 from .._version import PROTOCOL_VERSION
@@ -364,7 +364,7 @@ def _found_binary() -> typing.Optional[Path]:
         return path if path.exists() else None
     for candidate in _binary_candidates():
         if candidate.exists() and _is_engine(str(candidate)):
-            return candidate
+            return engine_updates.in_place_of(candidate)
     return None
 
 
@@ -530,6 +530,32 @@ def _model_dirs() -> typing.List[Path]:
     return dirs
 
 
+def _engine_to_start() -> Path:
+    """The engine a start uses: `_resolve_binary`'s, after an engine Oragon
+    withdrew is replaced or refused. Also keeps updates coming."""
+    engine = engine_updates.choose(_resolve_binary())
+    engine_updates.watch(engine)
+    return engine
+
+
+def prove_update(engine: Path, model: typing.Optional[str], **settings: typing.Any) -> None:
+    """Before an updated engine serves anyone: start it once on `model` and ask
+    it a question whose answer is known, so a wrong one is set aside and the
+    engine before it serves. For the starts `LocalEngine` does not make
+    itself. Nothing happens for an engine that has answered before."""
+    if not model or not engine_updates.unproven(engine):
+        return
+    log.info("engine %s is new on this machine: checking it before it serves", engine_updates.version_of(engine))
+    trying = LocalEngine(model=typing.cast(typing.Any, model), speech=False, **settings)
+    try:
+        trying.start()
+    except ApiError as problem:
+        # The start that follows meets the same, and says it better.
+        log.debug("the new engine was not checked: %s", problem.body)
+    finally:
+        trying.close()
+
+
 def _resolve_binary() -> Path:
     """Locate the engine binary, or explain every place that was looked."""
     if config.serve_bin:
@@ -547,7 +573,7 @@ def _resolve_binary() -> Path:
     # machine on a paid plan still gets the paid engine.
     carried = engine_fetch.bundled()
     if carried is not None and _is_engine(str(carried)):
-        return engine_fetch.for_this_machine(carried)
+        return engine_updates.in_place_of(engine_fetch.for_this_machine(carried))
 
     candidates = _binary_candidates()
     impostors = []
@@ -558,8 +584,8 @@ def _resolve_binary() -> Path:
             if candidate == engine_fetch.engine_dir("free") / engine_fetch.ENGINE_FILE:
                 # The free engine fetched earlier: a plan bought since then
                 # gets the paid one.
-                return engine_fetch.for_this_machine(candidate)
-            return candidate
+                return engine_updates.in_place_of(engine_fetch.for_this_machine(candidate))
+            return engine_updates.in_place_of(candidate)
         # `serve` is a filename other programs use. Starting one of those and
         # speaking our protocol at it produces a usage message and no clue
         # why, so it is skipped, and named in the error.
@@ -567,7 +593,7 @@ def _resolve_binary() -> Path:
 
     fetched = _fetch_engine()
     if fetched is not None:
-        return fetched
+        return engine_updates.in_place_of(fetched)
 
     looked = "\n  ".join(str(p) for p in candidates)
     wrong = (
@@ -1098,6 +1124,8 @@ def _key_given_in_code(
 # How long a private engine may take to become ready. Loading a model is
 # unbounded in principle (a cold multi-GB file on a slow disk).
 _STARTUP_TIMEOUT = 600.0
+# How long a new engine may take over each part of its test question.
+_QUESTION_TIMEOUT = 120.0
 
 
 # The signals a process dies of when its own code faults: an abort (the
@@ -1493,6 +1521,8 @@ class LocalEngine:
         self._free_checkin_ok = False
 
         self._proc: typing.Optional[subprocess.Popen] = None
+        # The engine program this client last started itself.
+        self._started_binary: typing.Optional[Path] = None
         self._sock: typing.Optional["socket.socket"] = None
         self._reader: typing.Optional[typing.IO[bytes]] = None
         self._writer: typing.Optional[typing.IO[bytes]] = None
@@ -1657,7 +1687,7 @@ class LocalEngine:
             )
         try:
             try:
-                self._start_inner()
+                self._start_updated()
             except LocalEngineError:
                 # Failed on the GPU while starting (it crashed or never became
                 # ready): started again at once on the CPU, since nothing was
@@ -1675,6 +1705,78 @@ class LocalEngine:
             raise
         self._start_failures = 0
         self._breaker_until = float("-inf")
+
+    def _start_updated(self) -> None:
+        """Start, and when an updated engine does not come up, or answers a
+        question with a known answer wrongly, start the one before it."""
+        failed: typing.List[Path] = []
+        doubted: typing.Optional[Path] = None
+        while True:
+            self._started_binary = None
+            try:
+                self._start_inner()
+            except LocalEngineError as failure:
+                # A refusal (no memory, a licence, a missing model) has a type
+                # of its own and is no fault of the update; nor is a shared
+                # engine still loading when its client stopped waiting.
+                private = self._socket_path is None and self._tcp is None
+                blamed = type(failure) is EngineDiedError or (type(failure) is EngineTimeoutError and private)
+                used = self._started_binary
+                if used is None or not blamed or not engine_updates.set_aside(used):
+                    for engine in failed:
+                        engine_updates.forgive(engine)
+                    raise
+                failed.append(used)
+            else:
+                used = self._started_binary
+                if doubted is not None:
+                    if self._answers_right() is not True:
+                        # So does the engine before it: the model gets the
+                        # question wrong, not the update.
+                        engine_updates.forgive(doubted)
+                        engine_updates.proven(doubted)
+                    return
+                if not engine_updates.unproven(used):
+                    return
+                right = self._answers_right()
+                if right is not False:
+                    if right:
+                        engine_updates.proven(typing.cast(Path, used))
+                    return
+                if not engine_updates.set_aside(typing.cast(Path, used), "answered a test question wrongly"):
+                    warn(log, "engine_update_failed", "engine %s (ORAGON_ENGINE_VERSION) answered a test question "
+                         "wrongly", self.info.get("version"))
+                    engine_updates.proven(typing.cast(Path, used))
+                    return
+                doubted = used
+                failed.append(typing.cast(Path, used))
+            # Forgotten, or the engine before it would be started on the
+            # CPU, as if the GPU had failed.
+            self.close()
+            self._fault = None
+
+    def _answers_right(self) -> typing.Optional[bool]:
+        """Whether the engine that just started answers a question whose
+        answer is known. None when that says nothing: no chat model, a trial
+        copy, or an engine that turns chat away (a licence, a check-in)."""
+        if not self.info.get("model") or self._trial or not self._private():
+            return None
+        asked = {**engine_updates.QUESTION, "id": f"check-{uuid.uuid4().hex[:12]}"}
+        try:
+            # Not through `generate`: it may start the engine again, and this
+            # is part of a start.
+            with self._waiting_on(asked["id"]) as inbox:
+                self._send(asked)
+                while True:
+                    event = self._next_event(inbox, time.monotonic() + _QUESTION_TIMEOUT)
+                    if event.get("type") == "done":
+                        return engine_updates.answered(event.get("text"))
+                    if event.get("type") == "error":
+                        log.debug("the test question was turned away: %s", event.get("code"))
+                        return None
+        except (EngineDiedError, EngineTimeoutError) as problem:
+            log.debug("the test question was not answered: %s", problem)
+            return False
 
     def _start_inner(self) -> None:
         if self._last_death is not None:
@@ -1919,6 +2021,11 @@ class LocalEngine:
                     )
 
                 command = self._shared_engine_command()
+                if self._requested_model and not self._gpu_server and engine_updates.unproven(Path(command[0])):
+                    # Before every process depends on it.
+                    found = _find_model(str(self._requested_model))
+                    prove_update(Path(command[0]), str(found) if found else None, n_ctx=self._n_ctx)
+                    command = self._shared_engine_command()
                 if not engine_shares_its_model(command[0]):
                     raise PaidPlanRequiredError(body=worded("paid_plan_required", (
                         'the shared engine (engine="shared": one engine and one copy of the model for every '
@@ -2055,8 +2162,9 @@ class LocalEngine:
         process started as a side effect should not outlive its usefulness.
         An engine started deliberately keeps the default of never exiting.
         """
+        self._started_binary = _engine_to_start()
         command = [
-            str(_resolve_binary()),
+            str(self._started_binary),
             "--listen",
             str(self._socket_path),
             "--ctx",
@@ -2199,8 +2307,9 @@ class LocalEngine:
                 self._draft_model,
                 slots=1 if auto_slots else self._slots,
             )
+        self._started_binary = _engine_to_start()
         cmd = [
-            str(_resolve_binary()),
+            str(self._started_binary),
             "--ctx",
             str(self._n_ctx),
         ]

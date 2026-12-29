@@ -164,12 +164,13 @@ def _licence_first() -> None:
         log.debug("no licence fetched before the engine was chosen: %s", problem)
 
 
-def engine_dir(which: typing.Optional[str] = None) -> Path:
+def engine_dir(which: typing.Optional[str] = None, *, version: str = ENGINE_VERSION) -> Path:
     """Where this release's engine is kept once fetched: this package's tier,
-    or `which` ("free" or "pro")."""
+    or `which` ("free" or "pro"). An update (`engine_updates`) has another
+    `version`, and a folder of its own."""
     from .engine import _data_home
 
-    return _data_home() / "oragon" / "engines" / f"{ENGINE_VERSION}-{which or tier()}"
+    return _data_home() / "oragon" / "engines" / f"{version}-{which or tier()}"
 
 
 def _beside(path: Path, what: str) -> Path:
@@ -177,9 +178,9 @@ def _beside(path: Path, what: str) -> Path:
     return path.with_name(f".{path.name}.{what}")
 
 
-def installed(which: typing.Optional[str] = None) -> typing.Optional[Path]:
+def installed(which: typing.Optional[str] = None, *, version: str = ENGINE_VERSION) -> typing.Optional[Path]:
     """The fetched engine, if it is there."""
-    engine = engine_dir(which) / ENGINE_FILE
+    engine = engine_dir(which, version=version) / ENGINE_FILE
     return engine if engine.is_file() else None
 
 
@@ -188,43 +189,51 @@ def fetch(
     force: bool = False,
     progress: typing.Optional[typing.Callable[[int, typing.Optional[int], bool], None]] = None,
     which: typing.Optional[str] = None,
+    version: str = ENGINE_VERSION,
+    sha256: typing.Optional[str] = None,
 ) -> Path:
     """Fetch this release's engine (this package's tier, or `which`); return
     its path. Locked, so engines started at once on a fresh machine fetch it
-    once."""
+    once. For an update, its `version` and the `sha256` Oragon signed for it:
+    whatever the server says, only those bytes are accepted."""
     from .cuda import _exclusive
 
     name = _package_name(which)
-    directory = engine_dir(which)
+    directory = engine_dir(which, version=version)
     directory.parent.mkdir(parents=True, exist_ok=True)
     with _exclusive(_beside(directory, "lock")):
-        present = installed(which)
+        present = installed(which, version=version)
         if present is not None and not force:
             return present
-        sha256, url, size = _link(name)
+        offered, url, size = _link(name) if version == ENGINE_VERSION else _link(name, version)
+        if sha256 is not None and offered != sha256:
+            raise ApiError(body=(
+                f"Oragon's server offered other bytes for engine {version} than the ones Oragon signed; "
+                "nothing was installed"
+            ))
         staging = _beside(directory, "fetching")
         shutil.rmtree(staging, ignore_errors=True)
         try:
-            package = _download(name, url, sha256, size, staging / "engine.crate", progress)
-            carried = _unpack(package, staging / "unpacked") / f"{name}-{ENGINE_VERSION}" / "engine"
+            package = _download(name, url, offered, size, staging / "engine.crate", progress)
+            carried = _unpack(package, staging / "unpacked") / f"{name}-{version}" / "engine"
             placed = _place(carried, staging / "engine")
             reported = _version_of(placed / ENGINE_FILE)
             if reported is None:
                 raise ApiError(body=(
-                    f"the engine {name} {ENGINE_VERSION} does not start on this machine "
+                    f"the engine {name} {version} does not start on this machine "
                     f"({_why_not(placed / ENGINE_FILE)}); nothing was installed"
                 ))
-            if reported != ENGINE_VERSION:
+            if reported != version:
                 raise ApiError(body=(
                     f"Oragon's server sent engine {reported} for this SDK release "
-                    f"({ENGINE_VERSION}); nothing was installed"
+                    f"({version}); nothing was installed"
                 ))
             if directory.exists():
                 shutil.rmtree(directory)
             placed.rename(directory)
         finally:
             shutil.rmtree(staging, ignore_errors=True)
-    log.info("engine %s %s installed in %s", name, ENGINE_VERSION, directory)
+    log.info("engine %s %s installed in %s", name, version, directory)
     return directory / ENGINE_FILE
 
 
@@ -305,7 +314,7 @@ def _download(name: str, url: str, sha256: str, size: int, destination: Path,
     source = ModelSource(filename=destination.name, url=url, size_bytes=size, sha256=sha256,
                          license="the Oragon license")
     # A pre-signed link: no model-host token may ride along.
-    return _fetch_to(f"the engine {name} {ENGINE_VERSION}", source, destination, progress, send_token=False)
+    return _fetch_to(f"the engine {name}", source, destination, progress, send_token=False)
 
 
 def _unpack(package: Path, into: Path) -> Path:

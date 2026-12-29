@@ -21,6 +21,7 @@ would ship.
 import json
 import sys
 import typing
+from pathlib import Path
 
 from ._logging import emit, logger as _root_logger
 
@@ -161,10 +162,13 @@ def _try_chat(args) -> int:
     from ._doctor import _ram_bytes
     from .local.download import maybe_download
     from .local.engine import (
+        _crashed,
+        _engine_to_start,
         _find_model,
         _preflight_memory,
-        _resolve_binary,
+        prove_update,
     )
+    from .local import engine_updates
 
     # Said before the engine or a model is looked for, let alone fetched.
     if args.tunnel:
@@ -183,7 +187,7 @@ def _try_chat(args) -> int:
         return 1
 
     try:
-        binary = _resolve_binary()
+        binary = _engine_to_start()
     except FileNotFoundError as exc:
         log.error("%s", exc)
         return 1
@@ -237,6 +241,9 @@ def _try_chat(args) -> int:
         host="127.0.0.1", port=port, ctx=args.ctx, slots=None,
         auth_token=auth_token, insecure=False,
     )
+    prove_update(Path(binary), resolved, n_ctx=args.ctx)
+    if engine_updates.unusable(Path(binary)):
+        binary = _engine_to_start()
     command = _serve_command(binary, resolved or name, serve_args)
     proc = subprocess.Popen(
         command,
@@ -265,8 +272,6 @@ def _try_chat(args) -> int:
     # The free tier's check-in, as every engine start does (`serve`,
     # `LocalEngine`): a first start's chat needs its allowance from it, and
     # it runs while the model loads.
-    from pathlib import Path
-
     from . import _checkin
 
     _checkin.on_engine_start(Path(binary), chat=True)
@@ -285,6 +290,11 @@ def _try_chat(args) -> int:
                 return 1
 
         if not _wait_ready(base_url, headers, proc, recent):
+            code = proc.poll()
+            if code is not None and (code > 0 or _crashed(code)) and not any(
+                line.startswith("Error") for line in recent
+            ) and engine_updates.set_aside(Path(binary)):
+                log.error("run the same command again to use that engine")
             return 1
 
         emit()

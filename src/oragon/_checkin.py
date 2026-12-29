@@ -442,9 +442,50 @@ def _check_in(
     elif account == "unknown":
         state.pop("connected_key", None)
         warn(log, "unknown_account_key", UNKNOWN_KEY_IN_CODE if key is not None else UNKNOWN_KEY)
+    turned_down = _notice(_reply_field(reply, "notice"))
+    state.pop("turned_down", None)
+    if turned_down is not None:
+        # Kept, so the error a refused request raises says it as well.
+        state["turned_down"] = turned_down[1]
+        warn(log, turned_down[0], "%s", turned_down[1])
     _write_state(state, key)
     log.debug("checked in; free speech held: %s ms", held.get("speech_ms") if isinstance(held, dict) else "?")
     return True
+
+
+_APPEAL = "If this is a mistake, write to hello@oragonlabs.com and we will look into it"
+
+
+def _notice(notice: typing.Any) -> typing.Optional[typing.Tuple[str, str]]:
+    """Why Oragon turned this machine's free use down, and what to do:
+    (code, what to say)."""
+    if not isinstance(notice, dict):
+        return None
+
+    def said(name: str) -> str:
+        value = notice.get(name)
+        return value.strip().rstrip(".") if isinstance(value, str) else ""
+
+    code = notice.get("code")
+    if code == "engine_version_blocked":
+        newest, why = said("update_to"), said("reason")
+        update = (f"Update to engine {newest}: run python -m oragon update, or pip install --upgrade oragon" if newest
+                  else "Update Oragon: pip install --upgrade oragon")
+        return code, (f"{update}. Engine {said('engine') or 'in use'} no longer gets free use on a computer with no "
+                      f"account{f': {why}' if why else ''}. {_APPEAL}")
+    if code == "computer_blocked":
+        return code, ("Free use is turned off on this computer: its usage looked like it came from a modified copy "
+                      f"of the engine. {_APPEAL}, with this reference: {said('reference') or 'none'}")
+    if code == "account_blocked":
+        return code, ("Oragon turned off this account's free use: its usage looked like it came from a modified copy "
+                      f"of the engine. {_APPEAL}")
+    return None
+
+
+def turned_down() -> typing.Optional[str]:
+    """What the last check-in said about free use being turned down here."""
+    said = _read_state().get("turned_down")
+    return said if isinstance(said, str) and said else None
 
 
 def _reply_field(reply: str, name: str) -> typing.Any:
@@ -471,13 +512,17 @@ def on_engine_start(binary: Path, chat: bool = True, key: typing.Optional[Licens
     one early report of its usage, soon after its first chat (see
     `_EARLY_SETTLE_S`). A speech-only engine (`chat=False`) never waits on a
     check-in for chat. `key`, a key given in code, is connected the same way,
-    on its own schedule.
+    on its own schedule. A machine whose free use was turned down asks again
+    at each start, so what the user did about it (an update, a word with
+    Oragon) counts from the next one.
     """
     account_key = _account_key(_server(), key)
     if chat and _needs_lease(binary, key):
         _arm_early_report(key)
         _first_check_in(binary, key)
-    elif account_key and _read_state(key).get("connected_key") != _tag(account_key):
+    elif _read_state(key).get("turned_down") or (
+        account_key and _read_state(key).get("connected_key") != _tag(account_key)
+    ):
         check_in(binary, now_please=True, key=key)
     else:
         check_in_if_due(binary, key)
