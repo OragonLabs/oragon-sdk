@@ -72,10 +72,9 @@ busy chat was, and whether it served other machines. The first-run notice now
 also names the operating system, engine version and account key it sends, and
 the one-way hash of your network that Oragon keeps.
 
-**Speech without an account: 5 hours to try, instead of 50.** After that a free
+**Speech without an account is now 5 hours.** After that a free
 account gives 10 hours a month, shared by your computers. Hours already used
-count, so a computer past 5 needs a free account once you upgrade. Version
-0.1.15 and earlier keep their 50 hours.
+count, so a computer past 5 needs a free account once you upgrade.
 
 **Text to speech and voice call minutes are shared by all of a plan's
 computers.** On Starter and Pro, each computer used to count its own month.
