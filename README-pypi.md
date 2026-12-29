@@ -294,7 +294,9 @@ are never used to train anyone's model. No crash reports. The engine sends usage
 counts, never content, and asks before it starts. Agree once with your account,
 at sign-up or sign-in, and its key works on every computer without a question.
 Without an account, agree at the terminal, or with `ORAGON_CHECKIN=1` on a server. With `ORAGON_CHECKIN=0` nothing is sent and the engine does
-not run, on any plan. With your own server
+not run, on any plan. On servers, Oragon
+checks for a newer engine and tells you; `python -m oragon update` installs it,
+and `ORAGON_ENGINE_UPDATES=1` makes updates automatic. With your own server
 (`base_url=`), nothing is sent to Oragon. Everything that crosses the network
 is listed in [your data](https://github.com/OragonLabs/oragon-sdk/blob/main/docs/your-data.md).
 

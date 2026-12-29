@@ -653,6 +653,12 @@ def error_for(
     the request again; it becomes the error's `retry_after`, in seconds.
     """
     cls = _BY_CODE.get(code or "", LocalEngineError)
+    if cls is SignupRequiredError:
+        from .._checkin import turned_down
+
+        # The engine knows only that no free chat is left. When Oragon turned
+        # it down for another reason, that and what to do come first.
+        message = turned_down() or message
     error = cls(body=message, code=code)
     if isinstance(retry_after_ms, (int, float)) and retry_after_ms >= 0:
         error.retry_after = retry_after_ms / 1000

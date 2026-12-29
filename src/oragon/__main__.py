@@ -95,6 +95,7 @@ import os
 import re
 import subprocess
 import urllib.parse
+from pathlib import Path
 
 from .local.engine import engine_shares_its_model as _engine_shares_its_model
 from .local.engine import shared_engine_running
@@ -172,7 +173,6 @@ def _import_model(args) -> int:
     import shutil
     import subprocess
     import tempfile
-    from pathlib import Path
 
     from ._core.api_error import ApiError
     from ._doctor import _ram_bytes as _doctor_ram
@@ -546,7 +546,63 @@ def _engine_env(auth_token, base=None) -> dict:
     return env
 
 
+def _update(args) -> int:
+    """Install the newest engine now, for the next start; with `--check`, only
+    say whether there is one."""
+    from . import _consent
+    from ._core.api_error import ApiError
+    from .local import engine_updates
+    from .local.download import asked_by_user
+    from .local.engine import _resolve_binary
+
+    try:
+        _consent.require()
+        with asked_by_user():
+            engine = _resolve_binary()
+            running = engine_updates.version_of(engine)
+            newest = engine_updates.newest(engine)
+            if newest is None:
+                emit(f"engine {running} is the newest for this SDK")
+                return 0
+            if args.check:
+                emit(f"engine {newest} is available; this machine runs {running}. "
+                     f"To install it: {engine_updates.COMMAND}")
+                return 0
+            engine_updates.install(engine, newest)
+    except (ApiError, FileNotFoundError, engine_updates.UpdatesOffError, OSError) as exc:
+        log.error("%s", getattr(exc, "body", None) or exc)
+        return 1
+    emit(f"engine {newest} is installed. It runs from the next time your program starts.")
+    return 0
+
+
+class _UpdateDidNotStart(Exception):
+    """The updated engine at `engine` stopped before it served anything."""
+
+    def __init__(self, engine) -> None:
+        super().__init__(str(engine))
+        self.engine = engine
+
+
 def _serve(args) -> int:
+    """`_serve_once`, and when an updated engine does not come up, again with
+    the engine before it."""
+    from .local import engine_updates
+
+    failed = []
+    while True:
+        try:
+            code = _serve_once(args)
+        except _UpdateDidNotStart as problem:
+            failed.append(problem.engine)
+            continue
+        if code:
+            for engine in failed:
+                engine_updates.forgive(engine)
+        return code
+
+
+def _serve_once(args) -> int:
     """Run the engine as a foreground server with an OpenAI-compatible API.
 
     This is the one command a user should have to learn to get endpoints:
@@ -568,8 +624,11 @@ def _serve(args) -> int:
         DEFAULT_MODEL,
         _find_model,
         _preflight_memory,
-        _resolve_binary,
+        _crashed,
+        _engine_to_start,
+        prove_update,
     )
+    from .local import engine_updates
 
     # A tunnel this machine may not open is said first, before the engine
     # or a model is looked for, let alone fetched.
@@ -589,7 +648,7 @@ def _serve(args) -> int:
         return 1
 
     try:
-        binary = _resolve_binary()
+        binary = _engine_to_start()
     except FileNotFoundError as exc:
         log.error("%s", exc)
         return 1
@@ -725,6 +784,10 @@ def _serve(args) -> int:
 
     signal.signal(signal.SIGTERM, _terminate)
 
+    if not getattr(args, "gpu", None):
+        prove_update(Path(binary), resolved, n_ctx=args.ctx)
+        if engine_updates.unusable(Path(binary)):
+            binary = _engine_to_start()
     command = _serve_command(binary, resolved or name, args)
     log.debug("starting engine: %s", " ".join(command))
     from .local.cuda import env_for
@@ -740,7 +803,6 @@ def _serve(args) -> int:
     )
     # The free tier's check-in, as every SDK engine start does: once now if
     # needed, then weekly while the server runs.
-    from pathlib import Path
 
     from . import _checkin
 
@@ -780,8 +842,10 @@ def _serve(args) -> int:
     # server. They are relayed through the log; the engine has already
     # cleaned them.
     engine_log = _root_logger.getChild("engine")
+    spoke = False  # the engine served its API, or said itself why it does not
 
     def relay() -> None:
+        nonlocal spoke
         for raw in iter(proc.stderr.readline, b""):
             line = raw.decode("utf-8", "replace").rstrip()
             if not line:
@@ -792,6 +856,7 @@ def _serve(args) -> int:
             # The engine's own severity survives the relay: its fatal lines
             # ("Error: could not bind …") must not dress as progress. The
             # engine marks them itself; everything else is status.
+            spoke = spoke or line.startswith("Error") or "API on http" in line
             if line.startswith("Error"):
                 engine_log.error("%s", line)
             else:
@@ -799,7 +864,10 @@ def _serve(args) -> int:
 
     try:
         relay()
-        return proc.wait()
+        code = proc.wait()
+        if not spoke and (code > 0 or _crashed(code)) and engine_updates.set_aside(Path(binary)):
+            raise _UpdateDidNotStart(Path(binary))
+        return code
     except KeyboardInterrupt:
         # Ctrl-C reached the engine too (same process group): it stops taking
         # new work, finishes what is running, and exits; keep relaying its
@@ -1044,6 +1112,9 @@ def main() -> int:
     fetch.add_argument("model", help="a model name, `engine` or `cuda`")
     fetch.add_argument("--force", action="store_true", help="re-download even if present")
 
+    update = commands.add_parser("update", help="install the newest engine that works with this SDK")
+    update.add_argument("--check", action="store_true", help="only say whether there is one")
+
     imp = commands.add_parser("import", help="bring your own model into the cache")
     imp.add_argument("file", help="a .gguf file, or a training-checkpoint folder")
     imp.add_argument("--name", help="cache filename to store it under (default: as-is)")
@@ -1128,6 +1199,9 @@ def main() -> int:
         from . import _doctor
 
         return _doctor.run_from_args(args)
+
+    if args.command == "update":
+        return _update(args)
 
     if args.command == "download":
         from ._core.api_error import ApiError

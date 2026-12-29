@@ -143,6 +143,12 @@ if _HAS_PYDANTIC_SETTINGS:
         first use: the air-gap switch. Unset means on: naming a shipped
         model is the ask, and the SDK fetches exactly that, checks first."""
 
+        # Engine updates between SDK releases: "1" installs them by itself,
+        # "tell" says there is one (the default on a server), "0" does neither.
+        # `engine_version` keeps exactly that engine, e.g. "0.1.18".
+        engine_updates: typing.Optional[str] = None
+        engine_version: typing.Optional[str] = None
+
         server_base_url: typing.Optional[str] = Field(
             default=None, validation_alias="SERVER_BASE_URL"
         )
@@ -191,6 +197,8 @@ else:  # pragma: no cover - pydantic v1 environments
             self.banner = get("BANNER")
             self.memory_check = get("MEMORY_CHECK")
             self.auto_download = get("AUTO_DOWNLOAD")
+            self.engine_updates = get("ENGINE_UPDATES")
+            self.engine_version = get("ENGINE_VERSION")
             self.server_base_url = env.get("SERVER_BASE_URL")
 
 

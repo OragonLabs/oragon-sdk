@@ -6,6 +6,36 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.18
+
+**Engine fixes reach you without an SDK upgrade.** On servers, Oragon checks
+for a newer engine and tells you. It doesn't install anything on its own. One
+command installs the update, and one setting turns on automatic updates. Until
+you install it, the server stays on its current version.
+
+- `python -m oragon update` installs the newest engine for your SDK, and
+  `--check` only says whether there is one. It runs the next time your program
+  starts; a running engine is never changed.
+- `ORAGON_ENGINE_UPDATES=1` turns on automatic updates, `=tell` only tells you,
+  and `=0` turns both off. `ORAGON_ENGINE_VERSION=0.1.18` keeps exactly that
+  engine. Containers check nothing unless you ask, an engine you installed
+  yourself is never replaced, and `ORAGON_AUTO_DOWNLOAD=0` reads and fetches
+  nothing.
+- The first time a new engine starts, it is asked one short question with a
+  known answer, which counts like any request. If it does not start, or
+  answers wrongly where the engine before it is right, the one before it runs.
+- A fix for a security fault is a clear warning at every start, with the
+  command that installs it. Your engine still starts.
+- When Oragon turns down free use on a computer, the log says why, what to do,
+  and how to have it looked at.
+
+**Faster on the CPU with many requests at once.** On an Apple M4, a 1.5B model
+writes 8 to 13% more text per second with 4 or more requests at once, and a
+0.5B model 3 to 6% more with 8 or more. The answers are the same as before.
+
+**Two more model servers known by name.** With `base_url=`, Oragon now
+recognises mistral.rs and the MLX server (`mlx_lm.server`).
+
 ## 0.1.17
 
 - `ORAGON_CHECKIN=0` now sends nothing on a paid plan either. In 0.1.16 the
