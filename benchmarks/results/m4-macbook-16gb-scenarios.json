@@ -12,7 +12,7 @@
   "oragon": "0.1.11 (SDK and engine)",
   "ollama": "0.40.19"
  },
- "oragon_engine": "an unreleased build, through ORAGON_SERVE_BIN",
+ "oragon_engine": "ORAGON_SERVE_BIN",
  "model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
  "model_large": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
  "same_file": true,
