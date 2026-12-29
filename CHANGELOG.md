@@ -8,24 +8,23 @@ flags and endpoints, error codes, and defaults you can feel.
 
 ## 0.1.18
 
-**Engine fixes reach you without an SDK upgrade.** On servers, Oragon checks
-for a newer engine and tells you. It doesn't install anything on its own. One
-command installs the update, and one setting turns on automatic updates. Until
-you install it, the server stays on its current version.
+**Engine fixes reach you without an SDK upgrade.** On macOS and Linux, a newer
+engine that works with your SDK is downloaded in the background and runs the
+next time your program starts. A running engine is never changed, and the log
+says which engine was installed.
 
-- `python -m oragon update` installs the newest engine for your SDK, and
-  `--check` only says whether there is one. It runs the next time your program
-  starts; a running engine is never changed.
-- `ORAGON_ENGINE_UPDATES=1` turns on automatic updates, `=tell` only tells you,
-  and `=0` turns both off. `ORAGON_ENGINE_VERSION=0.1.18` keeps exactly that
-  engine. Containers check nothing unless you ask, an engine you installed
-  yourself is never replaced, and `ORAGON_AUTO_DOWNLOAD=0` reads and fetches
-  nothing.
+- `ORAGON_ENGINE_UPDATES=tell` only tells you there is a newer engine, and `=0`
+  turns updates off. `ORAGON_ENGINE_VERSION=0.1.18` keeps exactly that engine.
+- `python -m oragon update` installs the newest engine for your SDK now, and
+  `--check` only says whether there is one.
+- Containers check nothing unless you ask (`ORAGON_ENGINE_UPDATES=1`, or
+  `RUN python -m oragon update` in the image). An engine you installed yourself
+  is never replaced, and `ORAGON_AUTO_DOWNLOAD=0` reads and fetches nothing.
 - The first time a new engine starts, it is asked one short question with a
   known answer, which counts like any request. If it does not start, or
   answers wrongly where the engine before it is right, the one before it runs.
-- A fix for a security fault is a clear warning at every start, with the
-  command that installs it. Your engine still starts.
+- Until a fix for a security fault is running, every start shows a clear
+  warning that says what to do. Your engine still starts.
 - When Oragon turns down free use on a computer, the log says why, what to do,
   and how to have it looked at.
 

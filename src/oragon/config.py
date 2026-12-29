@@ -143,8 +143,9 @@ if _HAS_PYDANTIC_SETTINGS:
         first use: the air-gap switch. Unset means on: naming a shipped
         model is the ask, and the SDK fetches exactly that, checks first."""
 
-        # Engine updates between SDK releases: "1" installs them by itself,
-        # "tell" says there is one (the default on a server), "0" does neither.
+        # Engine updates between SDK releases: installed by themselves unless
+        # this is "tell" (only says there is one) or "0" (neither). In a
+        # container nothing is checked unless this is "1" or "tell".
         # `engine_version` keeps exactly that engine, e.g. "0.1.18".
         engine_updates: typing.Optional[str] = None
         engine_version: typing.Optional[str] = None

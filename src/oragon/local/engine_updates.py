@@ -1,14 +1,9 @@
 """Engine updates between SDK releases.
 
-Each SDK release comes with an engine of its own version. On servers, Oragon
-checks for a newer engine and tells you. It doesn't install anything on its
-own. One command, ``python -m oragon update``, installs the update, and one
-setting, ``ORAGON_ENGINE_UPDATES=1``, turns on automatic updates. Until you
-install it, the server stays on its current version.
-
-Where updates are automatic, a newer engine that works with this SDK is
-downloaded in the background, beside the engine in use, and runs from the next
-start. A running engine is never changed.
+Each SDK release comes with an engine of its own version. A newer engine that
+works with this SDK is downloaded in the background, beside the engine in use,
+and runs from your program's next start, on every system. A running engine is
+never changed, and the log says which engine was installed.
 
 The first time a new engine starts, it is asked one short question with a
 known answer. If it does not start, or gets that wrong where the engine before
@@ -18,7 +13,8 @@ You stay in control:
 
 - ``ORAGON_ENGINE_VERSION=0.1.18`` keeps exactly that engine.
 - ``ORAGON_ENGINE_UPDATES=0`` keeps the engine this SDK release came with, and
-  checks for nothing. ``ORAGON_ENGINE_UPDATES=tell`` checks and tells anywhere.
+  checks for nothing. ``ORAGON_ENGINE_UPDATES=tell`` checks and tells you, and
+  ``python -m oragon update`` then installs the update.
 - ``ORAGON_AUTO_DOWNLOAD=0`` (the air-gap switch) reads and fetches nothing.
 - In a container the engine is the image's: nothing is checked there unless
   ``ORAGON_ENGINE_UPDATES`` asks for it. ``RUN python -m oragon update`` puts
@@ -40,7 +36,6 @@ import hashlib
 import json
 import os
 import re
-import sys
 import threading
 import time
 import typing
@@ -99,7 +94,8 @@ def pinned() -> typing.Optional[str]:
 def mode() -> str:
     """How this machine is updated:
 
-    - ``auto``: a newer engine is fetched, and runs from the next start;
+    - ``auto``, the default on every system: a newer engine is fetched, and
+      runs from the next start;
     - ``tell``: a newer engine is said in the log, and installed when asked;
     - ``hold``: nothing is read or fetched, and an engine the user installed
       with `COMMAND` runs (a container, an air-gapped machine);
@@ -114,12 +110,9 @@ def mode() -> str:
         return "hold"
     if said in _TELL:
         return "tell"
-    if said in _YES or pinned() is not None:
-        return "auto"
-    if _in_container():
+    if said not in _YES and pinned() is None and _in_container():
         return "hold"
-    # Linux is where Oragon runs as a server, under someone's change control.
-    return "auto" if sys.platform == "darwin" else "tell"
+    return "auto"
 
 
 def enabled() -> bool:

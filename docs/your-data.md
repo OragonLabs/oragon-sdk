@@ -51,6 +51,7 @@ This is everything else the SDK sends or fetches:
 | **Free tier check-in** | Once someone has agreed: at a computer's first start, once more soon after its first chat, then about once a week, and when free speech needs it | A one-way hash of the machine's ID, never the ID itself; usage counts (chat requests and tokens, minutes of speech and the number of words transcribed, never the words); requests and tokens for each Oragon catalogue model (a model file of your own is counted as "own-model", never by its name); the operating system and engine version; and your account key, if you set one. Oragon keeps a one-way hash of the network it came from, never the address. Never a hostname or a serial number |
 | **Agreement check** | When an engine starts with an account key whose agreement this computer has not heard of yet | The key alone. The answer is whether the account agreed; a yes is remembered. A yes given at the terminal is saved to the account the same way |
 | **Engine download** | Once, the first time an engine is needed, and only where the package does not carry it (the macOS and Linux packages carry the free engine; a paid plan's engine is always downloaded) | Asks Oragon's server for the engine of the SDK's own version for this platform, then downloads it, checked against its hash |
+| **Engine updates** (from 0.1.18) | At most once a day, in the background, while Oragon's engine is in use; not in a container unless you ask | Reads the list of newer engines Oragon signed, sending the SDK version and nothing about you or this machine. A newer engine that works with your SDK is downloaded, checked against its hash, and runs from your program's next start; the log says so. `ORAGON_ENGINE_UPDATES=tell` only tells you, `=0` turns this off, and `ORAGON_ENGINE_VERSION` keeps one engine |
 | **NVIDIA support** | Once, only on a machine with an NVIDIA card | Downloads the engine's NVIDIA module, checked against its hash |
 | **Model downloads** | The first time you use a model | Incoming only. An open model comes from its publisher (for example Hugging Face), at the exact file Oragon signed; Oragon's own models come from Oragon |
 | **Oragon's model list** | When a name from it is needed: `oragon models`, the speech model, an Oragon model not yet on disk | A request for the list; nothing about you |
@@ -69,7 +70,8 @@ goes out.
 ## Offline and air-gapped
 
 - **`ORAGON_AUTO_DOWNLOAD=0`** keeps the SDK off the network on its own: no
-  downloads, no model-list read, no update check, no messages read. A command
+  downloads, no model-list read, no update check, no engine updates, no messages
+  read. A command
   you run still goes online, because you asked: `oragon download`, `oragon
   import`, `oragon models`, `--tunnel`. The check-ins that free use and a
   licence run on are not downloads, and continue.
