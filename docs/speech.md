@@ -65,8 +65,7 @@ Live sessions run over a WebSocket at `/v1/audio/live`.
 
 ## Free speech
 
-- **Every computer gets a 5-hour free trial**, with no account (50 hours on
-  0.1.15 and earlier).
+- **Every computer gets a 5-hour free trial**, with no account.
 - After that, a free account gives your connected computers 10 hours a month,
   shared between them.
 - Up to 4 speech lanes free; more than 4 needs a paid plan. Paid plans add
