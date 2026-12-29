@@ -5,6 +5,8 @@ benchmark scripts and deploy files. The engine itself is developed
 separately, so engine bugs and feature requests are best filed as
 [issues](../../issues) here, and we take them from there.
 
+Contributions are voluntary and unpaid.
+
 ## Good first contributions
 
 - A new example: one runnable file in its own folder under `examples/`, using
