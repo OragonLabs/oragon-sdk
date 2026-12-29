@@ -68,13 +68,6 @@ Ready-to-pick tasks for unmapped servers are in
 1. Run the example or script you changed, on a clean install of `oragon`.
 2. Keep text short and plain. No em dashes.
 
-## Contributor licence agreement
-
-Before your first pull request is merged, a bot asks you to sign our
-contributor licence agreement (CLA). It confirms you have the right to
-contribute the code and lets Oragon Labs keep distributing it. You sign once,
-in the pull request.
-
 ## Conduct
 
 Please follow the [code of conduct](CODE_OF_CONDUCT.md).
