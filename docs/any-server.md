@@ -101,6 +101,7 @@ host names (HTTP 403); set `--auth-token` to accept them.
 | vLLM | `http://localhost:8000/v1` | Tool calls need the server started with tool-calling options |
 | SGLang | `http://localhost:30000/v1` | |
 | mistral.rs | `http://localhost:1234/v1` | Shares LM Studio’s default port. Use `mistralrs serve -m MODEL -p 1235` to run both |
+| MLX server (`mlx_lm.server`) | `http://localhost:8080/v1` | For Apple silicon. Shares the llama.cpp server's default port; use `--port 8081` to run both. Ignores JSON schemas and `tool_choice` (the SDK asks and checks instead) |
 | LocalAI | `http://localhost:8080/v1` | Listens on every network interface with no password by default |
 | Jan | `http://localhost:1337/v1` | |
 | Docker Model Runner | `http://localhost:12434/engines/v1` | |

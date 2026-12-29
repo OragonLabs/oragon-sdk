@@ -1,0 +1,64 @@
+{
+  "description": "The MLX server (mlx-lm 0.32.2) reads max_completion_tokens and says when the budget ran out.",
+  "server": {
+    "runtime": "mlx-lm",
+    "routes": {
+      "GET /health": {
+        "status": "ok"
+      },
+      "GET /v1/models/no-such-model": {
+        "object": "list",
+        "data": []
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Count from one to ten."
+      }
+    ],
+    "settings": {
+      "max_tokens": 2,
+      "temperature": 0
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "has": {
+          "max_completion_tokens": 2
+        },
+        "lacks": [
+          "max_tokens"
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "object": "chat.completion",
+          "choices": [
+            {
+              "index": 0,
+              "finish_reason": "length",
+              "message": {
+                "role": "assistant",
+                "content": "Sure,"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 35,
+            "completion_tokens": 2,
+            "total_tokens": 37
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "content": "Sure,",
+    "finish_reason": "length"
+  }
+}
