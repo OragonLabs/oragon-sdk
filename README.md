@@ -7,7 +7,7 @@
 <p align="center">
   <b>Production-grade inference engine for LLMs and voice.</b><br>
   Chat, tools, JSON and voice agents for many users at once, on your own CPU or GPU.<br>
-  <b>2.2× Ollama's speed on CPU</b>, 16 requests at once sharing a long system prompt, same model file.
+  <b>2.3× Ollama's speed on CPU</b>, 16 requests at once sharing a long system prompt, same model file.
 </p>
 
 <p align="center">
@@ -58,7 +58,7 @@
 </p>
 
 <p align="center">
-  <a href="#oragon-against-ollama"><img src="docs/media/at-a-glance.svg" width="860" alt="Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 (2,080 and 743) and CPU only (222 and 100); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only"></a>
+  <a href="#oragon-against-ollama"><img src="docs/media/at-a-glance.svg" width="860" alt="Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 (2,080 and 743) and CPU only (236 and 104); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only"></a>
 </p>
 
 ---
@@ -89,10 +89,10 @@ and CPU) share one 1,577-token system prompt; on the T4 they share none.
 Built on [llama.cpp and vLLM](docs/built-on.md).
 
 **Oragon is ahead**
-- 2.2× more text per second on CPU, when requests share a long system prompt
+- 2.3× more text per second on CPU, when requests share a long system prompt (a build not released yet)
 - NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
 - NVIDIA T4: the full 16-bit model, where Ollama runs a 4-bit file that usually loses some accuracy on small models
-- 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
+- 2,000 requests at once on CPU: all answered (Ollama: 1,540 stuck after 10 min)
 - Speech to text, Oragon on the CPU against Ollama on the Apple GPU: fewer errors (7.3% vs 8.1%), 2.4× faster
 - Text to speech, also CPU against Apple GPU: first word sooner (158 vs 187 ms)
 - More tool calls right on 5 of 6 small models
@@ -419,8 +419,10 @@ shares one 1,577-token system prompt; on the T4 no prompt is shared:
 | Apple M4 GPU, Ollama | 155 / 496 / 569 | all answered in **5.6 min** | 2.2 a second |
 | NVIDIA T4, Oragon | 171 / **2,080 / 2,021** | all answered in 3.6 min | **10.4 a second** |
 | NVIDIA T4, Ollama | **239** / 743 / 771 | all answered in 3.6 min | 1.9 a second |
-| Apple M4, CPU only, Oragon | **118 / 222 / 206** | **all answered** in 19 min | **2.5 a second** |
-| Apple M4, CPU only, Ollama | 74 / 100 / 99 | 1,546 still waiting at 10 min | 1.3 a second |
+| Apple M4, CPU only, Oragon¹ | **118 / 236 / 227** | **all answered** in 18 min | **2.7 a second** |
+| Apple M4, CPU only, Ollama | 74 / 104 / 99 | 1,540 still waiting at 10 min | 1.4 a second |
+
+¹ Measured on 29 December 2026 with an Oragon build that is not released yet.
 
 **Apple M4 GPU**
 
@@ -441,7 +443,7 @@ and for start-up, Ollama is faster.
 This chart is chat. Speech to text and text to speech on the CPU:
 [Speech and voice](#speech-and-voice).
 
-![Apple M4, CPU only: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once (Ollama left 1,546 unanswered after 10 minutes), the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama-cpu.svg)
+![Apple M4, CPU only: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once (Ollama left 1,540 unanswered after 10 minutes), the first request with a long prompt, a repeated question and JSON to a schema](docs/media/benchmark-vs-ollama-cpu.svg)
 
 ![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](docs/media/quality-vs-ollama.svg)
 

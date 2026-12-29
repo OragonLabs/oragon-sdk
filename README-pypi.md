@@ -1,7 +1,7 @@
 # Oragon
 
 **Production-grade inference engine for LLMs and voice.** Chat, tools, JSON and voice agents
-for many requests at once, on your own CPU or GPU. **2.2× Ollama's speed on
+for many requests at once, on your own CPU or GPU. **2.3× Ollama's speed on
 CPU**, 16 requests at once, same model file. Laptops, servers and
 datacenters, one engine; your prompts, answers and audio never leave your
 machines.
@@ -18,16 +18,16 @@ downloads once, checked against its hash.
 
 ## Oragon against Ollama
 
-![Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 (2,080 and 743) and CPU only (222 and 100); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/at-a-glance.png)
+![Oragon and Ollama, same machine, both at 16 requests at once: text per second on an Apple M4 GPU (721 and 496), NVIDIA T4 (2,080 and 743) and CPU only (236 and 104); orders read from messages, memory used, start to first word, long prompt and the same question again on the Apple M4 GPU and CPU only](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/at-a-glance.png)
 
 Same model file, same machine, one at a time, both at 16 requests at once.
 Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main/docs/built-on.md).
 
 **Oragon is ahead**
-- 2.2× more text per second on CPU
+- 2.3× more text per second on CPU (a build not released yet)
 - NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
 - NVIDIA T4: the full 16-bit model, where Ollama runs a 4-bit file that usually loses some accuracy on small models
-- 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
+- 2,000 requests at once on CPU: all answered (Ollama: 1,540 stuck after 10 min)
 - Speech to text, Oragon on the CPU against Ollama on the Apple GPU: fewer errors (7.3% vs 8.1%), 2.4× faster
 - Text to speech, also CPU against Apple GPU: first word sooner (158 vs 187 ms)
 - More tool calls right on 5 of 6 small models
@@ -176,8 +176,10 @@ its 4-bit file:
 | Apple M4 GPU, Ollama | 155 / 496 / 569 | all answered in **5.6 min** | 2.2 a second |
 | NVIDIA T4, Oragon | 171 / **2,080 / 2,021** | all answered in 3.6 min | **10.4 a second** |
 | NVIDIA T4, Ollama | **239** / 743 / 771 | all answered in 3.6 min | 1.9 a second |
-| Apple M4, CPU only, Oragon | **118 / 222 / 206** | **all answered** in 19 min | **2.5 a second** |
-| Apple M4, CPU only, Ollama | 74 / 100 / 99 | 1,546 still waiting at 10 min | 1.3 a second |
+| Apple M4, CPU only, Oragon¹ | **118 / 236 / 227** | **all answered** in 18 min | **2.7 a second** |
+| Apple M4, CPU only, Ollama | 74 / 104 / 99 | 1,540 still waiting at 10 min | 1.4 a second |
+
+¹ Measured on 29 December 2026 with an Oragon build that is not released yet.
 
 **Apple M4 GPU**
 
@@ -198,7 +200,7 @@ and for start-up, Ollama is faster.
 This chart is chat. Speech to text and text to speech on the CPU are under
 Speech and voice, above.
 
-![Apple M4, CPU only: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once (Ollama left 1,546 unanswered after 10 minutes), the first request with a long prompt, a repeated question and JSON to a schema](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png)
+![Apple M4, CPU only: Oragon with 16 lanes and Ollama with 16 parallel, same model file, one at a time: tokens per second and first-token time at 1 to 32 requests at once, 2,000 requests at once (Ollama left 1,540 unanswered after 10 minutes), the first request with a long prompt, a repeated question and JSON to a schema](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/benchmark-vs-ollama-cpu.png)
 
 ![Answer quality on the same model files: tool calls right out of 115 for six small models, and, for four of them, document questions refused when the passage lacks the answer and answered right when it has it, out of 100](https://raw.githubusercontent.com/OragonLabs/oragon-sdk/main/docs/media/quality-vs-ollama.png)
 
