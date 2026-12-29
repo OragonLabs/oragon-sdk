@@ -1,0 +1,28 @@
+{
+  "description": "mistral.rs 0.9.5 accepts max_completion_tokens and stops at the requested limit.",
+  "server": {
+    "runtime": "mistralrs",
+    "models": ["default"],
+    "routes": {
+      "GET /v1/system/info": {"build": {"version": "0.9.5", "cuda": false, "metal": false}}
+    }
+  },
+  "call": {
+    "messages": [{"role": "user", "content": "Count from one to ten."}],
+    "settings": {"max_tokens": 2, "temperature": 0}
+  },
+  "exchanges": [
+    {
+      "expect": {"has": {"max_completion_tokens": 2}, "lacks": ["max_tokens"]},
+      "reply": {
+        "status": 200,
+        "body": {
+          "object": "chat.completion",
+          "choices": [{"index": 0, "message": {"role": "assistant", "content": "I'm", "tool_calls": null}, "finish_reason": "length"}],
+          "usage": {"completion_tokens": 2, "prompt_tokens": 36, "total_tokens": 38}
+        }
+      }
+    }
+  ],
+  "result": {"content": "I'm", "finish_reason": "length"}
+}

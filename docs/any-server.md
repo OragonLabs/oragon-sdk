@@ -100,6 +100,7 @@ host names (HTTP 403); set `--auth-token` to accept them.
 | LM Studio | `http://localhost:1234/v1` | Structured output often fails on models under 7B |
 | vLLM | `http://localhost:8000/v1` | Tool calls need the server started with tool-calling options |
 | SGLang | `http://localhost:30000/v1` | |
+| mistral.rs | `http://localhost:1234/v1` | Shares LM Studio’s default port. Use `mistralrs serve -m MODEL -p 1235` to run both |
 | LocalAI | `http://localhost:8080/v1` | Listens on every network interface with no password by default |
 | Jan | `http://localhost:1337/v1` | |
 | Docker Model Runner | `http://localhost:12434/engines/v1` | |
