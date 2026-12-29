@@ -81,50 +81,6 @@ fixture passes.
 
 ---
 
-## Mistral.rs: add a profile
-
-**What is unknown.** The SDK has no profile for
-[mistral.rs](https://github.com/EricLBuehler/mistral.rs)' OpenAI-compatible
-server, so it is treated as a generic server: nothing it lacks is known in
-advance.
-
-**What to do.**
-
-1. Start the server with a small model.
-2. Run `oragon doctor --base-url http://localhost:<port>/v1 --report report.json --deep`.
-3. Add `src/oragon/runtimes/profiles/mistralrs.json`: `id`, `name`, the
-   default port if it has one, a `fingerprint` route that only it answers,
-   `features`, `reasoning_fields`, and a `get_model` hint.
-4. Add a row to the table in `docs/any-server.md`.
-5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
-   changes, so the JavaScript SDK gets the profile too.
-
-**Done when** `oragon doctor` names it "mistral.rs" and a fixture passes.
-
----
-
-## MLX server (`mlx_lm.server`): add a profile
-
-**What is unknown.** Apple-silicon users run `mlx_lm.server`, which listens
-on port 8080 by default, the same port as the llama.cpp server. Without a
-profile it shows up as a generic server, or is mistaken for another.
-
-**What to do.**
-
-1. `pip install mlx-lm`, then start `mlx_lm.server` with a small MLX model.
-2. Run `oragon doctor --base-url http://localhost:8080/v1 --report report.json --deep`.
-3. Add `src/oragon/runtimes/profiles/mlx-lm.json` with a `fingerprint` that
-   tells it apart from the llama.cpp server on the same port, and its
-   `features`.
-4. Add a row to `docs/any-server.md`.
-5. In `js/`, run `npm ci && npm run sync-profiles` and commit the files it
-   changes, so the JavaScript SDK gets the profile too.
-
-**Done when** the SDK names it correctly with the llama.cpp server off and
-on, and a fixture passes.
-
----
-
 ## Hugging Face TGI: add a profile
 
 **What is unknown.** Text Generation Inference serves an OpenAI-compatible

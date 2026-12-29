@@ -339,6 +339,51 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
     }
   },
   {
+    "id": "mlx-lm",
+    "name": "MLX server",
+    "ports": [
+      8080
+    ],
+    "openai_path": "/v1",
+    "fingerprint": [
+      {
+        "path": "/health",
+        "has_key": "status"
+      },
+      {
+        "path": "/v1/models/no-such-model",
+        "has_key": "data"
+      }
+    ],
+    "features": {
+      "json_schema": false,
+      "json_object": false,
+      "tool_choice": false,
+      "max_completion_tokens": true,
+      "stream_usage": true,
+      "responses": false,
+      "transcription": false,
+      "speech_out": false,
+      "embeddings": false,
+      "rerank": false,
+      "tokenize": false,
+      "finish_length": true
+    },
+    "reasoning_fields": [
+      "reasoning"
+    ],
+    "context_source": "none",
+    "disable_thinking": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "notes": "Accepts response_format and tool_choice but ignores them. Recognised by its model list: asked for one model it does not have, it answers with an empty list where other servers answer 404.",
+    "hints": {
+      "get_model": "start the MLX server with mlx_lm.server --model {model}"
+    }
+  },
+  {
     "id": "ollama",
     "name": "Ollama",
     "ports": [

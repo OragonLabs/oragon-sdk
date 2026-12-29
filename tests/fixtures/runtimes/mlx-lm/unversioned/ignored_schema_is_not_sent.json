@@ -1,0 +1,70 @@
+{
+  "description": "The MLX server (mlx-lm 0.32.2) accepts response_format and ignores it, so the SDK does not rely on it: it asks in the prompt and checks the answer.",
+  "server": {
+    "runtime": "mlx-lm",
+    "routes": {
+      "GET /health": {
+        "status": "ok"
+      },
+      "GET /v1/models/no-such-model": {
+        "object": "list",
+        "data": []
+      }
+    }
+  },
+  "call": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the total?"
+      }
+    ],
+    "response_schema": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "total"
+      ]
+    }
+  },
+  "exchanges": [
+    {
+      "expect": {
+        "lacks": [
+          "response_format",
+          "tool_choice"
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "object": "chat.completion",
+          "choices": [
+            {
+              "index": 0,
+              "finish_reason": "stop",
+              "message": {
+                "role": "assistant",
+                "content": "{\"total\": 3}"
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 12,
+            "completion_tokens": 4,
+            "total_tokens": 16
+          }
+        }
+      }
+    }
+  ],
+  "result": {
+    "data": {
+      "total": 3
+    }
+  }
+}
