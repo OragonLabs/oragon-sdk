@@ -365,9 +365,10 @@ Guides: [structured output](docs/structured-output.md),
 LM Studio and OpenAI do. The SDK checks the output either way.
 ³ In the server's own way: vLLM batches; the llama.cpp server and Ollama run
 parallel slots.
-⁴ Free chat and speech check in about once a week and work offline for about
-10 days between check-ins; the first use needs the internet. Fully offline
-needs a paid licence.
+⁴ Free chat and speech check in about once a week. Between check-ins, chat
+works offline for up to 10 days (37 once the computer is connected to a free
+account) and speech for up to 10; the first use needs the internet. Fully
+offline needs a paid licence.
 ⁵ 5,000 a month with a free account; after that, answers keep coming,
 unchecked, until the 1st.
 ⁶ Before sending, when the server reports its context size. If a server cuts

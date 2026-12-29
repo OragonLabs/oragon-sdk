@@ -1,9 +1,10 @@
 # Contributing
 
-Thank you for helping. This repository holds Oragon's docs, examples,
-benchmark scripts and deploy files. The engine itself is developed
-separately, so engine bugs and feature requests are best filed as
-[issues](../../issues) here, and we take them from there.
+Thank you for helping. This repository holds the `oragon` Python package
+(`src/oragon`) and the JavaScript SDK (`js/`), which are open source and
+open to changes, plus Oragon's docs, examples, benchmark scripts and deploy
+files. The engine is closed source and developed separately, so engine bugs
+and feature requests are best filed as [issues](../../issues) here, and we take them from there.
 
 Contributions are voluntary and unpaid.
 
