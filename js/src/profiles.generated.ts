@@ -306,6 +306,39 @@ export const BUILTIN_PROFILES: readonly RawProfile[] = [
     }
   },
   {
+    "id": "mistralrs",
+    "name": "mistral.rs",
+    "ports": [
+      1234
+    ],
+    "openai_path": "/v1",
+    "fingerprint": [
+      {
+        "path": "/v1/system/info",
+        "has_key": "build"
+      }
+    ],
+    "features": {
+      "json_schema": true,
+      "json_object": true,
+      "tool_choice": null,
+      "max_completion_tokens": true,
+      "stream_usage": true,
+      "responses": true,
+      "transcription": null,
+      "embeddings": null,
+      "rerank": null,
+      "tokenize": null
+    },
+    "reasoning_fields": [
+      "reasoning_content"
+    ],
+    "context_source": "none",
+    "hints": {
+      "get_model": "start mistral.rs with mistralrs serve -m {model}"
+    }
+  },
+  {
     "id": "ollama",
     "name": "Ollama",
     "ports": [

@@ -11,7 +11,7 @@
     "json_object": true,
     "tool_choice": null,
     "max_completion_tokens": true,
-    "stream_usage": null,
+    "stream_usage": true,
     "responses": true,
     "transcription": null,
     "embeddings": null,
