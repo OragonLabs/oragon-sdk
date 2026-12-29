@@ -82,7 +82,7 @@ print(reply.choices[0].message.content)
 
 <sub>1 秒あたりに書くテキスト量（トークン）、同時 16 リクエスト</sub>
 
-CPU のみで 2,000 件を同時に送信：Oragon はすべて応答（18 分）、Ollama は 10 分の時点で 1,540 件が未応答。CPU の数値は未リリースの Oragon で 2026 年 12 月 29 日に測定。音声：最初の単語まで Oragon 158 ミリ秒、Ollama 187 ミリ秒（Apple M4）。
+CPU のみで 2,000 件を同時に送信：Oragon はすべて応答（18 分）、Ollama は 10 分の時点で 1,540 件が未応答。CPU の数値はOragon 0.1.18 で 2026 年 12 月 29 日に測定。音声：最初の単語まで Oragon 158 ミリ秒、Ollama 187 ミリ秒（Apple M4）。
 
 Ollama が先行する点：Apple GPU 上で話し始めた後の音声生成が 4.7 倍速いこと、そして Apple M4 GPU での 32 同時の混在トラフィックと 2,000 件の殺到（5.6 分対 6.9 分）。
 

@@ -82,7 +82,7 @@ Même machine, un moteur à la fois, 16 voies des deux côtés. Même fichier de
 
 <sub>Texte écrit par seconde (tokens), 16 requêtes à la fois</sub>
 
-2 000 requêtes à la fois sur CPU seul : Oragon les a toutes servies (18 min) ; Ollama en laissait 1 540 sans réponse au bout de 10 min. Chiffres CPU : version d’Oragon pas encore publiée, 29 décembre 2026. Voix : premier mot entendu en 158 ms pour Oragon, 187 ms pour Ollama (Apple M4).
+2 000 requêtes à la fois sur CPU seul : Oragon les a toutes servies (18 min) ; Ollama en laissait 1 540 sans réponse au bout de 10 min. Chiffres CPU : Oragon 0.1.18, 29 décembre 2026. Voix : premier mot entendu en 158 ms pour Oragon, 187 ms pour Ollama (Apple M4).
 
 Là où Ollama est devant : une fois lancée, sa voix est générée 4,7 fois plus vite, sur le GPU Apple ; et, sur le GPU de l'Apple M4, le trafic mixte à 32 à la fois et un afflux de 2 000 requêtes (5,6 min contre 6,9).
 
