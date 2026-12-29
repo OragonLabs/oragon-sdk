@@ -47,6 +47,9 @@ every pull request, with no model and no cost:
    fails is a bug with its own test: fix the profile (or the SDK) until it
    passes.
 
+If you added or changed a profile, also run `npm ci && npm run sync-profiles`
+in `js/` and commit the files it changes, so the JavaScript SDK gets it too.
+
 Write neutral text in fixtures: no prompts or answers from real users.
 
 ### Add an adapter
