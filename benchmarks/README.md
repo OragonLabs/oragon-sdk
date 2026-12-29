@@ -306,67 +306,72 @@ unanswered requests were still waiting when the script's 10-minute limit per
 request ran out; Oragon turned work away as busy and the client resent it,
 so every request was answered.
 
+Measured on 29 December 2026 with a build of Oragon that is not released yet.
+Oragon 0.1.11 gave 222 tok/s in the same test at 16 at once, on 20 December,
+against 100 for Ollama. In the rate tests each runtime is sent a multiple of
+its own capacity, so Oragon was sent more requests than Ollama.
+
 **Many requests at once, all sharing one 1,577-token system prompt**, three waves per level:
 
 | At once | Oragon, 16 lanes | Ollama, 16 parallel | First token p50 / p95, Oragon | First token p50 / p95, Ollama | Whole answer p99, Oragon / Ollama | Peak memory, Oragon / Ollama |
 |---|---|---|---|---|---|---|
-| 1 | 118 tok/s (117 to 119) | 74 tok/s (70 to 78) | 71 / 76 ms | 154 / 162 ms | 1.1 / 1.1 s | 2.3 / 2.1 GB |
-| 2 | 148 tok/s (143 to 153) | 48 tok/s (44 to 52) | 70 / 152 ms | 152 / 4,232 ms | 1.8 / 7.1 s | 2.3 / 2.1 GB |
-| 4 | 164 tok/s (146 to 182) | 66 tok/s (64 to 68) | 86 / 261 ms | 218 / 4,533 ms | 2.9 / 9.3 s | 2.3 / 2.2 GB |
-| 8 | 193 tok/s (170 to 215) | 100 tok/s (96 to 103) | 106 / 501 ms | 584 / 829 ms | 5.7 / 9.7 s | 2.3 / 2.3 GB |
-| 16 | 222 tok/s (216 to 228) | 100 tok/s (98 to 102) | 122 / 1,015 ms | 620 / 1,796 ms | 9.4 / 20.0 s | 2.3 / 2.4 GB |
-| 32 | 206 tok/s (187 to 225) | 99 tok/s (96 to 103) | 4,460 / 6,718 ms | 10,179 / 13,352 ms | 15.6 / 32.1 s | 2.0 / 2.7 GB |
+| 1 | 118 tok/s (114 to 123) | 74 tok/s (69 to 78) | 64 / 70 ms | 152 / 159 ms | 1.1 / 1.0 s | 2.2 / 2.2 GB |
+| 2 | 150 tok/s (146 to 154) | 48 tok/s (44 to 52) | 65 / 128 ms | 151 / 4,167 ms | 1.8 / 6.9 s | 2.2 / 2.2 GB |
+| 4 | 174 tok/s (168 to 181) | 66 tok/s (64 to 68) | 85 / 224 ms | 212 / 4,481 ms | 3.0 / 9.3 s | 2.2 / 2.2 GB |
+| 8 | 218 tok/s (217 to 219) | 93 tok/s (85 to 100) | 94 / 400 ms | 362 / 1,077 ms | 4.7 / 11.7 s | 2.2 / 2.3 GB |
+| 16 | 236 tok/s (235 to 236) | 104 tok/s (102 to 105) | 119 / 871 ms | 723 / 1,716 ms | 9.0 / 19.1 s | 2.2 / 2.6 GB |
+| 32 | 227 tok/s (221 to 232) | 99 tok/s (96 to 102) | 4,254 / 5,876 ms | 10,151 / 14,099 ms | 14.7 / 33.8 s | 2.2 / 3.4 GB |
 
 **Mixed traffic**:
 
 | At once | | Text per second (tokens) | First token p50 / p95 / p99 | Whole answer p95 / p99 | Answered | Peak memory |
 |---|---|---|---|---|---|---|
-| 8 | Oragon, 16 lanes | 85 (63 to 107) | 264 / 10,442 / 10,442 ms | 13.8 / 13.8 s | 16 of 16 | 1.6 GB |
-| 8 | Ollama, 16 parallel | 40 (37 to 42) | 358 / 19,444 / 19,444 ms | 28.9 / 28.9 s | 16 of 16 | 2.8 GB |
-| 32 | Oragon, 16 lanes | 116 (104 to 127) | 10,927 / 19,548 / 21,482 ms | 31.9 / 35.9 s | 64 of 64 | 1.5 GB |
-| 32 | Ollama, 16 parallel | 51 (50 to 52) | 26,268 / 45,702 / 48,751 ms | 60.8 / 79.7 s | 64 of 64 | 2.7 GB |
+| 8 | Oragon, 16 lanes | 113 (110 to 115) | 489 / 7,388 / 7,388 ms | 9.8 / 9.8 s | 16 of 16 | 2.2 GB |
+| 8 | Ollama, 16 parallel | 42 (41 to 42) | 332 / 19,824 / 19,824 ms | 27.9 / 27.9 s | 16 of 16 | 3.8 GB |
+| 32 | Oragon, 16 lanes | 130 (126 to 136) | 8,466 / 15,132 / 21,714 ms | 27.6 / 28.7 s | 64 of 64 | 2.2 GB |
+| 32 | Ollama, 16 parallel | 51 | 24,560 / 45,592 / 47,757 ms | 59.1 / 80.0 s | 64 of 64 | 4.1 GB |
 
-**Production overload.** Capacity measured first, at 32 at once: 1.5 (1.1 to 1.8) requests a second for Oragon and 0.5 for Ollama.
+**Production overload.** Capacity measured first, at 32 at once: 2.0 (2.0 to 2.1) requests a second for Oragon and 0.5 for Ollama.
 
 | Test | | Every one answered in | First try / resent / never | Declines | Timed out | Latency p50 / p95 / p99 | Peak memory |
 |---|---|---|---|---|---|---|---|
-| 500 at once | Oragon, 16 lanes | 288 s (283 to 292) | 50 / 450 / 0 | 500 | 0 | 143 / 281 / 288 s | 2.3 GB |
-| 500 at once | Ollama, 16 parallel | 604 s | 456 / 0 / 44 | 0 | 44 | 312 / 575 / 603 s | 3.7 GB |
-| 2,000 at once | Oragon, 16 lanes | 1,141 s (1,108 to 1,174) | 54 / 1,946 / 0 | 2,140 | 0 | 588 / 1,093 / 1,134 s | 1.9 GB |
-| 2,000 at once | Ollama, 16 parallel | 605 s (604 to 606) | 454 / 0 / 1,546 | 0 | 1,546 | 313 / 581 / 605 s | 2.2 GB |
-| 1.5 times capacity for 60 s | Oragon, 16 lanes | 77 s (63 to 91) | 116 / 16 / 0 | 19 | 0 | 12 / 28 / 33 s | 1.6 GB |
-| 1.5 times capacity for 60 s | Ollama, 16 parallel | 70 s | 42 / 0 / 0 | 0 | 0 | 4 / 20 / 20 s | 1.6 GB |
-| 3 times capacity for 60 s | Oragon, 16 lanes | 148 s (120 to 176) | 128 / 136 / 0 | 160 | 0 | 46 / 105 / 121 s | 1.6 GB |
-| 3 times capacity for 60 s | Ollama, 16 parallel | 111 s (111 to 112) | 84 / 0 / 0 | 0 | 0 | 43 / 64 / 66 s | 1.5 GB |
+| 500 at once | Oragon, 16 lanes | 267 s (264 to 271) | 136 / 364 / 0 | 386 | 0 | 94 / 194 / 266 s | 2.3 GB |
+| 500 at once | Ollama, 16 parallel | 606 s (605 to 607) | 450 / 0 / 50 | 0 | 50 | 317 / 584 / 606 s | 4.4 GB |
+| 2,000 at once | Oragon, 16 lanes | 1,091 s (1,089 to 1,094) | 128 / 1,872 / 0 | 2,032 | 0 | 415 / 752 / 1,034 s | 2.3 GB |
+| 2,000 at once | Ollama, 16 parallel | 606 s | 460 / 0 / 1,540 | 0 | 1,540 | 320 / 592 / 605 s | 4.2 GB |
+| 1.5 times capacity for 60 s | Oragon, 16 lanes | 108 s (105 to 110) | 178 / 2 / 0 | 2 | 0 | 17 / 56 / 87 s | 2.3 GB |
+| 1.5 times capacity for 60 s | Ollama, 16 parallel | 71 s | 42 / 0 / 0 | 0 | 0 | 4 / 20 / 21 s | 2.1 GB |
+| 3 times capacity for 60 s | Oragon, 16 lanes | 194 s (188 to 200) | 282 / 80 / 0 | 84 | 0 | 22 / 121 / 165 s | 2.3 GB |
+| 3 times capacity for 60 s | Ollama, 16 parallel | 112 s | 83 / 0 / 0 | 0 | 0 | 43 / 64 / 66 s | 1.8 GB |
 
 **First request, repeats and long documents**
 
 | | Oragon | Ollama |
 |---|---|---|
-| Process start to the first token of a short answer, median of 5 starts | 0.53 s (0.51 to 0.55) | 0.88 s (0.73 to 1.02) |
-| First request carrying the 1,577-token prompt, model loaded | 1,652 ms (1,635 to 1,669) | 3,640 ms (3,500 to 3,780) |
-| The same, Oragon with `warm_prompt=` | 111 ms (94 to 128) | |
-| Second request carrying that prompt | 56 ms (47 to 64) | 116 ms (116 to 117) |
-| The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.4 ms (0.3 to 0.6) (20 of 20 from the cache); 110 ms without | 110 ms |
-| A different 3,000-token document each time, first token | 4,138 ms (4,112 to 4,164) | 14,421 ms (14,416 to 14,426) |
+| Process start to the first token of a short answer, median of 5 starts | 0.49 s | 0.73 s |
+| First request carrying the 1,577-token prompt, model loaded | 1,654 ms (1,650 to 1,658) | 3,475 ms (3,449 to 3,501) |
+| The same, Oragon with `warm_prompt=` | 93 ms (75 to 111) | |
+| Second request carrying that prompt | 48 ms (47 to 48) | 118 ms (117 to 118) |
+| The same question again, whole answer, median of 10 | with `answer_cache="auto"`: 0.2 ms (0.1 to 0.2) (20 of 20 from the cache); 105 ms without | 110 ms |
+| A different 3,000-token document each time, first token | 4,048 ms (3,961 to 4,136) | 14,618 ms (14,584 to 14,652) |
 
 **Orders read from messages** (JSON that must match a schema), 16 orders:
 
 | | Oragon | Ollama, 16 parallel |
 |---|---|---|
 | 1 at once | 1.3 a second, 16 of 16 right | 1.2 a second, 16 of 16 right |
-| 8 at once | 2.5 a second (2.5 to 2.6), 16 of 16 right | 1.3 a second (1.2 to 1.3), 16 of 16 right |
+| 8 at once | 2.7 a second (2.6 to 2.7), 16 of 16 right | 1.4 a second (1.2 to 1.5), 16 of 16 right |
 
-**Conversations**: 4 at once, 5 turns each. First token on turns 2 to 5, p50 / p95: Oragon 110 / 244 ms, Oragon with `session=` 101 / 170 ms, Ollama 293 / 512 ms.
+**Conversations**: 4 at once, 5 turns each. First token on turns 2 to 5, p50 / p95: Oragon 116 / 240 ms, Oragon with `session=` 117 / 200 ms, Ollama 444 / 518 ms.
 
 **One request alone**, 256-token answers:
 
 | | Oragon | Ollama |
 |---|---|---|
-| 0.5B, generation | 139 tok/s (138 to 141) | 141 tok/s |
-| 0.5B, first token | 64 ms (55 to 74) | 80 ms (80 to 81) |
-| 1.5B, generation | 66 tok/s (66 to 67) | 61 tok/s |
-| 1.5B with `draft_model=` | 66 tok/s (66 to 67) | |
+| 0.5B, generation | 147 tok/s (145 to 150) | 140 tok/s (139 to 140) |
+| 0.5B, first token | 61 ms (48 to 74) | 82 ms (80 to 84) |
+| 1.5B, generation | 66 tok/s | 61 tok/s (61 to 62) |
+| 1.5B with `draft_model=` | 66 tok/s | |
 
 ## Speech and voice, on the CPU
 
