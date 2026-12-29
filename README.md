@@ -69,6 +69,15 @@ Laptops, servers and datacenters, one engine. Your prompts, answers and audio ne
 pip install oragon
 ```
 
+Before it first starts, Oragon's engine asks you to agree to send usage counts,
+on every plan; without a yes it does not run. A paid plan's machines send more,
+such as load figures and the hostname. Your prompts, answers and audio are never
+part of it. On a server, use the key of an account that agreed or set
+`ORAGON_CHECKIN=1`. The full list: [docs/your-data.md](docs/your-data.md).
+
+With your own server (`base_url`), there is nothing to agree to, and your code
+sends nothing to Oragon.
+
 SDK: Apache 2.0, open source. Engine: closed source, free up to US$1M a year in revenue. Details in [LICENSING.md](LICENSING.md).
 
 ## Oragon against Ollama
@@ -342,6 +351,7 @@ Guides: [structured output](docs/structured-output.md),
 | Browser calls | ❌ | ❌ | ✅ |
 | Many requests at once | ✅³ | ✅ | ✅ |
 | Turns away work it cannot start in time, with a retryable "busy" | ❌ | ✅ | ✅ |
+| Input too long for the model raises `ContextOverflowError` instead of being cut | ✅⁶ | ✅ | ✅ |
 | More than 16 lanes | ✅³ | ❌ | ✅ |
 | One model for all processes | ✅ | ❌ | ✅ |
 | Sealed models | ❌ | ❌ | ✅ |
@@ -360,6 +370,8 @@ parallel slots.
 needs a paid licence.
 ⁵ 5,000 a month with a free account; after that, answers keep coming,
 unchecked, until the 1st.
+⁶ Before sending, when the server reports its context size. If a server cuts
+the input anyway, the SDK warns you when it can tell.
 
 Up to 16 lanes free; more than 16 needs a paid plan.
 
