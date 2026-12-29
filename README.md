@@ -89,7 +89,7 @@ and CPU) share one 1,577-token system prompt; on the T4 they share none.
 Built on [llama.cpp and vLLM](docs/built-on.md).
 
 **Oragon is ahead**
-- 2.3× more text per second on CPU, when requests share a long system prompt (a build not released yet)
+- 2.3× more text per second on CPU, when requests share a long system prompt
 - NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
 - NVIDIA T4: the full 16-bit model, where Ollama runs a 4-bit file that usually loses some accuracy on small models
 - 2,000 requests at once on CPU: all answered (Ollama: 1,540 stuck after 10 min)
@@ -422,7 +422,7 @@ shares one 1,577-token system prompt; on the T4 no prompt is shared:
 | Apple M4, CPU only, Oragon¹ | **118 / 236 / 227** | **all answered** in 18 min | **2.7 a second** |
 | Apple M4, CPU only, Ollama | 74 / 104 / 99 | 1,540 still waiting at 10 min | 1.4 a second |
 
-¹ Measured on 29 December 2026 with an Oragon build that is not released yet.
+¹ Oragon 0.1.18, 29 December 2026.
 
 **Apple M4 GPU**
 

@@ -82,7 +82,7 @@ print(reply.choices[0].message.content)
 
 <sub>초당 작성하는 텍스트(토큰), 동시 요청 16개</sub>
 
-CPU만으로 요청 2,000개를 동시에: Oragon은 모두 응답(18분), Ollama는 10분 시점에 1,540개 미응답. CPU 수치는 아직 출시되지 않은 Oragon 빌드로 2026년 12월 29일 측정. 음성: 첫 단어까지 Oragon 158ms, Ollama 187ms(Apple M4).
+CPU만으로 요청 2,000개를 동시에: Oragon은 모두 응답(18분), Ollama는 10분 시점에 1,540개 미응답. CPU 수치는 Oragon 0.1.18로 2026년 12월 29일 측정. 음성: 첫 단어까지 Oragon 158ms, Ollama 187ms(Apple M4).
 
 Ollama가 앞서는 부분: Apple GPU에서 말하기 시작한 뒤 음성 생성 속도가 4.7배 빠름, 그리고 Apple M4 GPU에서 동시 32의 혼합 트래픽과 요청 2,000개 폭주(5.6분 대 6.9분).
 

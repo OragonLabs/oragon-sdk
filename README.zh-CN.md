@@ -82,7 +82,7 @@ print(reply.choices[0].message.content)
 
 <sub>每秒写出的文本量（token），16 个并发请求</sub>
 
-仅用 CPU 同时发出 2,000 个请求：Oragon 全部答复（18 分钟）；Ollama 在 10 分钟时仍有 1,540 个未答复。CPU 数据于 2026 年 12 月 29 日用尚未发布的 Oragon 版本测得。语音：Oragon 说出第一个词用时 158 毫秒，Ollama 为 187 毫秒（Apple M4）。
+仅用 CPU 同时发出 2,000 个请求：Oragon 全部答复（18 分钟）；Ollama 在 10 分钟时仍有 1,540 个未答复。CPU 数据于 2026 年 12 月 29 日用 Oragon 0.1.18 测得。语音：Oragon 说出第一个词用时 158 毫秒，Ollama 为 187 毫秒（Apple M4）。
 
 Ollama 领先之处：在 Apple GPU 上开口之后，其语音生成速度快 4.7 倍；在 Apple M4 GPU 上，32 个并发的混合流量和 2,000 个请求的洪峰（5.6 分钟对 6.9 分钟）。
 

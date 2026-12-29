@@ -306,7 +306,7 @@ unanswered requests were still waiting when the script's 10-minute limit per
 request ran out; Oragon turned work away as busy and the client resent it,
 so every request was answered.
 
-Measured on 29 December 2026 with a build of Oragon that is not released yet.
+Measured on 29 December 2026 with Oragon 0.1.18.
 Oragon 0.1.11 gave 222 tok/s in the same test at 16 at once, on 20 December,
 against 100 for Ollama. In the rate tests each runtime is sent a multiple of
 its own capacity, so Oragon was sent more requests than Ollama.
