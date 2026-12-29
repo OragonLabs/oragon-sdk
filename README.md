@@ -7,7 +7,7 @@
 <p align="center">
   <b>Production-grade inference engine for LLMs and voice.</b><br>
   Chat, tools, JSON and voice agents for many users at once, on your own CPU or GPU.<br>
-  <b>2.2× Ollama's speed on CPU</b>, 16 requests at once, same model file.
+  <b>2.2× Ollama's speed on CPU</b>, 16 requests at once sharing a long system prompt, same model file.
 </p>
 
 <p align="center">
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="license: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue"></a>
+  <a href="LICENSE"><img alt="SDK license: Apache 2.0" src="https://img.shields.io/badge/SDK%20license-Apache%202.0-blue"></a>
   <a href="https://pypi.org/project/oragon/"><img alt="PyPI" src="https://img.shields.io/pypi/v/oragon?label=pypi"></a>
   <img alt="python: 3.9 to 3.13" src="https://img.shields.io/badge/python-3.9--3.13-green">
   <a href="#platforms"><img alt="platforms: macOS 11+ (speech and voice: macOS 14+), Ubuntu 20.04+, Debian 11+, Red Hat 8+; not Windows yet" src="https://img.shields.io/badge/platform-macOS%20%7C%20Ubuntu%2020.04%2B%20%7C%20Debian%2011%2B%20%7C%20RHEL%208%2B-black"></a>
@@ -73,11 +73,14 @@ SDK: Apache 2.0, open source. Engine: closed source, free up to US$1M a year in 
 
 ## Oragon against Ollama
 
-Same model file, same machine, one at a time, both at 16 requests at once.
+Same machine, one at a time, both at 16 requests at once. Chat on the Apple M4
+uses the same model file on both. On the NVIDIA T4, Oragon runs a 16-bit model
+and Ollama a 4-bit one. In the text per second figures, requests on the M4 (GPU
+and CPU) share one 1,577-token system prompt; on the T4 they share none.
 Built on [llama.cpp and vLLM](docs/built-on.md).
 
 **Oragon is ahead**
-- 2.2× more text per second on CPU
+- 2.2× more text per second on CPU, when requests share a long system prompt
 - NVIDIA T4: 2.8× more text per second at 16 at once, 5.4× more JSON answers at 8 at once, half the RAM with 2,000 at once
 - NVIDIA T4: the full 16-bit model, where Ollama runs a 4-bit file that usually loses some accuracy on small models
 - 2,000 requests at once on CPU: all answered (Ollama: 1,546 stuck after 10 min)
@@ -89,7 +92,8 @@ Built on [llama.cpp and vLLM](docs/built-on.md).
 **Ollama is ahead**
 - Its voice speaks 4.7× faster once started (Apple GPU only)
 - Its own transcriber catches every word of its voice (Oragon's: 1.6% missed)
-- NVIDIA T4: one request alone (255 vs 152 tokens a second), start-up (7 vs 61 s), new long documents and repeated questions; Oragon also reserves most of the GPU's memory up front
+- Apple M4 GPU, one request alone with no shared prompt: first word 4 ms sooner, about the same speed after that
+- NVIDIA T4: one request alone (239 vs 171 tokens a second on 128-token answers, 255 vs 152 on 256-token answers), start-up (7 vs 61 s), new long documents and repeated questions; Oragon also reserves most of the GPU's memory up front
 - Apple M4 GPU: 2,000 requests done sooner (5.6 vs 6.9 min), and mixed short and long prompts at 32 at once
 
 On NVIDIA GPUs, install `pip install "oragon[gpu]"`.
@@ -393,8 +397,9 @@ flowchart LR
 A request that cannot start in time gets a `429` at once, and the SDK
 retries it. Up to 16 lanes free; more than 16 needs a paid plan. See [docs/many-requests.md](docs/many-requests.md).
 
-Both at 16 requests at once. On NVIDIA, Oragon runs a 16-bit model and Ollama
-its 4-bit file:
+Each server set to 16 requests at once. On NVIDIA, Oragon runs a 16-bit model
+and Ollama its 4-bit file. In text per second, every request on the M4
+shares one 1,577-token system prompt; on the T4 no prompt is shared:
 
 | | Text per second (tokens), 1 / 16 / 32 at once | 2,000 requests at once | Orders read from messages, per second, 8 at once |
 |---|---|---|---|
