@@ -14,8 +14,9 @@ Oragon is built to serve traffic, not one chat window. When requests pile up:
 3. **The rest wait in a queue.** When every lane is busy, a new request waits
    for one. Nothing is dropped or cut off partway.
 4. **The queue has limits.** By default 256 requests per lane, within a memory
-   budget, and a request that would wait more than 60 seconds is turned away
-   when it arrives rather than answered a minute late.
+   budget. A chat request waits as long as its own `timeout=` allows, or ten
+   minutes from a client that sends none. Set `max_queue_wait=` to turn a
+   request away when it would wait longer than that.
 5. **A request turned away was never started**, so sending it again is safe.
 6. **The SDK retries it for you**, up to three times with short random
    pauses. You only see `EngineBusyError` when the overload lasts.

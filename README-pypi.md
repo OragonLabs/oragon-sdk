@@ -36,7 +36,7 @@ Built on [llama.cpp and vLLM](https://github.com/OragonLabs/oragon-sdk/blob/main
 **Ollama is ahead**
 - Its voice speaks 4.7× faster once started (Apple GPU only)
 - Its own transcriber catches every word of its voice (Oragon's: 1.6% missed)
-- NVIDIA T4: one request alone (255 vs 152 tokens a second), start-up (7 vs 61 s), new long documents and repeated questions; Oragon also reserves most of the GPU's memory up front
+- NVIDIA T4: one request alone (239 vs 171 tokens a second on 128-token answers, 255 vs 152 on 256-token answers), start-up (7 vs 61 s), new long documents and repeated questions; Oragon also reserves most of the GPU's memory up front
 - Apple M4 GPU: 2,000 requests done sooner (5.6 vs 6.9 min), and mixed short and long prompts at 32 at once
 
 On NVIDIA GPUs, install `pip install "oragon[gpu]"`.
