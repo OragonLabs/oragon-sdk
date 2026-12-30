@@ -16,7 +16,7 @@ def weather(city: str) -> str:
 
 with MCPServer.stdio("npx", "-y", "@modelcontextprotocol/server-filesystem", "/data",
                      allowed_tools=["read_file", "list_directory"]) as files:
-    answer = client.chat.act(messages="What do the notes in /data say about Lagos?",
+    answer = client.chat.act(messages="What do the notes in /data say about the launch?",
                              tools=[files, weather])
     print(answer.choices[0].message.content)
 ```

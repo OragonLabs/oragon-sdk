@@ -25,7 +25,7 @@ def convert_to_fahrenheit(celsius: float) -> float:
 def main() -> None:
     with Oragon(engine=Engine.EMBEDDED, model=MODEL) as client:
         reply = client.chat.act(
-            messages="What's the weather in Lagos right now, in Fahrenheit?",
+            messages="What's the weather in Oslo right now, in Fahrenheit?",
             tools=[get_weather, convert_to_fahrenheit],
             on_tool=lambda name, arguments, result: print(f"  tool {name}({arguments}) -> {result}"),
         )

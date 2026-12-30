@@ -65,8 +65,10 @@ oragon import ./my-finetune/ --name my-finetune
 oragon import HuggingFaceTB/SmolLM2-135M-Instruct --name smollm2
 ```
 
-Oragon converts the model and makes it smaller for serving (`--quant compact`, the
-default size; `balanced`, `accurate` or `none` to choose). Your folder is never changed. Then use it like
+Oragon converts the model and makes it smaller for serving. The default is the
+`compact` size, or the next one up for a model that does not answer correctly at
+that size. Choose yourself with `--quant compact`,
+`balanced`, `accurate` or `none`. Your folder is never changed. Then use it like
 any other model:
 
 ```python
