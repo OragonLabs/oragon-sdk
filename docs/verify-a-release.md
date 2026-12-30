@@ -15,13 +15,14 @@ A release has a plain wheel (`py3-none-any`) and a wheel per supported platform
 (`py3-none-macosx_11_0_arm64`, `py3-none-manylinux_2_28_x86_64`,
 `py3-none-manylinux_2_28_aarch64`) that also carries the free engine. Each has
 its own attestation, signature and bill of materials; the checks below work
-the same way for any of them.
+the same way for any of them. The commands use the plain wheel, which
+`--platform any` asks for; without it, pip downloads the one for your computer.
 
 ## Check the build
 
 ```sh
-pip download oragon==0.1.10 --no-deps -d check/
-gh attestation verify check/oragon-0.1.10-py3-none-any.whl --repo OragonLabs/oragon-sdk
+pip download oragon==0.1.18 --no-deps --platform any --only-binary=:all: -d check/
+gh attestation verify check/oragon-0.1.18-py3-none-any.whl --repo OragonLabs/oragon-sdk
 ```
 
 ## Check the signature
@@ -29,20 +30,20 @@ gh attestation verify check/oragon-0.1.10-py3-none-any.whl --repo OragonLabs/ora
 Releases from 0.1.10 on carry a Sigstore signature beside the wheel.
 
 ```sh
-gh release download v0.1.10 --repo OragonLabs/oragon-sdk --pattern '*.sigstore.json' --dir check/
+gh release download v0.1.18 --repo OragonLabs/oragon-sdk --pattern '*.sigstore.json' --dir check/
 pip install sigstore
-python -m sigstore verify github check/oragon-0.1.10-py3-none-any.whl \
-  --bundle check/oragon-0.1.10-py3-none-any.whl.sigstore.json \
+python -m sigstore verify github check/oragon-0.1.18-py3-none-any.whl \
+  --bundle check/oragon-0.1.18-py3-none-any.whl.sigstore.json \
   --repository OragonLabs/oragon-sdk --trigger release
 ```
 
 ## Read the bill of materials
 
 ```sh
-unzip -p check/oragon-0.1.10-py3-none-any.whl 'oragon-0.1.10.dist-info/sboms/oragon.cdx.json'
+unzip -p check/oragon-0.1.18-py3-none-any.whl 'oragon-0.1.18.dist-info/sboms/oragon.cdx.json'
 ```
 
-The same file is attached to the release on GitHub as `oragon-0.1.10.cdx.json`.
+The same file is attached to the release on GitHub as `oragon-0.1.18.cdx.json`.
 Tools that read CycloneDX (Dependency-Track, Grype, Trivy) take it as it is.
 
 ## The file on PyPI is the file the tag builds
@@ -55,8 +56,8 @@ plus the name, version, dependencies and entry points. Any difference fails
 the run and names the file. To do the same yourself:
 
 ```sh
-pip download oragon==0.1.10 --no-deps -d check/
-git clone --depth 1 --branch v0.1.10 https://github.com/OragonLabs/oragon-sdk tagged
+pip download oragon==0.1.18 --no-deps --platform any --only-binary=:all: -d check/
+git clone --depth 1 --branch v0.1.18 https://github.com/OragonLabs/oragon-sdk tagged
 python -m build --wheel --outdir rebuilt tagged
 python tagged/.github/scripts/verify_published.py compare check/*.whl rebuilt/*.whl
 ```
