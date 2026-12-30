@@ -21,8 +21,8 @@ the same way for any of them. The commands use the plain wheel, which
 ## Check the build
 
 ```sh
-pip download oragon==0.1.18 --no-deps --platform any --only-binary=:all: -d check/
-gh attestation verify check/oragon-0.1.18-py3-none-any.whl --repo OragonLabs/oragon-sdk
+pip download oragon==0.1.19 --no-deps --platform any --only-binary=:all: -d check/
+gh attestation verify check/oragon-0.1.19-py3-none-any.whl --repo OragonLabs/oragon-sdk
 ```
 
 ## Check the signature
@@ -30,20 +30,20 @@ gh attestation verify check/oragon-0.1.18-py3-none-any.whl --repo OragonLabs/ora
 Releases from 0.1.10 on carry a Sigstore signature beside the wheel.
 
 ```sh
-gh release download v0.1.18 --repo OragonLabs/oragon-sdk --pattern '*.sigstore.json' --dir check/
+gh release download v0.1.19 --repo OragonLabs/oragon-sdk --pattern '*.sigstore.json' --dir check/
 pip install sigstore
-python -m sigstore verify github check/oragon-0.1.18-py3-none-any.whl \
-  --bundle check/oragon-0.1.18-py3-none-any.whl.sigstore.json \
+python -m sigstore verify github check/oragon-0.1.19-py3-none-any.whl \
+  --bundle check/oragon-0.1.19-py3-none-any.whl.sigstore.json \
   --repository OragonLabs/oragon-sdk --trigger release
 ```
 
 ## Read the bill of materials
 
 ```sh
-unzip -p check/oragon-0.1.18-py3-none-any.whl 'oragon-0.1.18.dist-info/sboms/oragon.cdx.json'
+unzip -p check/oragon-0.1.19-py3-none-any.whl 'oragon-0.1.19.dist-info/sboms/oragon.cdx.json'
 ```
 
-The same file is attached to the release on GitHub as `oragon-0.1.18.cdx.json`.
+The same file is attached to the release on GitHub as `oragon-0.1.19.cdx.json`.
 Tools that read CycloneDX (Dependency-Track, Grype, Trivy) take it as it is.
 
 ## The file on PyPI is the file the tag builds
@@ -56,8 +56,8 @@ plus the name, version, dependencies and entry points. Any difference fails
 the run and names the file. To do the same yourself:
 
 ```sh
-pip download oragon==0.1.18 --no-deps --platform any --only-binary=:all: -d check/
-git clone --depth 1 --branch v0.1.18 https://github.com/OragonLabs/oragon-sdk tagged
+pip download oragon==0.1.19 --no-deps --platform any --only-binary=:all: -d check/
+git clone --depth 1 --branch v0.1.19 https://github.com/OragonLabs/oragon-sdk tagged
 python -m build --wheel --outdir rebuilt tagged
 python tagged/.github/scripts/verify_published.py compare check/*.whl rebuilt/*.whl
 ```

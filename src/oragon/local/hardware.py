@@ -411,6 +411,13 @@ def recommend_level(
     )
 
 
+def levels_above(level: str) -> typing.List[str]:
+    """The levels that keep more precision than `level`, nearest first."""
+    if level not in _BY_QUALITY:
+        return []
+    return _BY_QUALITY[: _BY_QUALITY.index(level)][::-1]
+
+
 __all__ = [
     "BYTES_PER_WEIGHT",
     "DecodeBasis",
@@ -423,6 +430,7 @@ __all__ = [
     "cache_bytes",
     "decode_ceiling_tok_s",
     "expected_tok_s",
+    "levels_above",
     "memory_needed",
     "model_bytes",
     "plausible_utilisation",

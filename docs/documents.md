@@ -21,7 +21,8 @@ else:
 
 - **Search by words and by meaning**, entirely on your machine. A small
   embedding model runs inside the same engine, so there is no second service.
-- **Refuses instead of guessing.** When nothing relevant is found, it says so.
+- **A cited answer, or a refusal.** When nothing relevant is found, or the model
+  cannot say which source its answer came from, `result.refused` is `True`.
 - **Citations you can open.** Each one points at an exact span of a file. A
   citation the model made up is flagged, never quietly fixed.
 

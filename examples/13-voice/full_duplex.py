@@ -14,7 +14,7 @@ from oragon import LocalModel, Oragon
 from oragon.voice import LocalAudio
 
 INSTRUCTIONS = (
-    "You are the receptionist at Mama's Kitchen, a restaurant in Lagos. "
+    "You are the receptionist at Mama's Kitchen, a restaurant. "
     "Help callers book a table. Keep answers short: this is a phone call."
 )
 

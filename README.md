@@ -283,7 +283,7 @@ Guides: [speech](docs/speech.md), [voice](docs/voice.md),
 |---|---|
 | `response_schema=` | Data that matches the schema, or `ExtractionError` |
 | `response_format={"type": "choice", ...}` | Exactly one of your labels, or `matched=False` |
-| `DocumentQA(...).ask()` | An answer from your documents, often with the passage it came from, or `refused=True` when they don't cover it |
+| `DocumentQA(...).ask()` | A cited answer from your documents, or `refused=True` |
 
 ![An invoice sentence comes back as JSON that matches the schema](docs/media/structured.gif)
 ![Four support messages each get one team label, and an off-topic one goes to a person](docs/media/decide.gif)
