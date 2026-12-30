@@ -8,6 +8,7 @@ customer raw.
 """
 
 import os
+import struct
 import sys
 import types
 
@@ -110,3 +111,106 @@ def test_the_advised_name_loads_the_imported_file_even_beside_a_prefix_sibling(
     name = engine_mod._callable_name(ours)
     assert name == "N-ATLaS-q4_k_m"
     assert engine_mod._find_model(name) == str(ours)
+
+
+# -- choosing the level ------------------------------------------------------
+
+#: What released engines answer when a level does not suit a model.
+_REFUSAL = (
+    "this model's architecture cannot be served correctly at $level: it loops "
+    "when several requests run at once on a GPU. Use --quant-level q5_k_m or "
+    "q8_0 (or auto)."
+)
+
+
+def _full_precision(path, file_type=1):
+    """A model file with a header that says it is full precision."""
+    key = b"general.file_type"
+    path.write_bytes(
+        b"GGUF" + struct.pack("<IQQ", 3, 0, 1)
+        + struct.pack("<Q", len(key)) + key + struct.pack("<II", 4, file_type)
+    )
+    return path
+
+
+@pytest.fixture
+def importing(tmp_path, monkeypatch):
+    """Runs the import against a stand-in engine that turns `refused` levels
+    away; returns (exit code, the levels asked for, the model folder)."""
+    from oragon.local import engine as engine_mod
+    from oragon.local import hardware
+
+    cache = tmp_path / "cache"
+    asked = tmp_path / "asked"
+    monkeypatch.setattr(engine_mod, "model_cache_dir", lambda: cache)
+    monkeypatch.setattr(hardware, "probe", lambda *a, **k: None)
+    monkeypatch.setattr(hardware, "recommend_level", lambda *a, **k: ("q4_k_m", "fits"))
+
+    def run(quant, refused=(), error=_REFUSAL, file_type=1):
+        stub = tmp_path / "engine"
+        stub.write_text(
+            "#!/bin/sh\n"
+            'while [ $# -gt 0 ]; do\n'
+            '  [ "$1" = "--quant-out" ] && out="$2"\n'
+            '  [ "$1" = "--quant-level" ] && level="$2"\n'
+            "  shift\n"
+            "done\n"
+            f'echo "$level" >> "{asked}"\n'
+            f'case " {" ".join(refused)} " in *" $level "*) echo "{error}" >&2; exit 1;; esac\n'
+            'echo stored > "$out"\n'
+        )
+        stub.chmod(0o755)
+        monkeypatch.setattr(engine_mod, "_found_binary", lambda: stub)
+        args = _args(_full_precision(tmp_path / "tuned-f16.gguf", file_type))
+        args.quant = quant
+        asked.unlink(missing_ok=True)
+        code = _import_model(args)
+        return code, asked.read_text().split() if asked.exists() else [], cache
+
+    return run
+
+
+posix_only = pytest.mark.skipif(
+    sys.platform == "win32", reason="the stub engine is a shell script"
+)
+
+
+@posix_only
+def test_auto_never_ends_on_a_level_the_engine_turned_away(importing, capsys):
+    """`oragon import` with its default setting failed on some fine-tunes: the
+    SDK picked q4_k_m, and the engine does not store that model there."""
+    code, asked, cache = importing("auto", refused=["q4_k_m"])
+    assert code == 0 and asked == ["q4_k_m", "q5_k_m"]
+    assert [f.name for f in cache.iterdir()] == ["tuned-q5_k_m.gguf"], "named by what it holds"
+    assert capsys.readouterr().out.strip().endswith("tuned-q5_k_m.gguf")
+
+
+@posix_only
+def test_auto_keeps_the_recommended_level_when_the_engine_takes_it(importing):
+    code, asked, cache = importing("auto")
+    assert code == 0 and asked == ["q4_k_m"]
+    assert (cache / "tuned-q4_k_m.gguf").is_file()
+
+
+@posix_only
+def test_a_level_the_user_chose_is_refused_in_the_sdks_own_words(importing, caplog):
+    code, asked, cache = importing("compact", refused=["q4_k_m"])
+    assert code == 1 and asked == ["q4_k_m"], "a chosen level is never swapped quietly"
+    message = caplog.records[-1].getMessage()
+    assert "--quant balanced" in message and "--quant accurate" in message
+    assert "--quant-level" not in message and "auto" not in message
+    assert list(cache.iterdir()) == []
+
+
+@posix_only
+def test_any_other_failure_is_reported_once_not_retried(importing, caplog):
+    code, asked, _ = importing("auto", refused=["q4_k_m"], error="the disk is full.")
+    assert code == 1 and asked == ["q4_k_m"]
+    assert "the disk is full. To import" in caplog.records[-1].getMessage()
+
+
+@posix_only
+def test_a_32_bit_float_file_is_optimized_too(importing):
+    """Its number in the file format is 0, which once read as "not stated"."""
+    code, asked, _ = importing("auto", file_type=0)
+    assert code == 0 and asked == ["q4_k_m"]

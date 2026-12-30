@@ -29,12 +29,21 @@ import typing
 from .._core.api_error import ApiError
 from .._logging import logger as _root_logger
 from .._messages import warn
+from ..local.errors import ContextOverflowError
 from ..types.settings import Settings
 from .store import Retriever, ScoredChunk
+from .verify import verify_citations
 
 log = _root_logger.getChild("rag")
 
-_CITATION_RE = re.compile(r"\[(\d{1,2})\]")
+# A citation: [1], and the ways models write several at once: [1, 2], [1-3],
+# [source 1].
+_CITATION_RE = re.compile(
+    r"\[(?:sources?\s+)?(\d{1,2}(?:\s*[,;\u2013-]\s*(?:sources?\s+)?\d{1,2})*)\]",
+    re.IGNORECASE,
+)
+_MARKERS_RE = re.compile(r"\[(?:sources?\s+)?[\d\s,;\u2013-]*(?:\]|$)", re.IGNORECASE)
+_CITED_RANGE_RE = re.compile(r"(\d{1,2})\s*[\u2013-]\s*(\d{1,2})")
 
 # The exact string the model is told to emit when the sources do not answer
 # the question. Chosen to never occur in natural prose.
@@ -57,20 +66,31 @@ _PORTABLE_INSTRUCTION = (
 )
 
 
+# What the model is asked when its answer named no source. A person would ask
+# the same thing: where does that come from?
+_CITE_AGAIN = (
+    "Answer the question again, and put the number of the source each "
+    "statement comes from in square brackets after it, like [1]. If the "
+    f"sources do not contain the answer, reply with exactly {_NO_ANSWER}."
+)
+
+
 class Answer(typing.NamedTuple):
     """What `DocumentQA.ask` returns, refusal included.
 
-    `refused` is the honesty bit: True means there is no answer, either
+    `refused` is the honesty bit: True means there is no answer, because
     retrieval found nothing above the bar (`text is None`, no generation
-    happened) or the model looked at the sources and declined. `sources`
-    are the spans that were on the table either way, so even a refusal is
-    reviewable.
+    happened), the model looked at the sources and declined, or it answered
+    without naming a source, even when asked again. `sources` are the spans
+    that were on the table either way, so even a refusal is reviewable.
 
     `citations` are the `[n]` markers in the text that name a source that
     actually exists, as 1-based indices into `sources`, in order of first
     mention. Markers pointing at sources that were never provided are *not*
     in this list; they are logged as fabricated and left visible in the
-    text, never silently repaired into looking legitimate.
+    text, never silently repaired into looking legitimate. An answer that is
+    not refused has at least one citation, unless you replaced the
+    `instruction` with one that asks for none.
     """
 
     text: typing.Optional[str]
@@ -113,11 +133,54 @@ def _parse_citations(
     valid: typing.List[int] = []
     fabricated: typing.List[int] = []
     for match in _CITATION_RE.finditer(text):
-        number = int(match.group(1))
-        bucket = valid if 1 <= number <= source_count else fabricated
-        if number not in bucket:
-            bucket.append(number)
+        for item in re.split(r"[,;]", match.group(1)):
+            ranged = _CITED_RANGE_RE.search(item)
+            if ranged:
+                low, high = int(ranged.group(1)), int(ranged.group(2))
+                # "[9-17]" can be opening hours: a range is a citation only
+                # when every number in it is a source.
+                if not 1 <= low <= high <= source_count:
+                    continue
+                numbers = range(low, high + 1)
+            else:
+                number = int(re.sub(r"\D", "", item))
+                numbers = range(number, number + 1)
+            for number in numbers:
+                bucket = valid if 1 <= number <= source_count else fabricated
+                if number not in bucket:
+                    bucket.append(number)
     return valid, fabricated
+
+
+def _says_something(text: str) -> bool:
+    """Whether anything is left of `text` without its citation markers, the
+    one a length limit cut short included."""
+    return re.search(r"\w", _MARKERS_RE.sub("", text)) is not None
+
+
+def _is_refusal(text: str) -> bool:
+    """Whether the model declined, however it spelled the sentinel."""
+    # Case-insensitive: models emit "No_ANSWER" and friends, and a refusal
+    # that goes unrecognised over letter case becomes a nonsense "answer".
+    # A reply that *ends* with the sentinel counts too: small models
+    # write a sentence and then invoke the escape hatch ("...does not
+    # answer this. [NO_ANSWER]"), and treating that as an answer would
+    # hand the caller text containing an internal marker. The guard
+    # against a reply merely *mentioning* the token stays: mid-text
+    # occurrences are still an answer.
+    upper = text.upper()
+    tail = upper.rstrip(" \t\r\n.!]})\"'*")
+    short = len(text) <= len(_NO_ANSWER) + 16
+    # "No answer." (the sentinel spelled with a space) is only a
+    # refusal when the reply is essentially nothing else; a real answer
+    # can legitimately *end* in those words, so the space spelling never
+    # gets the trailing-sentinel rule.
+    spaced = tail.replace(" ", "_").replace("-", "_")
+    return (
+        tail.endswith(_NO_ANSWER)
+        or (short and _NO_ANSWER in upper)
+        or (short and spaced.endswith(_NO_ANSWER))
+    )
 
 
 def _render_sources(hits: typing.Sequence[ScoredChunk]) -> str:
@@ -297,7 +360,7 @@ class DocumentQA:
                     sources=_render_sources(hits), example=example
                 )
             }
-        def generate() -> typing.Any:
+        def generate(messages: typing.List[typing.Dict[str, typing.Any]]) -> typing.Any:
             return self._client.chat.generate(
                 model=self._model,
                 messages=messages,
@@ -305,49 +368,93 @@ class DocumentQA:
                 **grounding,
             )
 
-        if "directive" in grounding and "checker" in grounding["directive"]:
-            # Checking answers can need a short check-in with Oragon first;
-            # the engine asks for one before it generates.
-            from ..local.audio import _checking_in
+        def reply(messages: typing.List[typing.Dict[str, typing.Any]]) -> str:
+            if "directive" in grounding and "checker" in grounding["directive"]:
+                # Checking answers can need a short check-in with Oragon first;
+                # the engine asks for one before it generates.
+                from ..local.audio import _checking_in
 
-            response = _checking_in(self._client._local_engine, generate)
-        else:
-            response = generate()
-        text = (response.choices[0].message.content or "").strip()
-        # Case-insensitive: models emit "No_ANSWER" and friends, and a refusal
-        # that goes unrecognised over letter case becomes a nonsense "answer".
-        # A reply that *ends* with the sentinel counts too: small models
-        # write a sentence and then invoke the escape hatch ("...does not
-        # answer this. [NO_ANSWER]"), and treating that as an answer would
-        # hand the caller text containing an internal marker. The guard
-        # against a reply merely *mentioning* the token stays: mid-text
-        # occurrences are still an answer.
-        upper = text.upper()
-        tail = upper.rstrip(" \t\r\n.!]})\"'*")
-        short = len(text) <= len(_NO_ANSWER) + 16
-        # "No answer." (the sentinel spelled with a space) is only a
-        # refusal when the reply is essentially nothing else; a real answer
-        # can legitimately *end* in those words, so the space spelling never
-        # gets the trailing-sentinel rule.
-        spaced = tail.replace(" ", "_").replace("-", "_")
-        if (
-            tail.endswith(_NO_ANSWER)
-            or (short and _NO_ANSWER in upper)
-            or (short and spaced.endswith(_NO_ANSWER))
-        ):
+                response = _checking_in(
+                    self._client._local_engine, lambda: generate(messages)
+                )
+            else:
+                response = generate(messages)
+            return (response.choices[0].message.content or "").strip()
+
+        text = reply(messages)
+        if _is_refusal(text):
             # The model looked and declined. The sources still come back:
             # "we checked these and they do not answer it" is reviewable too.
             return Answer(text=None, sources=hits, refused=True)
 
-        citations, fabricated = _parse_citations(text, len(hits))
+        citations = self._cited(text, len(hits))
+        if self._instruction is None and not (citations and _says_something(text)):
+            # The contract is a cited answer or a refusal, and a small model
+            # sometimes forgets the marker. Ask it once where the answer comes
+            # from; an answer still tied to no source is not handed over as if
+            # it were. A caller's own instruction may ask for no citations, so
+            # what it produces is returned as it is.
+            log.info("qa: no cited answer to %r; asking again", question[:80])
+            text, citations = self._ask_again(reply, messages, text, hits)
+            if not citations:
+                log.info("qa: still no cited answer to %r; refusing", question[:80])
+                return Answer(text=None, sources=hits, refused=True)
+        return Answer(text=text, sources=hits, refused=False, citations=citations)
+
+    def _ask_again(
+        self,
+        reply: typing.Callable[[typing.List[typing.Dict[str, typing.Any]]], str],
+        messages: typing.List[typing.Dict[str, typing.Any]],
+        first: str,
+        hits: typing.Sequence[ScoredChunk],
+    ) -> typing.Tuple[str, typing.List[int]]:
+        """The answer with the sources the model names when asked for them;
+        no citations when it names none."""
+        answered = _says_something(first)
+        if answered:
+            asked = [
+                *messages,
+                {"role": "assistant", "content": first},
+                {"role": "user", "content": _CITE_AGAIN},
+            ]
+        else:
+            # Nothing to show back, and some chat formats refuse two user
+            # turns in a row: ask within the question itself.
+            *before, question = messages
+            asked = [
+                *before,
+                {**question, "content": f"{question['content']}\n\n{_CITE_AGAIN}"},
+            ]
+        try:
+            second = reply(asked)
+        except ContextOverflowError:  # the first question only just fitted
+            return first, []
+        if _is_refusal(second):
+            return first, []
+        citations = self._cited(second, len(hits))
+        if not citations or _says_something(second):
+            return second, citations
+        if not answered:
+            return first, []
+        # Only markers came back: the sources of the answer already given.
+        # Small models list every source there is, so keep the ones that hold
+        # what the answer says, when any does.
+        held = [n for n in citations if verify_citations(f"{first} [{n}]", hits).supported]
+        citations = held or citations
+        return " ".join([first, *(f"[{n}]" for n in citations)]), citations
+
+    @staticmethod
+    def _cited(text: str, source_count: int) -> typing.List[int]:
+        """The sources `text` cites; markers that name none are logged."""
+        citations, fabricated = _parse_citations(text, source_count)
         if fabricated:
             warn(log, "citation_not_in_sources",
                 "answer cites %s but only %d source(s) were provided; "
                 "fabricated citation marker(s), excluded from Answer.citations",
                 ", ".join(f"[{n}]" for n in fabricated),
-                len(hits),
+                source_count,
             )
-        return Answer(text=text, sources=hits, refused=False, citations=citations)
+        return citations
 
 
 __all__ = ["Answer", "DocumentQA"]

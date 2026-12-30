@@ -157,6 +157,11 @@ def _show_template(args) -> int:
     return 0
 
 
+#: What the engine says when it will not store a model at a level it does not
+#: serve that model correctly at. Released engines use these words.
+_LEVEL_TURNED_AWAY = "cannot be served correctly at"
+
+
 def _import_model(args) -> int:
     """Bring a caller's model into the cache; print the name to use.
 
@@ -268,7 +273,9 @@ def _import_model(args) -> int:
             log.error("%s: %s", source.name, problem)
             return 1
 
-        precision = gguf.FULL_PRECISION_FILE_TYPES.get(file_type or -1)
+        precision = (
+            None if file_type is None else gguf.FULL_PRECISION_FILE_TYPES.get(file_type)
+        )
         base = (args.name or source.name)
         base = re.sub(r"\.gguf$", "", base, flags=re.IGNORECASE)
         directory = model_cache_dir()
@@ -328,12 +335,7 @@ def _import_model(args) -> int:
                     # decides whether a level leaves room for a conversation.
                     geometry=gguf.read_geometry(source),
                 )
-            destination = directory / f"{stripped}-{level}.gguf"
-            if destination.exists() and not args.force:
-                log.error("%s already exists; pass --force to replace it", destination)
-                return 1
             _check_disk(directory, source.stat().st_size)
-            partial = destination.with_suffix(destination.suffix + ".part")
             because = f": {rationale}" if rationale else ""
             log.info(
                 "%s is full-precision (%s); optimizing it for local serving (%s)%s. "
@@ -344,20 +346,47 @@ def _import_model(args) -> int:
                 level,
                 because,
             )
-            result = subprocess.run(
-                [str(engine_binary), "--quantize", str(source),
-                 "--quant-out", str(partial), "--quant-level", level],
-                capture_output=True,
-                text=True,
-            )
-            if result.returncode != 0:
-                partial.unlink(missing_ok=True)
+            # Some models are not served correctly at the smallest level, and
+            # only the engine knows which: it turns the level away before it
+            # writes anything. When the level was ours to choose, choose the
+            # next one up rather than hand the caller a refusal of our pick.
+            levels = [level]
+            if args.quant == "auto":
+                levels += hardware.levels_above(level)
+            for position, level in enumerate(levels):
+                destination = directory / f"{stripped}-{level}.gguf"
+                if destination.exists() and not args.force:
+                    log.error("%s already exists; pass --force to replace it", destination)
+                    return 1
+                partial = destination.with_suffix(destination.suffix + ".part")
+                result = subprocess.run(
+                    [str(engine_binary), "--quantize", str(source),
+                     "--quant-out", str(partial), "--quant-level", level],
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode == 0:
+                    break
                 lines = (result.stderr or "").strip().splitlines()
                 detail = lines[-1] if lines else ""
+                turned_away = _LEVEL_TURNED_AWAY in detail
+                partial.unlink(missing_ok=True)
+                if turned_away and position + 1 < len(levels):
+                    log.info(
+                        "this model does not answer correctly at %s; using %s instead",
+                        level,
+                        levels[position + 1],
+                    )
+                    continue
+                if turned_away:
+                    detail = (
+                        f"this model does not answer correctly at {level}. Re-run "
+                        "with --quant balanced or --quant accurate"
+                    )
                 log.error(
                     "optimization failed: %s. To import the file untouched "
                     "instead, re-run with --quant none.",
-                    detail or "the engine could not convert this file",
+                    detail.rstrip(".") or "the engine could not convert this file",
                 )
                 return 1
             partial.replace(destination)

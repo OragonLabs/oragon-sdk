@@ -6,6 +6,25 @@ newest first. Install or update with `pip install -U oragon`.
 Only what you can see is listed: the names the SDK exports, the engine's
 flags and endpoints, error codes, and defaults you can feel.
 
+## 0.1.19
+
+**`oragon import` works with its default setting on every model it can
+convert.** A few models do not answer correctly at the smallest size, and the
+default stopped with an error on them. It now stores
+them at the next size up. Ask for `--quant compact` on such a model and the
+error names what works: `--quant balanced` or `--quant accurate`.
+
+**A 32-bit float model file is made smaller on import,** like a 16-bit one. It
+was stored as it was.
+
+**`DocumentQA` always gives a cited answer or `refused=True`.** Now and then a
+small model answered without saying which source it used. It is now asked once
+more, and refused if it still names none. Citations written `[1, 2]`, `[1-3]`
+or `[source 1]` are read too. An `instruction=` of your own behaves as before.
+
+**The server's messages say `--lanes`,** the name `oragon serve --help` uses.
+`--slots` still works.
+
 ## 0.1.18
 
 **Engine fixes reach you without an SDK upgrade.** On macOS and Linux, a newer
