@@ -7,7 +7,7 @@ fine-tunes work the same way.
 
 | You have | What to do |
 |---|---|
-| A model from the built-in list | use its name: `"qwen3-4b"`, `"phi-4-mini"` |
+| A model from the built-in list | use its name: `"qwen3-instruct-4b"`, `"phi-4-mini"` |
 | A model on Hugging Face, original format | `oragon import <org/repo>` once, then use its name |
 | A model folder on disk, such as your fine-tune | `oragon import ./my-finetune/` once, then use its name |
 | A GGUF model on Hugging Face | use the repository: `"bartowski/Llama-3.2-1B-Instruct-GGUF"` |
@@ -46,7 +46,8 @@ and refuses any entry without Oragon's signature.
 | `qwen2.5-0.5b`, `qwen2.5-1.5b` | Small and quick. `qwen2.5-1.5b` is the default |
 | `qwen3-0.6b` | Tiny and fast; tool calls and structured output |
 | `qwen3-1.7b` | The smallest that picks tools and fills their arguments reliably |
-| `qwen3-4b` | 8 GB machines and up; reasons before it answers, and calls tools |
+| `qwen3-instruct-4b` | 8 GB machines and up; accurate answers and reliable tool calls, a window up to 262K tokens. The pick for agents |
+| `qwen3-4b` | Reasons at length before it answers. `qwen3-instruct-4b` answers sooner and more accurately |
 | `qwen3-30b-a3b` | Servers; 30B parameters, about 3B active per token |
 | `phi-4-mini` | Microsoft's Phi-4 mini |
 | `phi-4-14b` | 16 to 32 GB machines; strong reasoning, no tool calling |
