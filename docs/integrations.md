@@ -106,6 +106,77 @@ URL `http://127.0.0.1:8080/v1` and the model's name.
 Building your own agent instead? See
 [make your agent answer sooner](../README.md#make-your-agent-answer-sooner).
 
+## Use it in Hermes Agent
+
+[Hermes Agent](https://hermes-agent.nousresearch.com) is an open-source agent
+from Nous Research: it reads and writes files, runs terminal commands and
+keeps memory. Oragon runs the model it thinks with, on your machine. Tried
+with Hermes Agent 0.19.
+
+**1. Install both:**
+
+```sh
+pip install oragon hermes-agent
+```
+
+**2. Start Oragon with a 64K window.** Hermes refuses a model with less:
+
+```sh
+oragon serve qwen3-instruct-4b --context 65536 --shared-cache 65536 --profile memory
+```
+
+`qwen3-instruct-4b` is Qwen3-4B-Instruct-2507: accurate, reliable at tool
+calls, and its window goes up to 262K tokens. The first run downloads it
+(2.5 GB). `--profile memory` halves the memory the window takes; leave it out
+on a machine with 24 GB or more.
+
+| Setting | Memory in all |
+|---|---|
+| With `--profile memory` | about 7.5 GB |
+| Without | about 12.5 GB |
+
+**3. Point Hermes at Oragon** in `~/.hermes/config.yaml`:
+
+```yaml
+model:
+  provider: custom
+  default: qwen3-instruct-4b
+  base_url: http://127.0.0.1:8080/v1
+  api_key: unused
+```
+
+Any key works while Oragon listens only on this machine. If you start Oragon
+with `--auth-token`, put that token here.
+
+**4. Run it:**
+
+```sh
+hermes                                          # interactive
+hermes -z "How many lines are in notes.txt?"    # one task, then exit
+hermes -t file,terminal -z "..."                # only the tools this task needs
+```
+
+What we tested, on an Apple M4 with 16 GB and a real 64K window:
+
+| Task | Result | Time |
+|---|---|---|
+| Read a file and report a word in it | Correct | 13 s |
+| Count a file's lines in the terminal and write the count to a new file | Correct | 13 s |
+| The same file question with all 27 Hermes tools loaded | Correct | 52 s |
+
+Tool calls, tool results, streaming and multi-step tasks all work with no
+changes. Later turns start faster, because the part of Hermes' long prompt
+already read is not read again.
+
+| If you see | Do this |
+|---|---|
+| Hermes says the context window is too small | Start Oragon with `--context 65536` |
+| Slow turns | Load fewer tools: all 27 add about 12K tokens to every turn, `-t file,terminal` keeps them short |
+| 404s for `/api/tags` and similar at start-up | Normal: Hermes checks addresses other servers use, then moves on |
+
+Smaller models usually fail at multi-step tool use: they guess file paths or
+copy tool output instead of reading it. Use 4B and up for agent work.
+
 ## More from the SDK
 
 | Want | See |
